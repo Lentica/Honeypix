@@ -120,6 +120,8 @@
 | Folder view: Name filter                     | Ctrl+F                                      |
 | Folder view: Parent folder                   | Backspace                                   |
 | Folder view: History Back / Forward          | Mouse back / forward button                 |
+| Folder view: Scroll to end / start (gesture) | Hold right mouse button & move up / down    |
+| Thumbnail panel: Scroll to end / start (gesture) | Hold right mouse button & move along strip (left / right or up / down) |
 | Print / Export PDF                           | Ctrl+P                                      |
 | Toggle scaling filter (nearest / configured) | N                                           |
 | Cycle scaling filter                         | Shift+N                                     |
@@ -143,7 +145,7 @@ Note: you can configure every shortcut by going to **Settings > Controls**.
 
 The idea is to have an uncluttered, simple and easy to use UI. You can see UI elements only when you need them.
 
-There is a pull-down panel with thumbnails (supporting both uniform strips and **Masonry** layout, `+`/`-` preview sizing up to 512 px, and page scroll buttons), as well as **Folder View** with classic **Grid** and **Masonry** modes. You can also bring up a context menu via right click.
+There is a pull-down panel with thumbnails (supporting both uniform strips and **Masonry** layout, `+`/`-` preview sizing up to 512 px, and page scroll buttons), as well as **Folder View** with classic **Grid** and **Masonry** modes. You can also bring up a context menu via right click. In both the thumbnail panel and **Folder View**, holding the right mouse button and dragging along the scroll direction (up/down vertically, or left/right on a horizontal strip) smoothly scrolls to the end or start.
 
 ![Wynpix Folder View with Folder Thumbnails](screenshots/02_folder_view.webp)
 
