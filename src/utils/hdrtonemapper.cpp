@@ -643,12 +643,11 @@ inline void compressGamutScalar(float &r, float &g, float &b) {
 class ToneMapTask : public QRunnable {
 public:
     ToneMapTask(int yStart, int yEnd, const QImage &src, QImage &dst,
-                const TransferLut &lut, InputTransfer transfer,
-                InputPrimaries primaries, ToneMapOperator op,
-                float targetWhiteNits, QSemaphore &semaphore)
+                const TransferLut &lut, InputPrimaries primaries,
+                ToneMapOperator op, QSemaphore &semaphore)
         : m_yStart(yStart), m_yEnd(yEnd), m_src(src), m_dst(dst),
-          m_lut(lut), m_transfer(transfer), m_primaries(primaries),
-          m_op(op), m_targetWhiteNits(targetWhiteNits), m_semaphore(semaphore)
+          m_lut(lut), m_primaries(primaries), m_op(op),
+          m_semaphore(semaphore)
     {
         setAutoDelete(true);
     }
@@ -789,10 +788,8 @@ private:
     const QImage &m_src;
     QImage &m_dst;
     const TransferLut &m_lut;
-    InputTransfer m_transfer;
     InputPrimaries m_primaries;
     ToneMapOperator m_op;
-    float m_targetWhiteNits;
     QSemaphore &m_semaphore;
 };
 
@@ -891,8 +888,8 @@ QImage HdrToneMapper::applyToneMapping(const QImage &srcImage,
         const int yStart = i * linesPerChunk;
         const int yEnd = std::min(yStart + linesPerChunk, height);
         auto *task = new ToneMapTask(yStart, yEnd, srcImage, dstImage,
-                                     transferLut, transfer, primaries,
-                                     params.op, targetWhite, semaphore);
+                                     transferLut, primaries, params.op,
+                                     semaphore);
         QThreadPool::globalInstance()->start(task);
     }
     semaphore.acquire(chunkCount);

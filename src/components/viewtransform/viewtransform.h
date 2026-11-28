@@ -121,7 +121,6 @@ public:
     [[nodiscard]] float minScale() const;
     [[nodiscard]] float fitWindowScale() const;
     [[nodiscard]] float fitWidthScale() const;
-    [[nodiscard]] float fitHeightScale() const;
     // Image size on screen, logical pixels.
     [[nodiscard]] QSizeF scaledSizeF() const;
     [[nodiscard]] QSize scaledSize() const;

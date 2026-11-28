@@ -134,8 +134,6 @@ RenderDevice::wrappingSampler(RenderEnums::TextureSampling sampling) const {
   return mWrappingSamplers[samplingIndex(sampling)].get();
 }
 
-QRhiSampler *RenderDevice::exactSampler() const { return mExactSampler.get(); }
-
 QRhiTexture *RenderDevice::placeholderLut() const { return mLayoutLut.get(); }
 
 void RenderDevice::drawQuad(QRhiCommandBuffer *cb) const {

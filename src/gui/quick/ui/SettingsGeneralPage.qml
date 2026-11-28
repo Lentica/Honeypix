@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import wynpix.bridges
 import wynpix.style
 
 // Settings page "General": language, startup, user interface, thumbnail

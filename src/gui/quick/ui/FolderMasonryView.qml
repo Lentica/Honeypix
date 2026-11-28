@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import wynpix.bridges
-import wynpix.style
 
 // The masonry layout of the folder grid: the folders in a strip of labelled
 // cells, and the images below it in rows of equal height that follow their

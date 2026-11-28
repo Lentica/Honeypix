@@ -29,51 +29,41 @@ SettingsRanges ranges() {
     SettingsRanges r;
     r.autoResizeLimit = {.from = kAutoResizeLimitMinStep,
                          .to = kAutoResizeLimitMaxStep,
-                         .step = 1,
-                         .pageStep = kAutoResizeLimitPageStep};
+                         .step = 1};
     r.panelHideDelay = {.from = kMinPanelHideDelayMs,
                         .to = kMaxPanelHideDelayMs,
-                        .step = kPanelHideDelayStepMs,
-                        .pageStep = kPanelHideDelayStepMs};
+                        .step = kPanelHideDelayStepMs};
     r.panelSize = {.from = kPanelSizeMinStep,
                    .to = kPanelSizeMaxStep,
-                   .step = 1,
-                   .pageStep = kPanelSizePageStep};
+                   .step = 1};
     r.slideshowInterval = {.from = kMinSlideshowIntervalMs,
                            .to = kMaxSlideshowIntervalMs,
-                           .step = 1,
-                           .pageStep = 1};
-    r.expandLimit = {.from = 0, .to = kMaxExpandLimit, .step = 1, .pageStep = 1};
+                           .step = 1};
+    r.expandLimit = {.from = 0, .to = kMaxExpandLimit, .step = 1};
     r.zoomStep = {.from = kMinZoomStepPercent,
                   .to = kMaxZoomStepPercent,
-                  .step = 1,
-                  .pageStep = kZoomStepPageStep};
-    r.casSharpening = {.from = kMinCasSharpeningPercent, .to = kMaxPercent, .step = 1, .pageStep = 1};
-    r.casContrast = {.from = 0, .to = kMaxPercent, .step = 1, .pageStep = 1};
-    r.opacity = {.from = 0, .to = kMaxPercent, .step = 1, .pageStep = 1};
-    r.mouseScrollingSpeed = {.from = 0, .to = kMaxMouseScrollingSpeedStep, .step = 1, .pageStep = 1};
+                  .step = 1};
+    r.casSharpening = {.from = kMinCasSharpeningPercent, .to = kMaxPercent, .step = 1};
+    r.casContrast = {.from = 0, .to = kMaxPercent, .step = 1};
+    r.opacity = {.from = 0, .to = kMaxPercent, .step = 1};
+    r.mouseScrollingSpeed = {.from = 0, .to = kMaxMouseScrollingSpeedStep, .step = 1};
     r.thumbnailerThreads = {.from = kMinThumbnailerThreads,
                             .to = kMaxThumbnailerThreads,
-                            .step = 1,
-                            .pageStep = 1};
+                            .step = 1};
     r.thumbnailResolution = {.from = kMinThumbnailResolution,
                              .to = kMaxThumbnailResolution,
-                             .step = kThumbnailResolutionStep,
-                             .pageStep = kThumbnailResolutionStep};
+                             .step = kThumbnailResolutionStep};
     r.thumbnailCacheSize = {.from = 0,
                             .to = kMaxThumbnailCacheSizeMB,
-                            .step = kThumbnailCacheSizeStepMB,
-                            .pageStep = kThumbnailCacheSizeStepMB};
-    r.quality = {.from = 0, .to = kMaxPercent, .step = 1, .pageStep = kQualityPageStep};
-    r.pngCompression = {.from = 0, .to = kMaxPngCompression, .step = 1, .pageStep = 1};
+                            .step = kThumbnailCacheSizeStepMB};
+    r.quality = {.from = 0, .to = kMaxPercent, .step = 1};
+    r.pngCompression = {.from = 0, .to = kMaxPngCompression, .step = 1};
     r.memoryLimit = {.from = kMinMemoryLimitMB,
                      .to = kMaxMemoryLimitMB,
-                     .step = kMemoryLimitStepMB,
-                     .pageStep = kMemoryLimitStepMB};
+                     .step = kMemoryLimitStepMB};
     r.upscaylLimit = {.from = kMinUpscaylLimitPercent,
                       .to = kMaxUpscaylLimitPercent,
-                      .step = kUpscaylLimitStepPercent,
-                      .pageStep = kUpscaylLimitPageStep};
+                      .step = kUpscaylLimitStepPercent};
     return r;
 }
 

@@ -4,7 +4,6 @@
 #include <QPixmapCache>
 #include <QDebug>
 #include <memory>
-#include <numbers>
 #include <QElapsedTimer>
 #include <QProcess>
 #include "sourcecontainers/documentinfo.h"
@@ -20,8 +19,6 @@ class ImageLib {
             Interactive,
             Batch
         };
-
-        static constexpr double kPi = std::numbers::pi;
 
         static QImage rotatedRaw(const QImage *src, int grad);
         static QImage rotated(std::shared_ptr<const QImage> src, int grad);

@@ -94,7 +94,6 @@ public:
   void setStandbyMode(bool mode);
   // Hidden setting (no settings dialog entry yet); Direct3D 11 by default.
   QuickGraphicsApi quickGraphicsApi();
-  void setQuickGraphicsApi(QuickGraphicsApi api);
   ImageFitMode imageFitMode();
   void setImageFitMode(ImageFitMode mode);
   QRect windowGeometry();

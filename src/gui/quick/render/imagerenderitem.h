@@ -106,7 +106,6 @@ public:
   void setImageScale(qreal scale);
 
   void setRenderSettings(const RenderSettings &settings);
-  [[nodiscard]] const RenderSettings &renderSettings() const;
   [[nodiscard]] RenderEnums::TextureSampling sampling() const;
   void setSampling(RenderEnums::TextureSampling sampling);
   [[nodiscard]] QColor backgroundColor() const;
@@ -161,7 +160,6 @@ public:
   [[nodiscard]] RenderEnums::Projection projection() const;
   void setProjection(RenderEnums::Projection projection);
   void setPanoramaCamera(const PanoramaCamera &camera);
-  [[nodiscard]] const PanoramaCamera &panoramaCamera() const;
   // Degrees.
   [[nodiscard]] qreal panoramaYaw() const;
   void setPanoramaYaw(qreal yaw);
@@ -190,7 +188,6 @@ signals:
   void imageFilterChanged();
   void settledChanged();
   void toneMappingChanged();
-  void colorManagementChanged();
   void projectionChanged();
   void panoramaCameraChanged();
   void upscaledCropChanged();

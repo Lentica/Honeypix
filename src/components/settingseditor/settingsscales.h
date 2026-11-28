@@ -14,13 +14,11 @@ struct SettingsRange {
     Q_PROPERTY(int from MEMBER from FINAL)
     Q_PROPERTY(int to MEMBER to FINAL)
     Q_PROPERTY(int step MEMBER step FINAL)
-    Q_PROPERTY(int pageStep MEMBER pageStep FINAL)
 
 public:
     int from = 0;
     int to = 0;
     int step = 1;
-    int pageStep = 1;
 
     friend bool operator==(const SettingsRange &, const SettingsRange &) = default;
 };
@@ -74,7 +72,6 @@ namespace SettingsScales {
 // panel hide delay ranges match its own limits.
 inline constexpr int kAutoResizeLimitMinStep = 6;
 inline constexpr int kAutoResizeLimitMaxStep = 20;
-inline constexpr int kAutoResizeLimitPageStep = 2;
 inline constexpr int kAutoResizeLimitPercentPerStep = 5;
 
 inline constexpr int kMinPanelHideDelayMs = 0;
@@ -83,7 +80,6 @@ inline constexpr int kPanelHideDelayStepMs = 100;
 
 inline constexpr int kPanelSizeMinStep = 13;
 inline constexpr int kPanelSizeMaxStep = 64;
-inline constexpr int kPanelSizePageStep = 5;
 inline constexpr int kPanelSizePixelsPerStep = 8;
 inline constexpr int kMinPanelSizePixels = kPanelSizeMinStep * kPanelSizePixelsPerStep;
 inline constexpr int kMaxPanelSizePixels = kPanelSizeMaxStep * kPanelSizePixelsPerStep;
@@ -95,7 +91,6 @@ inline constexpr int kMaxExpandLimit = 4;
 
 inline constexpr int kMinZoomStepPercent = 1;
 inline constexpr int kMaxZoomStepPercent = 50;
-inline constexpr int kZoomStepPageStep = 10;
 
 inline constexpr int kMinCasSharpeningPercent = 1;
 inline constexpr int kMaxPercent = 100;
@@ -112,7 +107,6 @@ inline constexpr int kThumbnailResolutionStep = 16;
 inline constexpr int kMaxThumbnailCacheSizeMB = 102'400;
 inline constexpr int kThumbnailCacheSizeStepMB = 128;
 
-inline constexpr int kQualityPageStep = 5;
 inline constexpr int kMaxPngCompression = 9;
 
 inline constexpr int kMinMemoryLimitMB = 512;
@@ -122,7 +116,6 @@ inline constexpr int kMemoryLimitStepMB = 512;
 inline constexpr int kMinUpscaylLimitPercent = 100;
 inline constexpr int kMaxUpscaylLimitPercent = 400;
 inline constexpr int kUpscaylLimitStepPercent = 5;
-inline constexpr int kUpscaylLimitPageStep = 25;
 
 [[nodiscard]] SettingsRanges ranges();
 

@@ -212,10 +212,6 @@ float ViewTransform::fitWidthScale() const {
     return mFitWidthScale;
 }
 
-float ViewTransform::fitHeightScale() const {
-    return mFitHeightScale;
-}
-
 QSizeF ViewTransform::scaledSizeF() const {
     if (!hasImage())
         return QSizeF(0, 0);

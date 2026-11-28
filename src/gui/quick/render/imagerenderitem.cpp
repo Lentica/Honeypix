@@ -139,10 +139,6 @@ void ImageRenderItem::setRenderSettings(const RenderSettings &settings) {
   applySettings(settings);
 }
 
-const RenderSettings &ImageRenderItem::renderSettings() const {
-  return mSettings;
-}
-
 RenderEnums::TextureSampling ImageRenderItem::sampling() const {
   return mSettings.sampling;
 }
@@ -337,7 +333,6 @@ void ImageRenderItem::setColorManagement(
     return;
   mColorManagement = colorManagement;
   refreshConversion();
-  emit colorManagementChanged();
 }
 
 const ColorManagement &ImageRenderItem::colorManagement() const {
@@ -457,10 +452,6 @@ void ImageRenderItem::setPanoramaCamera(const PanoramaCamera &camera) {
   mPanoramaCamera = camera;
   update();
   emit panoramaCameraChanged();
-}
-
-const PanoramaCamera &ImageRenderItem::panoramaCamera() const {
-  return mPanoramaCamera;
 }
 
 qreal ImageRenderItem::panoramaYaw() const { return mPanoramaCamera.yaw; }

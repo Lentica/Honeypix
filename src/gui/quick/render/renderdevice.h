@@ -111,8 +111,6 @@ public:
   // Same filtering, repeating horizontally (panorama longitude).
   [[nodiscard]] QRhiSampler *
   wrappingSampler(RenderEnums::TextureSampling sampling) const;
-  // Exact texels of level 0 (texelFetch and box passes).
-  [[nodiscard]] QRhiSampler *exactSampler() const;
 
   // Binds the unit quad and draws it; inside a pass with a pipeline set.
   void drawQuad(QRhiCommandBuffer *cb) const;
