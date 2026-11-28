@@ -603,22 +603,22 @@
 <context>
     <name>BatchConverter</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="456"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="516"/>
         <source>Stopped</source>
         <translation>Angehalten</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="454"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="514"/>
         <source>Failed</source>
         <translation>Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="143"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="113"/>
         <source>Load Error</source>
         <translation>Ladefehler</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="189"/>
         <source>AI Model Error</source>
         <translation>KI-Modell-Fehler</translation>
     </message>
@@ -628,30 +628,35 @@
         <translation>GPU-Gerät zurückgesetzt</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="236"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="255"/>
+        <source>Resolution Limit Exceeded (%1x%2, max %3 px / %4 MP)</source>
+        <translation>Auflösungsgrenze überschritten (%1x%2, max. %3 px / %4 MP)</translation>
+    </message>
+    <message>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="209"/>
         <source>AI Upscaling Failed</source>
         <translation>KI-Skalierung fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="254"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="273"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="242"/>
         <source>Resize Error</source>
         <translation>Fehler beim Ändern der Größe</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="295"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="314"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="264"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="283"/>
         <source>Transform Error</source>
         <translation>Transformationsfehler</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="452"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="512"/>
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="334"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="362"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="303"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="331"/>
         <source>Save Error</source>
         <translation>Speicherfehler</translation>
     </message>
@@ -682,45 +687,45 @@
         <translation>Windows-Fehler: %1</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="388"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="357"/>
         <source>Commit Error</source>
         <translation>Fehler beim Übernehmen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="448"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="425"/>
         <source>Could not create a unique batch subfolder in &quot;%1&quot;. The batch was aborted.</source>
         <translation>In „%1“ konnte kein eindeutiger Unterordner für den Stapel erstellt werden. Der Stapel wurde abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="480"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="457"/>
         <source>Invalid destination path</source>
         <translation>Ungültiger Zielpfad</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="471"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="448"/>
         <source>Invalid source index</source>
         <translation>Ungültiger Quellindex</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="370"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="492"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="504"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="339"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="469"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="481"/>
         <source>Skipped (Exists)</source>
         <translation>Übersprungen (Existiert bereits)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="486"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="510"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="463"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="487"/>
         <source>Destination planning failed: invalid reservation key</source>
         <translation>Zielplanung fehlgeschlagen: ungültiger Reservierungsschlüssel</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="499"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="476"/>
         <source>Destination planning failed: no unique output path is available</source>
         <translation>Zielplanung fehlgeschlagen: kein eindeutiger Ausgabepfad verfügbar</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="450"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="510"/>
         <source>Processing...</source>
         <translation>Verarbeitung...</translation>
     </message>
@@ -788,7 +793,7 @@
         <translation>Binär (1M = 1024x1024)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="797"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="805"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -803,27 +808,27 @@
         <translation>Seitenverhältnis beibehalten</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="510"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="511"/>
         <source>Upscayl</source>
         <translation>Upscayl verwenden</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="535"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="540"/>
         <source>Filter:</source>
         <translation>Filter:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="550"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="558"/>
         <source>Model:</source>
         <translation>Modell:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="588"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="596"/>
         <source>Flip horizontal</source>
         <translation>Horizontal spiegeln</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="594"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="602"/>
         <source>Flip vertical</source>
         <translation>Vertikal spiegeln</translation>
     </message>
@@ -833,42 +838,42 @@
         <translation>Häufige Größen:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="606"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="614"/>
         <source>Color adjustments</source>
         <translation>Farbanpassungen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="284"/>
         <source>Smart Enhance:</source>
         <translation>Intelligente Verbesserung:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="226"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="285"/>
         <source>Exposure:</source>
         <translation>Belichtung:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="227"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="286"/>
         <source>Contrast:</source>
         <translation>Kontrast:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="228"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="287"/>
         <source>Brightness:</source>
         <translation>Helligkeit:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="229"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="288"/>
         <source>Temperature:</source>
         <translation>Temperatur:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="230"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="289"/>
         <source>Tint:</source>
         <translation>Farbstich:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="233"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="292"/>
         <source>Saturation:</source>
         <translation>Sättigung:</translation>
     </message>
@@ -888,67 +893,67 @@
         <translation>Höhe</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="231"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="290"/>
         <source>Hue:</source>
         <translation>Farbverschiebung:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="232"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="291"/>
         <source>Vibrance:</source>
         <translation>Dynamik:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="661"/>
         <source>Output folder:</source>
         <translation>Ausgabeordner:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="665"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="673"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="671"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="679"/>
         <source>Create subfolder for batch</source>
         <translation>Unterordner für Stapel erstellen</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="677"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="685"/>
         <source>Filename pattern:</source>
         <translation>Dateinamen-Muster:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="296"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="355"/>
         <source>{name}_converted</source>
         <translation>{name}_converted</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="300"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="359"/>
         <source>Available: {name}, {ext}, {date}, {index}</source>
         <translation>Verfügbar: {name}, {ext}, {date}, {index}</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="692"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="700"/>
         <source>Overwrite existing files</source>
         <translation>Existierende Dateien überschreiben</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="476"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="536"/>
         <source>Ready to convert.</source>
         <translation>Bereit zum Konvertieren.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="723"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
         <source>Convert</source>
         <translation>Konvertieren</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="645"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
         <source>Reset Color Adjustments</source>
         <translation>Farbanpassungen zurücksetzen</translation>
     </message>
@@ -963,47 +968,47 @@
         <translation>Max. Höhe:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="209"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="268"/>
         <source>0°</source>
         <translation>0°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="211"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="270"/>
         <source>90°</source>
         <translation>90°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="213"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="272"/>
         <source>180°</source>
         <translation>180°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="215"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="274"/>
         <source>270°</source>
         <translation>270°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="182"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="178"/>
         <source>Nearest</source>
         <translation>Nächster Nachbar</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="183"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="179"/>
         <source>Bilinear</source>
         <translation>Bilinear</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="184"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="180"/>
         <source>Smart sharpen</source>
         <translation>Intelligentes Schärfen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="185"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="181"/>
         <source>Magic Kernel Sharp 2021</source>
         <translation>Magic Kernel Sharp 2021</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="174"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="170"/>
         <source>Original size</source>
         <translation>Originalgröße</translation>
     </message>
@@ -1013,78 +1018,83 @@
         <translation>Zurücksetzen: %1 x %2</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="522"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
         <source>No AI models found in models/ directory.</source>
         <translation>Keine KI-Modelle im Ordner models/ gefunden.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="469"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="526"/>
+        <source>Upscayl only applies when scaling above 100%; it has no effect at this percentage and will be skipped.</source>
+        <translation>Upscayl gilt nur bei einer Skalierung über 100 %; bei diesem Prozentsatz hat es keine Wirkung und wird übersprungen.</translation>
+    </message>
+    <message>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="529"/>
         <source>%1 files selected (%2 MB)</source>
         <translation>%1 Dateien ausgewählt (%2 MB)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="742"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="750"/>
         <source>Select Output Directory</source>
         <translation>Ausgabeordner auswählen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="115"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="111"/>
         <source>PNG Compression level (0 - none, 9 - max)</source>
         <translation>PNG-Komprimierungsstufe (0 - keine, 9 - max)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="117"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="113"/>
         <source>Quality (1 - lowest, 100 - highest)</source>
         <translation>Qualität (1 - niedrigste, 100 - höchste)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="488"/>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="730"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <source>Stopping...</source>
         <translation>Anhalten...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="418"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
         <source>Invalid Directory</source>
         <translation>Ungültiger Ordner</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="418"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
         <source>Please select a valid output directory.</source>
         <translation>Bitte wählen Sie einen gültigen Ausgabeordner.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="420"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="480"/>
         <source>Invalid Pattern</source>
         <translation>Ungültiges Muster</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="421"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="481"/>
         <source>Filename pattern cannot contain path traversal sequences (..) or absolute paths.</source>
         <translation>Der Dateinamen-Muster darf keine Pfaddurchlaufsequenzen (..) oder absolute Pfade enthalten.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="424"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="484"/>
         <source>No files</source>
         <translation>Keine Dateien</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="425"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="485"/>
         <source>No files selected in the queue. Please check at least one file.</source>
         <translation>Keine Dateien in der Warteschlange ausgewählt. Bitte wählen Sie mindestens eine Datei aus.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="428"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="488"/>
         <source>Resolution Limit Exceeded</source>
         <translation>Auflösungsgrenze überschritten</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="429"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="489"/>
         <source>Target resolution (%1x%2) exceeds safety limits.
 
 Maximum allowed dimension: %3 px
@@ -1099,42 +1109,42 @@ Maximal zulässige Pixelanzahl: %4 MP
 Bitte verringern Sie den Prozentsatz oder die absolute Größe.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="480"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="540"/>
         <source>Processing...</source>
         <translation>Verarbeitung...</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="496"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="556"/>
         <source>Stopped by user. Success: %1, Failed: %2</source>
         <translation>Vom Benutzer angehalten. Erfolgreich: %1, Fehlgeschlagen: %2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="500"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="560"/>
         <source>Batch aborted.</source>
         <translation>Stapel abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="513"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="573"/>
         <source>Batch Conversion Failed</source>
         <translation>Stapelkonvertierung fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="484"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="544"/>
         <source>Processed %1 / %2 files.</source>
         <translation>%1 / %2 Dateien verarbeitet.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="492"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="552"/>
         <source>Finished. Success: %1, Failed: %2</source>
         <translation>Fertiggestellt. Erfolgreich: %1, Fehlgeschlagen: %2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="504"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="564"/>
         <source>Batch Conversion Complete</source>
         <translation>Stapelkonvertierung abgeschlossen</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="505"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="565"/>
         <source>Batch process complete.
 
 Successfully converted: %1
@@ -1147,7 +1157,7 @@ Fehlgeschlagen: %2
 Gesamtdateien: %3</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="616"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="624"/>
         <source>Paste</source>
         <translation>Einfügen</translation>
     </message>
@@ -1155,7 +1165,7 @@ Gesamtdateien: %3</translation>
 <context>
     <name>BatchItemWidget</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="448"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="508"/>
         <source>Pending</source>
         <translation>Wartend</translation>
     </message>
@@ -2163,12 +2173,12 @@ Zwischenkopie:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="738"/>
+        <location filename="../../components/directorypresenter.cpp" line="812"/>
         <source>Directory expansion failed: %1</source>
         <translation>Ordner konnte nicht durchsucht werden: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="782"/>
+        <location filename="../../components/directorypresenter.cpp" line="856"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>Das Durchsuchen der Ordner wurde beendet, weil die Auswahl mehr als %1 unterstützte Dateien enthält. Verkleinern Sie die Auswahl und versuchen Sie es erneut.</translation>
     </message>
@@ -3281,33 +3291,33 @@ Zwischenkopie:
         <translation>Eigene Akzentfarbe verwenden</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="15"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="14"/>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="22"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="21"/>
         <source>Language:</source>
         <translation>Sprache:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="30"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="29"/>
         <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="104"/>
         <source>Requires application restart</source>
         <translation>Benötigt Anwendungsneustart</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="35"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="34"/>
         <source>Open in fullscreen</source>
         <translation>Im Vollbild öffnen</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="40"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
         <source>Start in folder view by default</source>
         <translation>Starte in der Ordneransicht</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="64"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="63"/>
         <source>User interface</source>
         <translation>Benutzeroberfläche</translation>
     </message>
@@ -3327,12 +3337,12 @@ Zwischenkopie:
         <translation>Mauszeiger verstecken</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="74"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
         <source>Turn this off if you are using a touchpad with libinput driver.</source>
         <translation>Schalten Sie dies aus, falls Sie ein TouchPad mit libinput Treiber benutzen.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="69"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
         <source>Smooth thumbnail scrolling</source>
         <translation>Sanftes Scrollen der Vorschaubilder</translation>
     </message>
@@ -3362,23 +3372,23 @@ Zwischenkopie:
         <translation>Aus</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="63"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="82"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="81"/>
         <source>Automatic window resize</source>
         <translation>Automatische Fenstergrößenanpassung</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="87"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Match displayed content</source>
         <translation>An gezeigten Inhalten anpassen</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="90"/>
         <source>Screen area limit for auto resize:</source>
         <translation>Obergrenze der Bildschirmfläche bei autom. Anpassung:</translation>
     </message>
@@ -3404,17 +3414,17 @@ Zwischenkopie:
         <translation>Unbegrenzt</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="47"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="46"/>
         <source>Enable standby mode on close</source>
         <translation>Standby-Modus beim Schließen aktivieren</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="52"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
         <source>Keeps the application running in the background when closed. Subsequent launches will be instant.</source>
         <translation>Hält die Anwendung beim Schließen im Hintergrund im Lauf. Nachfolgende Starts erfolgen sofort.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="57"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
         <source>Remember last opened folder</source>
         <translation>Zuletzt geöffneten Ordner merken</translation>
     </message>
@@ -3454,7 +3464,7 @@ Zwischenkopie:
         <translation>Anzeigestil:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="139"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="129"/>
         <source>%1 ms</source>
         <translation>%1 ms</translation>
     </message>
@@ -3505,7 +3515,7 @@ Zwischenkopie:
         <translation>Rechts</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="100"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
         <source>Files &amp; folders</source>
         <translation>Dateien &amp; Ordner</translation>
     </message>
@@ -3530,7 +3540,7 @@ Zwischenkopie:
         <translation>Nach Erreichen des Endes:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="106"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
         <source>Default sorting mode:</source>
         <translation>Standard Sortiermodus:</translation>
     </message>
@@ -3565,7 +3575,7 @@ Zwischenkopie:
         <translation>Neuste</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
         <source>Apply sorting to folders</source>
         <translation>Sortierung auf Ordner anwenden</translation>
     </message>
@@ -3643,27 +3653,27 @@ Probleme melden / Funktionen anfragen [hier](https://github.com/hadoooooouken/wy
 </translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="120"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="119"/>
         <source>Show hidden files</source>
         <translation>Versteckte Dateien anzeigen</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="126"/>
         <source>Slideshow</source>
         <translation>Diashow</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="133"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
         <source>Switch interval:</source>
         <translation>Umschaltintervall:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="142"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="147"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
         <source>Loop slideshow</source>
         <translation>Diashow in Schleife</translation>
     </message>
@@ -3954,8 +3964,8 @@ Probleme melden / Funktionen anfragen [hier](https://github.com/hadoooooouken/wy
         <translation>Mausrad nach unten</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <location filename="../../gui/quick/ui/SettingsScriptsPage.qml" line="21"/>
+        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <source>Scripts</source>
         <translation>Skripte</translation>
     </message>
@@ -4309,22 +4319,22 @@ Example: %1</source>
         <translation>Bearbeite Tastenkombination</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="165"/>
         <source>None (Uncompressed)</source>
         <translation>Keine (Unkomprimiert)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="167"/>
         <source>Fast</source>
         <translation>Schnell</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="179"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="169"/>
         <source>Balanced</source>
         <translation>Ausgewogen</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="181"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="171"/>
         <source>Maximum</source>
         <translation>Maximum</translation>
     </message>
@@ -4352,8 +4362,8 @@ Example: %1</source>
 <context>
     <name>ShortcutCreatorDialog</name>
     <message>
-        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <location filename="../../gui/quick/ui/SettingsControlsPage.qml" line="291"/>
+        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <source>Add shortcut</source>
         <translation>Tastenkombination hinzufügen</translation>
     </message>
@@ -4410,7 +4420,7 @@ Example: %1</source>
     </message>
     <message>
         <location filename="../../components/upscaler/upscalerrunnable.cpp" line="20"/>
-        <location filename="../../components/upscaler/upscalerrunnable.cpp" line="43"/>
+        <location filename="../../components/upscaler/upscalerrunnable.cpp" line="45"/>
         <source>AI Upscaling processing failed</source>
         <translation>KI-Skalierung fehlgeschlagen</translation>
     </message>
@@ -4433,12 +4443,12 @@ Example: %1</source>
         <translation>KI-Größenänderung fehlgeschlagen: GPU-Gerät wurde zurückgesetzt.</translation>
     </message>
     <message>
-        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="28"/>
+        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="33"/>
         <source>AI resize failed.</source>
         <translation>KI-Größenänderung fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="38"/>
+        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="44"/>
         <source>Final resize failed.</source>
         <translation>Finale Größenänderung fehlgeschlagen.</translation>
     </message>

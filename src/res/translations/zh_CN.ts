@@ -603,22 +603,22 @@
 <context>
     <name>BatchConverter</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="456"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="516"/>
         <source>Stopped</source>
         <translation>已停止</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="454"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="514"/>
         <source>Failed</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="143"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="113"/>
         <source>Load Error</source>
         <translation>加载错误</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="189"/>
         <source>AI Model Error</source>
         <translation>AI模型错误</translation>
     </message>
@@ -628,30 +628,35 @@
         <translation>GPU 设备已重置</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="236"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="255"/>
+        <source>Resolution Limit Exceeded (%1x%2, max %3 px / %4 MP)</source>
+        <translation>超出分辨率限制 (%1x%2，最大 %3 像素 / %4 MP)</translation>
+    </message>
+    <message>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="209"/>
         <source>AI Upscaling Failed</source>
         <translation>AI超分辨率失败</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="254"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="273"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="242"/>
         <source>Resize Error</source>
         <translation>调整大小错误</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="295"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="314"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="264"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="283"/>
         <source>Transform Error</source>
         <translation>变换错误</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="452"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="512"/>
         <source>Done</source>
         <translation>完成</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="334"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="362"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="303"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="331"/>
         <source>Save Error</source>
         <translation>保存错误</translation>
     </message>
@@ -682,45 +687,45 @@
         <translation>Windows 错误: %1</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="388"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="357"/>
         <source>Commit Error</source>
         <translation>提交错误</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="448"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="425"/>
         <source>Could not create a unique batch subfolder in &quot;%1&quot;. The batch was aborted.</source>
         <translation>无法在“%1”中创建唯一的批量任务子文件夹。批量任务已中止。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="480"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="457"/>
         <source>Invalid destination path</source>
         <translation>目标路径无效</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="471"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="448"/>
         <source>Invalid source index</source>
         <translation>无效的源索引</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="370"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="492"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="504"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="339"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="469"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="481"/>
         <source>Skipped (Exists)</source>
         <translation>已跳过 (文件已存在)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="486"/>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="510"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="463"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="487"/>
         <source>Destination planning failed: invalid reservation key</source>
         <translation>目标规划失败: 预留键无效</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchconverter.cpp" line="499"/>
+        <location filename="../../components/batchconverter/batchconverter.cpp" line="476"/>
         <source>Destination planning failed: no unique output path is available</source>
         <translation>目标规划失败: 没有可用的唯一输出路径</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="450"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="510"/>
         <source>Processing...</source>
         <translation>正在处理...</translation>
     </message>
@@ -788,7 +793,7 @@
         <translation>二进制 (1M = 1024x1024)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="797"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="805"/>
         <source>OK</source>
         <translation>确认</translation>
     </message>
@@ -803,27 +808,27 @@
         <translation>保持长宽比</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="510"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="511"/>
         <source>Upscayl</source>
         <translation>使用 Upscayl</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="535"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="540"/>
         <source>Filter:</source>
         <translation>过滤器：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="550"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="558"/>
         <source>Model:</source>
         <translation>模型：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="588"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="596"/>
         <source>Flip horizontal</source>
         <translation>水平翻转</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="594"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="602"/>
         <source>Flip vertical</source>
         <translation>垂直翻转</translation>
     </message>
@@ -833,42 +838,42 @@
         <translation>常用尺寸：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="606"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="614"/>
         <source>Color adjustments</source>
         <translation>颜色调整</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="225"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="284"/>
         <source>Smart Enhance:</source>
         <translation>智能增强：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="226"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="285"/>
         <source>Exposure:</source>
         <translation>曝光：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="227"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="286"/>
         <source>Contrast:</source>
         <translation>对比度：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="228"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="287"/>
         <source>Brightness:</source>
         <translation>亮度：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="229"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="288"/>
         <source>Temperature:</source>
         <translation>温度：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="230"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="289"/>
         <source>Tint:</source>
         <translation>色调：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="233"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="292"/>
         <source>Saturation:</source>
         <translation>饱和度：</translation>
     </message>
@@ -888,67 +893,67 @@
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="231"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="290"/>
         <source>Hue:</source>
         <translation>色相：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="232"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="291"/>
         <source>Vibrance:</source>
         <translation>自然饱和度：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="661"/>
         <source>Output folder:</source>
         <translation>输出文件夹：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="665"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="673"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="671"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="679"/>
         <source>Create subfolder for batch</source>
         <translation>为批量任务创建子文件夹</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="677"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="685"/>
         <source>Filename pattern:</source>
         <translation>文件名模板：</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="296"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="355"/>
         <source>{name}_converted</source>
         <translation>{name}_converted</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="300"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="359"/>
         <source>Available: {name}, {ext}, {date}, {index}</source>
         <translation>可用变量：{name}, {ext}, {date}, {index}</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="692"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="700"/>
         <source>Overwrite existing files</source>
         <translation>覆盖现有文件</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="476"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="536"/>
         <source>Ready to convert.</source>
         <translation>准备转换。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="723"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
         <source>Convert</source>
         <translation>转换</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="645"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
         <source>Reset Color Adjustments</source>
         <translation>重置颜色调整</translation>
     </message>
@@ -963,47 +968,47 @@
         <translation>最大高度:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="209"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="268"/>
         <source>0°</source>
         <translation>0°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="211"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="270"/>
         <source>90°</source>
         <translation>90°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="213"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="272"/>
         <source>180°</source>
         <translation>180°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="215"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="274"/>
         <source>270°</source>
         <translation>270°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="182"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="178"/>
         <source>Nearest</source>
         <translation>最近邻</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="183"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="179"/>
         <source>Bilinear</source>
         <translation>双线性</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="184"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="180"/>
         <source>Smart sharpen</source>
         <translation>智能锐化</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="185"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="181"/>
         <source>Magic Kernel Sharp 2021</source>
         <translation>Magic Kernel Sharp 2021</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="174"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="170"/>
         <source>Original size</source>
         <translation>原始大小</translation>
     </message>
@@ -1013,78 +1018,83 @@
         <translation>重置：%1 x %2</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="522"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
         <source>No AI models found in models/ directory.</source>
         <translation>在 models/ 目录中未找到 AI 模型。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="469"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="526"/>
+        <source>Upscayl only applies when scaling above 100%; it has no effect at this percentage and will be skipped.</source>
+        <translation>Upscayl 仅在缩放比例超过 100% 时生效；在此百分比下无效，将被跳过。</translation>
+    </message>
+    <message>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="529"/>
         <source>%1 files selected (%2 MB)</source>
         <translation>已选择 %1 个文件 (%2 MB)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="742"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="750"/>
         <source>Select Output Directory</source>
         <translation>选择输出目录</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="115"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="111"/>
         <source>PNG Compression level (0 - none, 9 - max)</source>
         <translation>PNG 压缩级别 (0 - 无压缩, 9 - 最大)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="117"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="113"/>
         <source>Quality (1 - lowest, 100 - highest)</source>
         <translation>质量 (1 - 最低, 100 - 最高)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="488"/>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="730"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <source>Stopping...</source>
         <translation>正在停止...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="418"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
         <source>Invalid Directory</source>
         <translation>无效目录</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="418"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
         <source>Please select a valid output directory.</source>
         <translation>请选择一个有效的输出目录。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="420"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="480"/>
         <source>Invalid Pattern</source>
         <translation>格式无效</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="421"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="481"/>
         <source>Filename pattern cannot contain path traversal sequences (..) or absolute paths.</source>
         <translation>文件名格式不能包含路径遍历序列 (..) 或绝对路径。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="424"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="484"/>
         <source>No files</source>
         <translation>无文件</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="425"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="485"/>
         <source>No files selected in the queue. Please check at least one file.</source>
         <translation>队列中未选择任何文件。请至少勾选一个文件。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="428"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="488"/>
         <source>Resolution Limit Exceeded</source>
         <translation>超出分辨率限制</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="429"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="489"/>
         <source>Target resolution (%1x%2) exceeds safety limits.
 
 Maximum allowed dimension: %3 px
@@ -1099,42 +1109,42 @@ Please reduce the percentage or absolute size.</source>
 请降低百分比或绝对大小。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="480"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="540"/>
         <source>Processing...</source>
         <translation>正在处理...</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="496"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="556"/>
         <source>Stopped by user. Success: %1, Failed: %2</source>
         <translation>被用户停止。成功: %1，失败: %2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="500"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="560"/>
         <source>Batch aborted.</source>
         <translation>批量任务已中止。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="513"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="573"/>
         <source>Batch Conversion Failed</source>
         <translation>批量转换失败</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="484"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="544"/>
         <source>Processed %1 / %2 files.</source>
         <translation>已处理 %1 / %2 个文件。</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="492"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="552"/>
         <source>Finished. Success: %1, Failed: %2</source>
         <translation>已完成。成功：%1，失败：%2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="504"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="564"/>
         <source>Batch Conversion Complete</source>
         <translation>批量转换完成</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="505"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="565"/>
         <source>Batch process complete.
 
 Successfully converted: %1
@@ -1147,7 +1157,7 @@ Total files: %3</source>
 文件总数：%3</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="616"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="624"/>
         <source>Paste</source>
         <translation>粘贴</translation>
     </message>
@@ -1155,7 +1165,7 @@ Total files: %3</source>
 <context>
     <name>BatchItemWidget</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="448"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="508"/>
         <source>Pending</source>
         <translation>等待中</translation>
     </message>
@@ -2160,12 +2170,12 @@ Staged copy:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="738"/>
+        <location filename="../../components/directorypresenter.cpp" line="812"/>
         <source>Directory expansion failed: %1</source>
         <translation>展开目录失败: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="782"/>
+        <location filename="../../components/directorypresenter.cpp" line="856"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>所选内容包含超过 %1 个受支持的文件，已停止展开目录。请缩小选择范围后重试。</translation>
     </message>
@@ -3279,7 +3289,7 @@ Staged copy:
         <translation>使用自定义强调色</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="15"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="14"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
@@ -3329,8 +3339,8 @@ Staged copy:
         <translation>滚轮向下</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <location filename="../../gui/quick/ui/SettingsScriptsPage.qml" line="21"/>
+        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <source>Scripts</source>
         <translation>脚本</translation>
     </message>
@@ -3345,17 +3355,17 @@ Staged copy:
         <translation>高级</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="22"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="21"/>
         <source>Language:</source>
         <translation>语言：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="35"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="34"/>
         <source>Open in fullscreen</source>
         <translation>打开时全屏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="40"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
         <source>Start in folder view by default</source>
         <translation>默认在文件夹视图中启动</translation>
     </message>
@@ -3426,7 +3436,7 @@ Staged copy:
         <translation>显示样式:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="139"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="129"/>
         <source>%1 ms</source>
         <translation>%1 毫秒</translation>
     </message>
@@ -3446,7 +3456,7 @@ Staged copy:
         <translation>扩展</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="100"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
         <source>Files &amp; folders</source>
         <translation>文件和文件夹</translation>
     </message>
@@ -3481,27 +3491,27 @@ Staged copy:
         <translation>最新</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="106"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
         <source>Default sorting mode:</source>
         <translation>标准排序模式:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="126"/>
         <source>Slideshow</source>
         <translation>幻灯片</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="147"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
         <source>Loop slideshow</source>
         <translation>循环幻灯片放映</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="133"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
         <source>Switch interval:</source>
         <translation>切换间隔:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="142"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
         <source>ms</source>
         <translation>毫秒</translation>
     </message>
@@ -3516,8 +3526,8 @@ Staged copy:
         <translation>全屏信息栏</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="63"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>自动</translation>
     </message>
@@ -3542,13 +3552,13 @@ Staged copy:
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="30"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="29"/>
         <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="104"/>
         <source>Requires application restart</source>
         <translation>需要重启应用程序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="64"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="63"/>
         <source>User interface</source>
         <translation>用户界面</translation>
     </message>
@@ -3563,17 +3573,17 @@ Staged copy:
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="82"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="81"/>
         <source>Automatic window resize</source>
         <translation>自动调整窗口大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="87"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Match displayed content</source>
         <translation>匹配显示内容</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="90"/>
         <source>Screen area limit for auto resize:</source>
         <translation>自动调整大小的屏幕区域限制：</translation>
     </message>
@@ -3603,12 +3613,12 @@ Staged copy:
         <translation>到达末尾后：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
         <source>Apply sorting to folders</source>
         <translation>对文件夹应用排序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="120"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="119"/>
         <source>Show hidden files</source>
         <translation>显示隐藏文件</translation>
     </message>
@@ -3919,12 +3929,12 @@ Staged copy:
         <translation>单张图片最大内存分配限制 (MB)：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="74"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
         <source>Turn this off if you are using a touchpad with libinput driver.</source>
         <translation>如果使用带libinput驱动程序的触摸板,请关闭此选项.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="69"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
         <source>Smooth thumbnail scrolling</source>
         <translation>开启缩略图平滑滚动</translation>
     </message>
@@ -4240,22 +4250,22 @@ Example: %1</source>
         <translation>编辑快捷键</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="165"/>
         <source>None (Uncompressed)</source>
         <translation>无 (未压缩)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="167"/>
         <source>Fast</source>
         <translation>快速</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="179"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="169"/>
         <source>Balanced</source>
         <translation>平衡</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsscales.cpp" line="181"/>
+        <location filename="../../components/settingseditor/settingsscales.cpp" line="171"/>
         <source>Maximum</source>
         <translation>最大</translation>
     </message>
@@ -4266,17 +4276,17 @@ Example: %1</source>
         <translation>无限制</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="47"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="46"/>
         <source>Enable standby mode on close</source>
         <translation>关闭时启用待机模式</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="52"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
         <source>Keeps the application running in the background when closed. Subsequent launches will be instant.</source>
         <translation>关闭时使应用程序在后台运行。后续启动将是瞬时的。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="57"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
         <source>Remember last opened folder</source>
         <translation>记住上次打开的文件夹</translation>
     </message>
@@ -4352,8 +4362,8 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
 <context>
     <name>ShortcutCreatorDialog</name>
     <message>
-        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <location filename="../../gui/quick/ui/SettingsControlsPage.qml" line="291"/>
+        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <source>Add shortcut</source>
         <translation>添加快捷键</translation>
     </message>
@@ -4410,7 +4420,7 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
     </message>
     <message>
         <location filename="../../components/upscaler/upscalerrunnable.cpp" line="20"/>
-        <location filename="../../components/upscaler/upscalerrunnable.cpp" line="43"/>
+        <location filename="../../components/upscaler/upscalerrunnable.cpp" line="45"/>
         <source>AI Upscaling processing failed</source>
         <translation>AI 放大处理失败</translation>
     </message>
@@ -4433,12 +4443,12 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
         <translation>AI缩放失败：GPU 设备已重置。</translation>
     </message>
     <message>
-        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="28"/>
+        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="33"/>
         <source>AI resize failed.</source>
         <translation>AI缩放失败。</translation>
     </message>
     <message>
-        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="38"/>
+        <location filename="../../components/upscaler/upscaylresizerunnable.cpp" line="44"/>
         <source>Final resize failed.</source>
         <translation>最终缩放失败。</translation>
     </message>
