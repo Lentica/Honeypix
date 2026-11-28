@@ -71,11 +71,14 @@ DirectoryPresenter::DirectoryPresenter(QObject *parent)
 
 DirectoryPresenter::~DirectoryPresenter() {
   cancelExpandedPathsScan();
+  cancelAllThumbnailRequests();
 }
 
 void DirectoryPresenter::setThumbnailer(std::shared_ptr<Thumbnailer> newThumbnailer) {
   if (!newThumbnailer || newThumbnailer == thumbnailer)
     return;
+  invalidateFolderThumbnailRequests();
+  cancelAllThumbnailRequests();
   disconnect(thumbnailer.get(), &Thumbnailer::thumbnailReady, this,
              &DirectoryPresenter::onThumbnailReady);
   disconnect(thumbnailer.get(), &Thumbnailer::thumbnailFailed, this,
@@ -90,6 +93,7 @@ void DirectoryPresenter::setThumbnailer(std::shared_ptr<Thumbnailer> newThumbnai
 void DirectoryPresenter::unsetModel() {
   cancelExpandedPathsScan();
   invalidateFolderThumbnailRequests();
+  cancelAllThumbnailRequests();
   disconnect(model.get(), &DirectoryModel::fileRemoved, this,
              &DirectoryPresenter::onFileRemoved);
   disconnect(model.get(), &DirectoryModel::fileAdded, this,
@@ -130,6 +134,9 @@ void DirectoryPresenter::setView(std::shared_ptr<IDirectoryView> _view) {
     qWarning() << "[DirectoryPresenter] The view's thumbnailsRequested signal"
                   " is not connected to generateThumbnails; no thumbnails will"
                   " be generated";
+  connect(dynamic_cast<QObject *>(view.get()),
+          SIGNAL(thumbnailsCancelled(QList<ThumbnailItemRequest>)), this,
+          SLOT(cancelThumbnails(QList<ThumbnailItemRequest>)));
   connect(dynamic_cast<QObject *>(view.get()), SIGNAL(draggedOut()), this,
           SLOT(onDraggedOut()));
   connect(dynamic_cast<QObject *>(view.get()), SIGNAL(draggedOver(int)), this,
@@ -184,6 +191,7 @@ void DirectoryPresenter::populateView() {
   if (!model || !view)
     return;
   invalidateFolderThumbnailRequests();
+  cancelAllThumbnailRequests();
   // The directory we're entering may have accumulated changes while it
   // wasn't being watched (e.g. a file added externally). Any cover cached
   // for this path from a previous time it was shown as a tile can no
@@ -402,9 +410,7 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
         }
         continue;
       }
-      thumbnailer->getThumbnailAsync(
-          thumbnailSourceFromEntry(model->fileEntryAt(req.index)), req.targetSize,
-          crop, force);
+      requestFileThumbnail(req.index, req.targetSize, crop, force);
     }
     return;
   }
@@ -434,6 +440,8 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
             i, defaultFolderThumbnail(targetSize, model->dirNameAt(i)));
       }
 
+      pendingFolderResolves.insert(
+          PendingFolderResolveKey{thumbnailPathKey(dirPath), targetSize});
       folderCoverResolver->resolve(
           FolderCoverRequest{
               dirPath,
@@ -451,9 +459,25 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
         }
         continue;
       }
-      thumbnailer->getThumbnailAsync(
-          thumbnailSourceFromEntry(model->fileEntryAt(fileIndex)), targetSize,
-          crop, force);
+      requestFileThumbnail(fileIndex, targetSize, crop, force);
+    }
+  }
+}
+
+void DirectoryPresenter::cancelThumbnails(QList<ThumbnailItemRequest> requests) {
+  if (!view || !model || !thumbnailer)
+    return;
+
+  for (const ThumbnailItemRequest &req : std::as_const(requests)) {
+    if (!mShowDirs) {
+      cancelFileThumbnail(req.index, req.targetSize);
+      continue;
+    }
+    if (req.index >= 0 && req.index < model->dirCount()) {
+      cancelFolderThumbnail(model->dirPathAt(req.index), req.targetSize);
+      view->setThumbnailPending(req.index, false);
+    } else {
+      cancelFileThumbnail(req.index - model->dirCount(), req.targetSize);
     }
   }
 }
@@ -463,6 +487,12 @@ void DirectoryPresenter::onFolderCoverResolved(FolderCoverResult result)
   if (result.request.generation != folderThumbnailGeneration ||
       !view || !model || !mShowDirs)
     return;
+
+  if (!pendingFolderResolves.erase(PendingFolderResolveKey{
+          thumbnailPathKey(result.request.folderPath),
+          result.request.targetSize})) {
+    return;
+  }
 
   if (result.status == FolderCoverStatus::ReadError) {
     qWarning() << "[FolderCoverResolver]" << result.diagnostic;
@@ -490,6 +520,7 @@ void DirectoryPresenter::onFolderCoverResolved(FolderCoverResult result)
   QList<PendingFolderThumbnail> &pending = dirThumbnailTasks[coverKey];
   const PendingFolderThumbnail newRequest{
       result.request.folderPath,
+      result.coverPath,
       result.request.targetSize,
       result.request.generation
   };
@@ -507,9 +538,14 @@ void DirectoryPresenter::onFolderCoverResolved(FolderCoverResult result)
     return;
 
   pending.append(newRequest);
-  thumbnailer->getThumbnailAsync(
-      result.coverPath, result.request.targetSize, false, false,
-      kFolderCoverThumbnailPriority);
+  thumbnailer->getThumbnailAsync(Thumbnailer::ThumbnailAsyncRequest{
+      .source = ThumbnailSource{result.coverPath, std::nullopt},
+      .targetSize = result.request.targetSize,
+      .crop = false,
+      .force = false,
+      .priority = kFolderCoverThumbnailPriority,
+      .consumerId = folderCoverConsumerId(),
+  });
 }
 
 void DirectoryPresenter::onThumbnailReady(std::shared_ptr<Thumbnail> thumb,
@@ -1123,7 +1159,80 @@ int DirectoryPresenter::directoryIndexForPath(const QString &path) const
 void DirectoryPresenter::invalidateFolderThumbnailRequests()
 {
   ++folderThumbnailGeneration;
+  pendingFolderResolves.clear();
   dirThumbnailTasks.clear();
+}
+
+Thumbnailer::ConsumerId DirectoryPresenter::fileConsumerId() const
+{
+  return reinterpret_cast<Thumbnailer::ConsumerId>(this);
+}
+
+Thumbnailer::ConsumerId DirectoryPresenter::folderCoverConsumerId() const
+{
+  // Distinct tag bit avoids collision with fileConsumerId() and any other object pointer.
+  return reinterpret_cast<Thumbnailer::ConsumerId>(this) |
+         Thumbnailer::ConsumerId{1};
+}
+
+void DirectoryPresenter::cancelAllThumbnailRequests()
+{
+  if (!thumbnailer)
+    return;
+  thumbnailer->cancelConsumerTasks(fileConsumerId());
+  thumbnailer->cancelConsumerTasks(folderCoverConsumerId());
+}
+
+void DirectoryPresenter::requestFileThumbnail(int fileIndex, QSize targetSize,
+                                              bool crop, bool force)
+{
+  thumbnailer->getThumbnailAsync(Thumbnailer::ThumbnailAsyncRequest{
+      .source = thumbnailSourceFromEntry(model->fileEntryAt(fileIndex)),
+      .targetSize = targetSize,
+      .crop = crop,
+      .force = force,
+      .priority = kDefaultThumbnailPriority,
+      .consumerId = fileConsumerId(),
+  });
+}
+
+void DirectoryPresenter::cancelFileThumbnail(int fileIndex, QSize targetSize)
+{
+  if (fileIndex < 0 || fileIndex >= model->fileCount())
+    return;
+  thumbnailer->cancelThumbnailAsync(model->filePathAt(fileIndex), targetSize,
+                                    fileConsumerId());
+}
+
+void DirectoryPresenter::cancelFolderThumbnail(const QString &folderPath,
+                                               QSize targetSize)
+{
+  const QString targetFolderKey = thumbnailPathKey(folderPath);
+  pendingFolderResolves.erase(PendingFolderResolveKey{targetFolderKey, targetSize});
+  for (auto it = dirThumbnailTasks.begin(); it != dirThumbnailTasks.end();) {
+    QList<PendingFolderThumbnail> &pending = it.value();
+    QString cancelledCoverPath;
+    bool stillUsedForTargetSize = false;
+    for (qsizetype i = pending.size() - 1; i >= 0; --i) {
+      const PendingFolderThumbnail &task = pending.at(i);
+      if (thumbnailPathKey(task.folderPath) == targetFolderKey &&
+          task.targetSize == targetSize) {
+        cancelledCoverPath = task.coverPath;
+        pending.removeAt(i);
+      } else if (task.targetSize == targetSize) {
+        stillUsedForTargetSize = true;
+      }
+    }
+    if (!cancelledCoverPath.isEmpty() && !stillUsedForTargetSize) {
+      thumbnailer->cancelThumbnailAsync(cancelledCoverPath, targetSize,
+                                        folderCoverConsumerId());
+    }
+
+    if (pending.isEmpty())
+      it = dirThumbnailTasks.erase(it);
+    else
+      ++it;
+  }
 }
 
 void DirectoryPresenter::onSettingsChanged() {

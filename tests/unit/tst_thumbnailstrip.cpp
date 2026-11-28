@@ -383,11 +383,32 @@ private slots:
     model.setActive(true);
     model.setThumbnail(0, sampleEntry());
     QVERIFY(isLoaded(model, 0));
+    QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
     model.setViewport(50000.0, kViewExtent);
     QVERIFY(!isLoaded(model, 0));
+    QVERIFY(changed.count() >= 1);
     // A thumbnail arriving out of range is not kept.
     model.setThumbnail(1, sampleEntry());
     QVERIFY(!isLoaded(model, 1));
+  }
+
+  void scrollingAwayCancelsPendingOffscreenRequests() {
+    constexpr int kTotalItems = 1000;
+    constexpr qreal kFarOffset = 50000.0;
+    ThumbnailListModel model;
+    QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
+    prepare(model, kTotalItems);
+    QVERIFY(model.data(model.index(0), ThumbnailListModel::PendingRole).toBool());
+
+    model.setViewport(kFarOffset, kViewExtent);
+    QCOMPARE(cancelled.count(), 1);
+    QVERIFY(requestedIndices(cancelled.first()).contains(0));
+    QVERIFY(!model.data(model.index(0), ThumbnailListModel::PendingRole).toBool());
+
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    model.setViewport(0.0, kViewExtent);
+    QCOMPARE(requests.count(), 1);
+    QVERIFY(requestedIndices(requests.first()).contains(0));
   }
 
   void inactiveViewKeepsThumbnailsWithinItsRange() {
@@ -832,29 +853,83 @@ private slots:
   }
 
   void rightButtonSelectsOrScrollsToAnEnd() {
+    constexpr int kCount = 100;
+    constexpr int kPassedItem = 45;
     ThumbnailListModel model;
-    prepare(model, 100);
+    prepare(model, kCount);
     model.select(1);
     model.press(4, Qt::RightButton, Qt::NoModifier, {200, 0});
     model.release(4, Qt::RightButton, {200, 0});
     QCOMPARE(model.selection(), QList<int>{4});
 
     QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
     model.press(4, Qt::RightButton, Qt::NoModifier, {200, 0});
     model.move({200 - ThumbnailListModel::kGestureThreshold - 1.0, 0}, Qt::RightButton);
     QCOMPARE(scrolls.count(), 1);
-    QCOMPARE(scrolls.first().at(0).toReal(), 100 * kItemExtent - kViewExtent);
+    QCOMPARE(scrolls.first().at(0).toReal(), kCount * kItemExtent - kViewExtent);
     QVERIFY(scrolls.first().at(1).toInt() >= ThumbnailListModel::kEdgeScrollMinimumMs);
-    // Unlike a wheel step, the scroll to an end loads what passes into range,
-    // so the thumbnails at the end are there when it arrives.
-    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
-    constexpr int kPassedItem = 50;
+    // The scroll to an end pre-requests the destination (visible items first)
+    // and cancels offscreen pending requests instead of flooding the pool with
+    // intermediate rows.
+    QCOMPARE(cancelled.count(), 1);
+    QCOMPARE(requests.count(), 2);
+    QVERIFY(requestedIndices(requests.first()).contains(kCount - 1));
+    QVERIFY(!requestedIndices(requests.first()).contains(kPassedItem));
+    QVERIFY(!requestedIndices(requests.last()).contains(kPassedItem));
+
+    requests.clear();
     model.setViewport(kPassedItem * kItemExtent, kViewExtent);
-    QCOMPARE(requests.count(), 1);
-    QVERIFY(requestedIndices(requests.first()).contains(kPassedItem));
+    QCOMPARE(requests.count(), 0);
+    model.setViewport(kCount * kItemExtent - kViewExtent, kViewExtent);
+    model.scrollAnimationFinished();
     // A gesture selects nothing.
     model.release(6, Qt::RightButton, {100, 0});
     QCOMPARE(model.selection(), QList<int>{4});
+  }
+
+  void edgeScrollBackCancelsOffscreenRequestsAndReloadsTop() {
+    constexpr int kCount = 1000;
+    constexpr qreal kEndOffset = kCount * kItemExtent - kViewExtent;
+    constexpr qreal kPressX = 200.0;
+    ThumbnailListModel model;
+    model.configure({.targetSize = kRequestSize, .unloadOffscreen = true});
+    model.setScrollConfig({.itemExtent = kItemExtent, .thumbnailSize = kThumbnailSize});
+    model.populate(kCount);
+    model.setViewport(0.0, kViewExtent);
+    model.setActive(true);
+    for (int i = 0; i < kVisibleItems; ++i)
+      model.setThumbnail(i, sampleEntry());
+    QVERIFY(isLoaded(model, 0));
+
+    // Gesture to the end and arrive there: top thumbnails are unloaded.
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    model.press(0, Qt::RightButton, Qt::NoModifier, {kPressX, 0});
+    model.move({kPressX - ThumbnailListModel::kGestureThreshold - 1.0, 0}, Qt::RightButton);
+    model.release(0, Qt::RightButton, {kPressX, 0});
+    QVERIFY(requests.count() >= 1);
+    QVERIFY(requestedIndices(requests.first()).contains(kCount - 1));
+    model.setViewport(kEndOffset, kViewExtent);
+    model.scrollAnimationFinished();
+    QVERIFY(!isLoaded(model, 0));
+
+    // Gesture back to the top: pending end requests are cancelled and top
+    // thumbnails are requested immediately and kept when arriving mid-scroll.
+    requests.clear();
+    QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
+    model.press(kCount - 1, Qt::RightButton, Qt::NoModifier, {kPressX, 0});
+    model.move({kPressX + ThumbnailListModel::kGestureThreshold + 1.0, 0}, Qt::RightButton);
+    model.release(kCount - 1, Qt::RightButton, {kPressX, 0});
+    QCOMPARE(cancelled.count(), 1);
+    QVERIFY(requestedIndices(cancelled.first()).contains(kCount - 1));
+    QVERIFY(requests.count() >= 1);
+    QVERIFY(requestedIndices(requests.first()).contains(0));
+
+    model.setThumbnail(0, sampleEntry());
+    model.setViewport(0.0, kViewExtent);
+    model.scrollAnimationFinished();
+    QVERIFY(isLoaded(model, 0));
   }
 
   void backAndForwardButtonsNavigate() {
@@ -1525,14 +1600,19 @@ private slots:
     DirectoryViewAdapter adapter;
     IDirectoryView &view = adapter;
     QSignalSpy requests(&adapter, &DirectoryViewAdapter::thumbnailsRequested);
+    QSignalSpy cancelled(&adapter, &DirectoryViewAdapter::thumbnailsCancelled);
     QSignalSpy activated(&adapter, &DirectoryViewAdapter::itemActivated);
     adapter.configure({.targetSize = kRequestSize});
     adapter.setScrollConfig({.itemExtent = kItemExtent, .thumbnailSize = kThumbnailSize});
-    view.populate(3);
+    view.populate(100);
     view.setDirCount(1);
     adapter.setViewport(0.0, kViewExtent);
     adapter.setActive(true);
     QCOMPARE(requests.count(), 1);
+    adapter.setViewport(9500.0, kViewExtent);
+    QCOMPARE(cancelled.count(), 1);
+    QVERIFY(requestedIndices(cancelled.first()).contains(0));
+    adapter.setViewport(0.0, kViewExtent);
 
     QImage image(40, 30, QImage::Format_RGB32);
     image.fill(Qt::blue);

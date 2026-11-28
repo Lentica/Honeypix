@@ -24,6 +24,7 @@ target_sources(wynpix PRIVATE
     thumbnailer/thumbnailer.cpp
     thumbnailer/thumbnailgeometry.cpp
     thumbnailer/thumbnailerrunnable.cpp
+    thumbnailer/thumbnailtaskregistry.cpp
     navigationpreview/navigationpreview.cpp
 
     directorymanager/directorymanager.cpp

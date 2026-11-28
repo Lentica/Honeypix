@@ -191,7 +191,10 @@ void ThumbnailListModel::setThumbnail(int pos, const ThumbnailEntry &entry) {
             setSourceSize(pos, sourceSizeInThumbnailOrientation(entry.handle.pixelSize(),
                                                                  entry.handle.sourceSize));
         }
-        if (!mRequest.unloadOffscreen || preloadRange().contains(pos))
+        const bool keepLoaded =
+            !mRequest.unloadOffscreen || preloadRange().contains(pos) ||
+            (mAnimating && preloadRangeFor(mAnimationTarget).contains(pos));
+        if (keepLoaded)
             mLoaded.insert(pos, entry);
     }
     emitRowChanged(pos, kThumbnailRoles);
@@ -462,21 +465,26 @@ void ThumbnailListModel::configure(const ThumbnailRequestConfig &config) {
     if (targetSizeChanged || folderTargetSizeChanged || itemTargetSizesChanged) {
         // Keep existing loaded thumbnails in mLoaded so they can be smoothly scaled
         // by ThumbnailItem on the GPU without visual blinking or showing placeholders.
-        // In-flight requests for the obsolete target size are cleared selectively.
-        auto removeMatching = [](QSet<int> &set, auto &&predicate) {
-            for (auto it = set.begin(); it != set.end();) {
-                if (predicate(*it))
-                    it = set.erase(it);
-                else
-                    ++it;
+        // In-flight requests for the obsolete target size are cancelled and cleared.
+        QList<ThumbnailItemRequest> obsoleteRequests;
+        for (auto it = mRequested.begin(); it != mRequested.end();) {
+            const QSize previousTarget = previousRequest.targetSizeFor(*it, mDirCount);
+            if (mRequest.targetSizeFor(*it, mDirCount) != previousTarget) {
+                obsoleteRequests.append({*it, previousTarget});
+                it = mRequested.erase(it);
+            } else {
+                ++it;
             }
-        };
-        const auto itemTargetChanged = [this, &previousRequest](int pos) {
-            return mRequest.targetSizeFor(pos, mDirCount) !=
-                   previousRequest.targetSizeFor(pos, mDirCount);
-        };
-        removeMatching(mRequested, itemTargetChanged);
-        removeMatching(mUnavailable, itemTargetChanged);
+        }
+        for (auto it = mUnavailable.begin(); it != mUnavailable.end();) {
+            if (mRequest.targetSizeFor(*it, mDirCount) !=
+                previousRequest.targetSizeFor(*it, mDirCount))
+                it = mUnavailable.erase(it);
+            else
+                ++it;
+        }
+        if (!obsoleteRequests.isEmpty())
+            emit thumbnailsCancelled(obsoleteRequests);
         if (mLoaded.isEmpty())
             loadVisibleThumbnails();
         else
@@ -672,7 +680,7 @@ void ThumbnailListModel::scrollPage(bool forward) {
         mAnimating = false;
         loadVisibleThumbnails();
     }
-    animateTo(target, kPageScrollDurationMs, AnimationLoading::Deferred);
+    animateTo(target, kPageScrollDurationMs);
 }
 
 void ThumbnailListModel::press(int index, int button, int modifiers, QPointF position) {
@@ -792,12 +800,20 @@ ThumbnailListModel::ItemRange ThumbnailListModel::itemRange(qreal start, qreal e
 }
 
 ThumbnailListModel::ItemRange ThumbnailListModel::preloadRange() const {
-    return itemRange(mOffset - mScroll.preloadDistance,
-                     mOffset + mExtent + mScroll.preloadDistance);
+    return preloadRangeFor(mOffset);
+}
+
+ThumbnailListModel::ItemRange ThumbnailListModel::preloadRangeFor(qreal offset) const {
+    return itemRange(offset - mScroll.preloadDistance,
+                     offset + mExtent + mScroll.preloadDistance);
 }
 
 ThumbnailListModel::ItemRange ThumbnailListModel::visibleRange() const {
-    return itemRange(mOffset, mOffset + mExtent);
+    return visibleRangeFor(mOffset);
+}
+
+ThumbnailListModel::ItemRange ThumbnailListModel::visibleRangeFor(qreal offset) const {
+    return itemRange(offset, offset + mExtent);
 }
 
 qreal ThumbnailListModel::contentExtent() const {
@@ -840,8 +856,7 @@ void ThumbnailListModel::updateScrollEdges() {
 }
 
 bool ThumbnailListModel::loadingAllowed() const {
-    return mActive && !mLoadingBlocked &&
-           !(mAnimating && mAnimationLoading == AnimationLoading::Deferred);
+    return mActive && !mLoadingBlocked && !mAnimating;
 }
 
 void ThumbnailListModel::loadVisibleThumbnails() {
@@ -850,7 +865,9 @@ void ThumbnailListModel::loadVisibleThumbnails() {
         // A hidden view does not preload; the thumbnails it keeps from other
         // views follow its range as the selection moves, and with prefetch
         // it requests what it shows first.
-        unloadOffscreenThumbnails(preloadRange());
+        const ItemRange range = preloadRange();
+        cancelOffscreenRequests(range);
+        unloadOffscreenThumbnails(range);
         scheduleInactivePrefetch();
         return;
     }
@@ -858,6 +875,7 @@ void ThumbnailListModel::loadVisibleThumbnails() {
     if (!loadingAllowed())
         return;
     const ItemRange range = preloadRange();
+    cancelOffscreenRequests(range);
     requestMissingThumbnails(range);
     unloadOffscreenThumbnails(range);
     notifyIfVisibleThumbnailsReady();
@@ -892,6 +910,26 @@ void ThumbnailListModel::requestMissingThumbnails(ItemRange range) {
     emit thumbnailsNeeded(requests, mRequest.crop, false);
 }
 
+void ThumbnailListModel::cancelOffscreenRequests(ItemRange keepRange) {
+    if (mRequested.isEmpty())
+        return;
+    QList<ThumbnailItemRequest> cancelled;
+    for (auto it = mRequested.begin(); it != mRequested.end();) {
+        const int index = *it;
+        if (!keepRange.contains(index)) {
+            cancelled.append({index, targetSizeFor(index)});
+            it = mRequested.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (cancelled.isEmpty())
+        return;
+    for (const ThumbnailItemRequest &req : std::as_const(cancelled))
+        emitRowChanged(req.index, {PendingRole});
+    emit thumbnailsCancelled(cancelled);
+}
+
 // A view that was never laid out (the strip before its first creation) has
 // no range to prefetch.
 void ThumbnailListModel::scheduleInactivePrefetch() {
@@ -907,22 +945,33 @@ void ThumbnailListModel::prefetchInactiveThumbnails() {
 }
 
 void ThumbnailListModel::unloadOffscreenThumbnails(ItemRange range) {
-    if (!mRequest.unloadOffscreen)
+    if (!mRequest.unloadOffscreen || mLoaded.isEmpty())
         return;
+    QList<int> unloaded;
     for (auto it = mLoaded.begin(); it != mLoaded.end();) {
-        if (!range.contains(it.key()))
+        if (!range.contains(it.key())) {
+            unloaded.append(it.key());
             it = mLoaded.erase(it);
-        else
+        } else {
             ++it;
+        }
     }
+    for (const int row : std::as_const(unloaded))
+        emitRowChanged(row, kThumbnailRoles);
 }
 
 void ThumbnailListModel::unloadAllThumbnails() {
+    QList<ThumbnailItemRequest> cancelled;
+    cancelled.reserve(mRequested.size());
+    for (const int index : std::as_const(mRequested))
+        cancelled.append({index, targetSizeFor(index)});
     mLoaded.clear();
     mRequested.clear();
     mPendingFinal.clear();
     mUnavailable.clear();
     mReadyReported = false;
+    if (!cancelled.isEmpty())
+        emit thumbnailsCancelled(cancelled);
     emitAllRowsChanged(kThumbnailRoles);
 }
 
@@ -991,11 +1040,11 @@ void ThumbnailListModel::scrollTo(qreal offset) {
     loadVisibleThumbnails();
 }
 
-// With deferred loading nothing is requested until the view reports the end
-// of the animation; otherwise each offset it reports loads its range.
-void ThumbnailListModel::animateTo(qreal offset, int durationMs, AnimationLoading loading) {
+// Nothing is requested during a scroll animation; each scrollToEdge()
+// pre-requests its destination range, and scrollAnimationFinished() loads the
+// settled viewport.
+void ThumbnailListModel::animateTo(qreal offset, int durationMs) {
     mAnimating = true;
-    mAnimationLoading = loading;
     mAnimationTarget = qBound(0.0, offset, maximumOffset());
     mAnimationClock.start();
     emit scrollRequested(mAnimationTarget, durationMs);
@@ -1026,7 +1075,7 @@ void ThumbnailListModel::scrollSmooth(int delta, double multiplier, double accel
     }
     const int duration = accelerate ? static_cast<int>(kScrollDurationMs / kScrollAcceleration)
                                     : kScrollDurationMs;
-    animateTo(target, duration, AnimationLoading::Deferred);
+    animateTo(target, duration);
 }
 
 void ThumbnailListModel::scrollPrecise(int delta) {
@@ -1067,6 +1116,7 @@ void ThumbnailListModel::scrollToItem(int index) {
 }
 
 void ThumbnailListModel::scrollToEdge(bool end) {
+    mScrollDirection = end ? ScrollDirection::Forwards : ScrollDirection::Backwards;
     const qreal center = mOffset + mExtent / 2.0;
     const qreal targetCenter = end ? contentExtent() : 0.0;
     const qreal distance = std::abs(targetCenter - center);
@@ -1076,5 +1126,14 @@ void ThumbnailListModel::scrollToEdge(bool end) {
         kEdgeScrollMinimumMs,
         static_cast<int>(kEdgeScrollBaseMs + std::sqrt(distance) * kEdgeScrollDistanceFactor),
         kEdgeScrollMaximumMs);
-    animateTo(targetCenter - mExtent / 2.0, duration, AnimationLoading::Continuous);
+    animateTo(targetCenter - mExtent / 2.0, duration);
+    if (mActive && !mLoadingBlocked) {
+        const ItemRange targetPreload = preloadRangeFor(mAnimationTarget);
+        const ItemRange targetVisible = visibleRangeFor(mAnimationTarget);
+        cancelOffscreenRequests(targetPreload);
+        // Request the destination's visible items first so offscreen preload
+        // items cannot starve what appears on screen when the scroll arrives.
+        requestMissingThumbnails(targetVisible);
+        requestMissingThumbnails(targetPreload);
+    }
 }

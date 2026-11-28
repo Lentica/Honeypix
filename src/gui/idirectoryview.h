@@ -55,6 +55,8 @@ public:
     virtual void itemActivated(int) = 0;
     // Requested items with per-item target boxes in device pixels, crop, force.
     virtual void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) = 0;
+    // Pending items that left the view's preload range and are no longer needed.
+    virtual void thumbnailsCancelled(QList<ThumbnailItemRequest>) {}
     virtual void draggedOut() = 0;
     virtual void draggedOver(int) = 0;
     virtual void droppedInto(QList<QUrl>, QObject*, int, Qt::DropAction) = 0;

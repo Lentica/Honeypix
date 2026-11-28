@@ -70,6 +70,7 @@ int main(int argc, char **argv) {
   status |= runStripMasonryTests(argc, argv);
   status |= runThumbnailCacheTests(argc, argv);
   status |= runThumbnailGeometryTests(argc, argv);
+  status |= runThumbnailTaskRegistryTests(argc, argv);
   status |= runFolderViewTests(argc, argv);
   status |= runContextMenuTests(argc, argv);
   status |= runCropTests(argc, argv);

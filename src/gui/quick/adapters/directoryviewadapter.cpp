@@ -8,6 +8,8 @@ DirectoryViewAdapter::DirectoryViewAdapter(QObject *parent) : ThumbnailListModel
     connect(this, &ThumbnailListModel::activated, this, &DirectoryViewAdapter::itemActivated);
     connect(this, &ThumbnailListModel::thumbnailsNeeded, this,
             &DirectoryViewAdapter::thumbnailsRequested);
+    connect(this, &ThumbnailListModel::thumbnailsCancelled, this,
+            &DirectoryViewAdapter::thumbnailsCancelled);
     connect(this, &ThumbnailListModel::dragOutRequested, this, &DirectoryViewAdapter::draggedOut);
     connect(this, &ThumbnailListModel::backNavigationRequested, this,
             &DirectoryViewAdapter::backRequested);

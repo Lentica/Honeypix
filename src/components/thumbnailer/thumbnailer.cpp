@@ -46,21 +46,19 @@ bool Thumbnailer::clearCache() {
 }
 
 void Thumbnailer::clearTasks() {
-    pendingReruns.clear();
-
-    for (TaskRecord &record : tasks)
-        record.cancellationRequested = true;
-    activeTasks.clear();
-
-    mCancellationSource.request_stop();
+    registry.cancelAll();
     pool->clear();
-    mCancellationSource = std::stop_source{};
 }
 
 void Thumbnailer::getThumbnailAsync(QString path, QSize targetSize, bool crop,
                                     bool force, int priority) {
-    getThumbnailAsync(ThumbnailSource{std::move(path), std::nullopt},
-                      targetSize, crop, force, priority);
+    getThumbnailAsync(ThumbnailAsyncRequest{
+        .source = ThumbnailSource{std::move(path), std::nullopt},
+        .targetSize = targetSize,
+        .crop = crop,
+        .force = force,
+        .priority = priority,
+    });
 }
 
 void Thumbnailer::getThumbnailAsync(QString path, int size, bool crop,
@@ -71,100 +69,67 @@ void Thumbnailer::getThumbnailAsync(QString path, int size, bool crop,
 
 void Thumbnailer::getThumbnailAsync(ThumbnailSource source, QSize targetSize,
                                     bool crop, bool force, int priority) {
-    if (m_selfDestructOnFinished) {
-        qWarning() << "Ignoring thumbnail request after self-destruct was enabled"
-                   << source.path;
-        return;
-    }
-
-    const TaskKey key{source.path, targetSize};
-    const auto activeTask = activeTasks.constFind(key);
-
-    // Identical non-forced consumers can share the source revision carried
-    // by the active request. A forced request must retain its newer stamp.
-    if(activeTask != activeTasks.cend() && crop == activeTask->crop && !force)
-        return;
-
-    if(activeTask != activeTasks.cend()) {
-        // All current consumers subscribe to thumbnailReady, so another
-        // non-forced request for the same output variant shares that result.
-        if(!force && crop == activeTask->crop)
-            return;
-
-        auto it = pendingReruns.find(key);
-        if(it != pendingReruns.end()) {
-            it->force = it->force || force;
-            it->crop = crop;
-            it->priority = std::max(it->priority, priority);
-            if (source.stamp)
-                it->sourceStamp = std::move(source.stamp);
-        } else {
-            pendingReruns.insert(
-                key, PendingRerun{crop, force, priority,
-                                  std::move(source.stamp)});
-        }
-        return;
-    }
-
-    startThumbnailerThread(std::move(source), targetSize, crop, force,
-                           priority);
+    getThumbnailAsync(ThumbnailAsyncRequest{
+        .source = std::move(source),
+        .targetSize = targetSize,
+        .crop = crop,
+        .force = force,
+        .priority = priority,
+    });
 }
 
-void Thumbnailer::startThumbnailerThread(ThumbnailSource source,
-                                         QSize targetSize, bool crop,
-                                         bool force, int priority) {
-    const TaskKey key{source.path, targetSize};
-    const quint64 taskId = nextTaskId();
+void Thumbnailer::getThumbnailAsync(ThumbnailAsyncRequest request) {
+    if (m_selfDestructOnFinished) {
+        qWarning() << "Ignoring thumbnail request after self-destruct was enabled"
+                   << request.source.path;
+        return;
+    }
 
+    if (auto plan = registry.enqueue(std::move(request)))
+        dispatchLaunchPlan(std::move(*plan));
+}
+
+void Thumbnailer::cancelThumbnailAsync(const QString &path, QSize targetSize,
+                                       ConsumerId consumerId) {
+    registry.cancel(path, targetSize, consumerId);
+}
+
+void Thumbnailer::cancelConsumerTasks(ConsumerId consumerId) {
+    registry.cancelConsumer(consumerId);
+}
+
+void Thumbnailer::dispatchLaunchPlan(ThumbnailTaskRegistry::LaunchPlan plan) {
     ThumbnailRequest request;
     request.cache = settings->useThumbnailCache() ? cache.get() : nullptr;
-    request.path = std::move(source.path);
-    request.sourceStamp = std::move(source.stamp);
-    request.targetSize = targetSize;
-    request.crop = crop;
-    request.force = force;
+    request.path = std::move(plan.source.path);
+    request.sourceStamp = std::move(plan.source.stamp);
+    request.targetSize = plan.targetSize;
+    request.crop = plan.crop;
+    request.force = plan.force;
     request.cacheGeneration = cacheWriter->currentGeneration();
-    request.taskId = taskId;
-    request.decodeContext.cancellationToken =
-        mCancellationSource.get_token();
+    request.taskId = plan.taskId;
+    request.decodeContext.cancellationToken = std::move(plan.cancellationToken);
 
     auto runnable = std::make_unique<ThumbnailerRunnable>(
         std::move(request), taskNotifier);
-
-    activeTasks.insert(key, IndexedTask{crop, taskId});
-    tasks.insert(taskId, TaskRecord{key});
-    pool->start(runnable.release(), priority);
-}
-
-quint64 Thumbnailer::nextTaskId()
-{
-    do {
-        ++mNextTaskId;
-    } while (tasks.contains(mNextTaskId));
-    return mNextTaskId;
-}
-
-void Thumbnailer::removeLogicalTask(const TaskRecord &record, quint64 taskId)
-{
-    const auto active = activeTasks.constFind(record.key);
-    if (active != activeTasks.cend() && active->taskId == taskId)
-        activeTasks.remove(record.key);
+    pool->start(runnable.release(), plan.priority);
 }
 
 void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
-    auto task = tasks.find(completion.taskId);
-    if (task == tasks.end())
+    ThumbnailTaskRegistry::CompletionResult completed =
+        registry.complete(completion.taskId);
+    if (!completed.found)
         return;
 
-    const TaskKey key = task->key;
-    const QString filePath = key.path;
-    const QSize targetSize = key.box;
-    const bool cancelled = task->cancellationRequested;
+    const QString &filePath = completed.path;
+    const QSize targetSize = completed.targetSize;
 
-    removeLogicalTask(*task, completion.taskId);
-    tasks.erase(task);
+    // Register the follow-up before publishing the completed result so a
+    // synchronous receiver cannot start a duplicate task for this key.
+    if (completed.nextLaunch)
+        dispatchLaunchPlan(std::move(*completed.nextLaunch));
 
-    if (cancelled) {
+    if (completed.cancelled) {
         scheduleSelfDestructIfIdle();
         return;
     }
@@ -175,18 +140,6 @@ void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
         emit thumbnailFailed(filePath, targetSize);
         scheduleSelfDestructIfIdle();
         return;
-    }
-
-    auto rerunIt = pendingReruns.find(key);
-    if(rerunIt != pendingReruns.end()) {
-        PendingRerun rerun = rerunIt.value();
-        pendingReruns.erase(rerunIt);
-
-        // Register the follow-up before publishing the completed result so a
-        // synchronous receiver cannot start a duplicate task for this key.
-        startThumbnailerThread(
-            ThumbnailSource{filePath, std::move(rerun.sourceStamp)},
-            targetSize, rerun.crop, rerun.force, rerun.priority);
     }
 
     ThumbnailTaskResult result = std::move(completion.result);
@@ -214,8 +167,7 @@ void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
 }
 
 void Thumbnailer::scheduleSelfDestructIfIdle() {
-    if(m_selfDestructOnFinished && tasks.isEmpty() &&
-       pendingReruns.isEmpty()) {
+    if (m_selfDestructOnFinished && registry.isIdle()) {
         deleteLater();
     }
 }

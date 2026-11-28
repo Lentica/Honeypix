@@ -47,6 +47,7 @@ signals:
     // IDirectoryView
     void itemActivated(int) override;
     void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) override;
+    void thumbnailsCancelled(QList<ThumbnailItemRequest>) override;
     void draggedOut() override;
     void draggedOver(int) override;
     void droppedInto(QList<QUrl>, QObject *, int, Qt::DropAction) override;

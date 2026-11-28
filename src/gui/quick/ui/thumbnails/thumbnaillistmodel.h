@@ -103,14 +103,15 @@ struct ThumbnailScrollConfig {
 // - visible range: the view reports its scroll offset and extent
 //   (setViewport()); thumbnails within the preload distance of it that are not
 //   loaded, requested or unavailable are requested in one batch, nearest
-//   first in the scroll direction (thumbnailsNeeded); with unloadOffscreen,
-//   thumbnails outside that range are dropped. The preload range is not
-//   requested while the view is inactive, loading is blocked (panel
-//   animation) or a smooth (wheel) scroll animation runs; the right-button
-//   gesture to an end loads along the way. While the view is inactive it
-//   keeps the results of its size and crop other views requested within
-//   that range, and drops those outside it when it scrolls (the selection
-//   moved).
+//   first in the scroll direction (thumbnailsNeeded); pending requests that
+//   leave that range are cancelled (thumbnailsCancelled); with
+//   unloadOffscreen, thumbnails outside that range are dropped. The preload
+//   range is not requested while the view is inactive, loading is blocked
+//   (panel animation) or a scroll animation runs; the right-button gesture to
+//   an end pre-requests the destination range instead of intermediate rows.
+//   While the view is inactive it keeps the results of its size and crop
+//   other views requested within that range, and drops those outside it when
+//   it scrolls (the selection moved).
 //   With inactive prefetch (the hidden strip) an inactive, laid out view
 //   also requests the missing thumbnails of the range it shows first, once
 //   the change that moved it is over: the other views publish only what
@@ -313,6 +314,8 @@ signals:
     void selectionChanged();
     // Requests thumbnails for the listed items with per-item target boxes (device pixels).
     void thumbnailsNeeded(const QList<ThumbnailItemRequest> &requests, bool crop, bool force);
+    // Cancels pending requests for items that left the preload range.
+    void thumbnailsCancelled(const QList<ThumbnailItemRequest> &requests);
     void activated(int index);
     void dragOutRequested();
     void backNavigationRequested();
@@ -324,10 +327,6 @@ signals:
 
 private:
     enum class ScrollDirection { Forwards, Backwards };
-    // Whether thumbnails are requested while a scroll animation runs: smooth
-    // wheel steps wait for its end, the scroll to an end loads along the way
-    // (ThumbnailView blocked loading only in scrollSmooth()).
-    enum class AnimationLoading { Deferred, Continuous };
     struct ItemRange {
         int first = -1;
         int last = -1;
@@ -340,7 +339,9 @@ private:
     [[nodiscard]] bool checkRange(int index) const;
     [[nodiscard]] ItemRange itemRange(qreal start, qreal end) const;
     [[nodiscard]] ItemRange preloadRange() const;
+    [[nodiscard]] ItemRange preloadRangeFor(qreal offset) const;
     [[nodiscard]] ItemRange visibleRange() const;
+    [[nodiscard]] ItemRange visibleRangeFor(qreal offset) const;
     [[nodiscard]] qreal contentExtent() const;
     [[nodiscard]] qreal maximumOffset() const;
     [[nodiscard]] bool atStart() const;
@@ -352,6 +353,7 @@ private:
     void loadVisibleThumbnails();
     void loadVisibleThumbnailsDelayed();
     void requestMissingThumbnails(ItemRange range);
+    void cancelOffscreenRequests(ItemRange keepRange);
     void scheduleInactivePrefetch();
     void prefetchInactiveThumbnails();
     void unloadAllThumbnails();
@@ -365,7 +367,7 @@ private:
     void emitAllRowsChanged(const QList<int> &roles);
 
     void scrollTo(qreal offset);
-    void animateTo(qreal offset, int durationMs, AnimationLoading loading);
+    void animateTo(qreal offset, int durationMs);
     void stopAnimation();
     void scrollSmooth(int delta, double multiplier, double acceleration, bool additive);
     void scrollPrecise(int delta);
@@ -405,7 +407,6 @@ private:
     qreal mExtent = 0.0;
     ScrollDirection mScrollDirection = ScrollDirection::Forwards;
     bool mAnimating = false;
-    AnimationLoading mAnimationLoading = AnimationLoading::Deferred;
     qreal mAnimationTarget = 0.0;
     bool mCanScrollBackward = false;
     bool mCanScrollForward = false;

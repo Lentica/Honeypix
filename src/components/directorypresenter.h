@@ -17,6 +17,7 @@
 #include <QThread>
 #include <QtSvg/QSvgRenderer>
 
+#include <set>
 #include <tuple>
 
 class DirectoryPresenter : public QObject {
@@ -95,6 +96,7 @@ public slots:
 private slots:
     void onSettingsChanged();
     void generateThumbnails(QList<ThumbnailItemRequest>, bool, bool);
+    void cancelThumbnails(QList<ThumbnailItemRequest> requests);
     void onThumbnailReady(std::shared_ptr<Thumbnail> thumb, QString filePath);
     void onThumbnailFailed(QString filePath, QSize targetSize);
     void onFolderCoverResolved(FolderCoverResult result);
@@ -126,6 +128,7 @@ private:
 
     struct PendingFolderThumbnail {
         QString folderPath;
+        QString coverPath;
         // The target box the view asked for; it labels the published
         // thumbnail.
         QSize targetSize;
@@ -148,6 +151,22 @@ private:
         }
     };
 
+    struct PendingFolderResolveKey {
+        QString folderKey;
+        QSize targetSize;
+
+        friend bool operator<(const PendingFolderResolveKey &left,
+                              const PendingFolderResolveKey &right)
+        {
+            if (left.folderKey != right.folderKey)
+                return left.folderKey < right.folderKey;
+            if (left.targetSize.width() != right.targetSize.width())
+                return left.targetSize.width() < right.targetSize.width();
+            return left.targetSize.height() < right.targetSize.height();
+        }
+    };
+
+    std::set<PendingFolderResolveKey> pendingFolderResolves;
     QHash<QString, QList<PendingFolderThumbnail>> dirThumbnailTasks;
     QSvgRenderer folderIconRenderer;
     QMap<DefaultFolderIconKey, std::shared_ptr<QPixmap>>
@@ -177,6 +196,12 @@ private:
     static QString thumbnailPathKey(const QString &path);
     int directoryIndexForPath(const QString &path) const;
     void invalidateFolderThumbnailRequests();
+    [[nodiscard]] Thumbnailer::ConsumerId fileConsumerId() const;
+    [[nodiscard]] Thumbnailer::ConsumerId folderCoverConsumerId() const;
+    void cancelAllThumbnailRequests();
+    void requestFileThumbnail(int fileIndex, QSize targetSize, bool crop, bool force);
+    void cancelFileThumbnail(int fileIndex, QSize targetSize);
+    void cancelFolderThumbnail(const QString &folderPath, QSize targetSize);
 
     // ---- asynchronous, cancellable selection expansion ----
     // Backs onItemActivated()/onOpenSelectedRequested()/

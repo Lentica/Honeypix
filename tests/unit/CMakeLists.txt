@@ -27,6 +27,7 @@ qt_add_executable(wynpix_tests
     tst_stripmasonry.cpp
     tst_thumbnailcache.cpp
     tst_thumbnailgeometry.cpp
+    tst_thumbnailtaskregistry.cpp
     tst_folderview.cpp
     tst_contextmenu.cpp
     tst_crop.cpp
@@ -63,6 +64,7 @@ qt_add_executable(wynpix_tests
     "${WYNPIX_APP_SOURCE_DIR}/components/cache/thumbnailcache.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/cache/thumbnailcachemaintenance.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/thumbnailer/thumbnailgeometry.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/thumbnailer/thumbnailtaskregistry.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/gui/quick/adapters/directoryviewadapter.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/gui/quick/adapters/themesnapshotbuilder.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/themestore.cpp"

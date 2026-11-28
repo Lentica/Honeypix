@@ -24,6 +24,7 @@ int runThumbnailStripTests(int argc, char **argv);
 int runStripMasonryTests(int argc, char **argv);
 int runThumbnailCacheTests(int argc, char **argv);
 int runThumbnailGeometryTests(int argc, char **argv);
+int runThumbnailTaskRegistryTests(int argc, char **argv);
 int runFolderViewTests(int argc, char **argv);
 int runContextMenuTests(int argc, char **argv);
 int runCropTests(int argc, char **argv);
