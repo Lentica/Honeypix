@@ -22,6 +22,7 @@ struct ThumbnailRequest {
     QSize targetSize;
     bool crop = false;
     bool force = false;
+    bool cacheOnly = false;
     quint64 cacheGeneration = 0;
     quint64 taskId = 0;
     DecodeContext decodeContext;
@@ -31,6 +32,7 @@ struct ThumbnailTaskResult {
     std::shared_ptr<Thumbnail> thumbnail;
     std::optional<ThumbnailCacheCandidate> cacheCandidate;
     std::optional<ThumbnailCache::AccessTouch> accessTouch;
+    bool cacheMiss = false;
 };
 
 Q_DECLARE_METATYPE(ThumbnailTaskResult)

@@ -58,6 +58,8 @@ DirectoryPresenter::DirectoryPresenter(QObject *parent)
           &DirectoryPresenter::onThumbnailReady);
   connect(thumbnailer.get(), &Thumbnailer::thumbnailFailed, this,
           &DirectoryPresenter::onThumbnailFailed);
+  connect(thumbnailer.get(), &Thumbnailer::thumbnailCacheMissed, this,
+          &DirectoryPresenter::onThumbnailCacheMissed);
   connect(folderCoverResolver.get(), &FolderCoverResolver::resultReady, this,
           &DirectoryPresenter::onFolderCoverResolved, Qt::QueuedConnection);
   connect(settings, &Settings::settingsChanged, this,
@@ -83,11 +85,15 @@ void DirectoryPresenter::setThumbnailer(std::shared_ptr<Thumbnailer> newThumbnai
              &DirectoryPresenter::onThumbnailReady);
   disconnect(thumbnailer.get(), &Thumbnailer::thumbnailFailed, this,
              &DirectoryPresenter::onThumbnailFailed);
+  disconnect(thumbnailer.get(), &Thumbnailer::thumbnailCacheMissed, this,
+             &DirectoryPresenter::onThumbnailCacheMissed);
   thumbnailer = newThumbnailer;
   connect(thumbnailer.get(), &Thumbnailer::thumbnailReady, this,
           &DirectoryPresenter::onThumbnailReady);
   connect(thumbnailer.get(), &Thumbnailer::thumbnailFailed, this,
           &DirectoryPresenter::onThumbnailFailed);
+  connect(thumbnailer.get(), &Thumbnailer::thumbnailCacheMissed, this,
+          &DirectoryPresenter::onThumbnailCacheMissed);
 }
 
 void DirectoryPresenter::unsetModel() {
@@ -134,6 +140,9 @@ void DirectoryPresenter::setView(std::shared_ptr<IDirectoryView> _view) {
     qWarning() << "[DirectoryPresenter] The view's thumbnailsRequested signal"
                   " is not connected to generateThumbnails; no thumbnails will"
                   " be generated";
+  connect(dynamic_cast<QObject *>(view.get()),
+          SIGNAL(cachedThumbnailsRequested(QList<ThumbnailItemRequest>, bool)), this,
+          SLOT(generateCachedThumbnails(QList<ThumbnailItemRequest>, bool)));
   connect(dynamic_cast<QObject *>(view.get()),
           SIGNAL(thumbnailsCancelled(QList<ThumbnailItemRequest>)), this,
           SLOT(cancelThumbnails(QList<ThumbnailItemRequest>)));
@@ -440,15 +449,17 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
             i, defaultFolderThumbnail(targetSize, model->dirNameAt(i)));
       }
 
-      pendingFolderResolves.insert(
-          PendingFolderResolveKey{thumbnailPathKey(dirPath), targetSize});
-      folderCoverResolver->resolve(
-          FolderCoverRequest{
-              dirPath,
-              folderIconSort,
-              targetSize,
-              folderThumbnailGeneration
-          });
+      if (pendingFolderResolves
+              .insert(PendingFolderResolveKey{thumbnailPathKey(dirPath), targetSize})
+              .second) {
+        folderCoverResolver->resolve(
+            FolderCoverRequest{
+                dirPath,
+                folderIconSort,
+                targetSize,
+                folderThumbnailGeneration
+            });
+      }
     } else {
       const int fileIndex = i - model->dirCount();
       if (fileIndex < 0 || fileIndex >= model->fileCount()) {
@@ -461,6 +472,21 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
       }
       requestFileThumbnail(fileIndex, targetSize, crop, force);
     }
+  }
+}
+
+void DirectoryPresenter::generateCachedThumbnails(
+    QList<ThumbnailItemRequest> requests, bool crop) {
+  if (!view || !model || !thumbnailer)
+    return;
+
+  for (const ThumbnailItemRequest &req : std::as_const(requests)) {
+    const int fileIndex = mShowDirs ? req.index - model->dirCount() : req.index;
+    if (fileIndex < 0 || fileIndex >= model->fileCount()) {
+      view->clearThumbnailRequest(req.index, req.targetSize);
+      continue;
+    }
+    requestFileThumbnail(fileIndex, req.targetSize, crop, false, true);
   }
 }
 
@@ -635,6 +661,18 @@ void DirectoryPresenter::onThumbnailFailed(QString filePath, QSize targetSize) {
     return;
 
   view->setThumbnailUnavailable(
+      mShowDirs ? model->dirCount() + index : index, targetSize);
+}
+
+void DirectoryPresenter::onThumbnailCacheMissed(QString filePath, QSize targetSize) {
+  if (!view || !model)
+    return;
+
+  const int index = model->indexOfFile(filePath);
+  if (index < 0)
+    return;
+
+  view->clearThumbnailRequest(
       mShowDirs ? model->dirCount() + index : index, targetSize);
 }
 
@@ -1184,14 +1222,17 @@ void DirectoryPresenter::cancelAllThumbnailRequests()
 }
 
 void DirectoryPresenter::requestFileThumbnail(int fileIndex, QSize targetSize,
-                                              bool crop, bool force)
+                                              bool crop, bool force,
+                                              bool cacheOnly)
 {
   thumbnailer->getThumbnailAsync(Thumbnailer::ThumbnailAsyncRequest{
       .source = thumbnailSourceFromEntry(model->fileEntryAt(fileIndex)),
       .targetSize = targetSize,
       .crop = crop,
       .force = force,
-      .priority = kDefaultThumbnailPriority,
+      .cacheOnly = cacheOnly,
+      .priority = cacheOnly ? kCacheOnlyThumbnailPriority
+                            : kDefaultThumbnailPriority,
       .consumerId = fileConsumerId(),
   });
 }

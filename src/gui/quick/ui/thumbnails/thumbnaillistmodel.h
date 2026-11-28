@@ -225,6 +225,7 @@ public:
     void setThumbnail(int pos, const ThumbnailEntry &entry);
     void setThumbnailPending(int pos, bool pending);
     void setThumbnailUnavailable(int pos, QSize targetSize);
+    void clearThumbnailRequest(int pos, QSize targetSize);
     // Items out of range are dropped.
     void select(QList<int> indices);
     // An item out of range selects the first one.
@@ -314,6 +315,8 @@ signals:
     void selectionChanged();
     // Requests thumbnails for the listed items with per-item target boxes (device pixels).
     void thumbnailsNeeded(const QList<ThumbnailItemRequest> &requests, bool crop, bool force);
+    // Requests already-cached thumbnails for visible items passed during edge scroll.
+    void cachedThumbnailsNeeded(const QList<ThumbnailItemRequest> &requests, bool crop);
     // Cancels pending requests for items that left the preload range.
     void thumbnailsCancelled(const QList<ThumbnailItemRequest> &requests);
     void activated(int index);
@@ -351,13 +354,17 @@ private:
     [[nodiscard]] bool loadingAllowed() const;
 
     void loadVisibleThumbnails();
+    void loadEdgeScrollCachedThumbnails();
     void loadVisibleThumbnailsDelayed();
+    [[nodiscard]] QList<ThumbnailItemRequest> collectMissingRequests(
+        ItemRange range, bool skipDirs, bool skipCacheMissed) const;
     void requestMissingThumbnails(ItemRange range);
-    void cancelOffscreenRequests(ItemRange keepRange);
+    void requestCachedThumbnails(ItemRange range);
+    void cancelOffscreenRequests(ItemRange keepPrimary, ItemRange keepSecondary = {});
     void scheduleInactivePrefetch();
     void prefetchInactiveThumbnails();
     void unloadAllThumbnails();
-    void unloadOffscreenThumbnails(ItemRange range);
+    void unloadOffscreenThumbnails(ItemRange keepPrimary, ItemRange keepSecondary = {});
     [[nodiscard]] bool visibleThumbnailsLoaded() const;
     void notifyIfVisibleThumbnailsReady();
     void shiftCachedItems(int firstIndex, int offset);
@@ -367,7 +374,7 @@ private:
     void emitAllRowsChanged(const QList<int> &roles);
 
     void scrollTo(qreal offset);
-    void animateTo(qreal offset, int durationMs);
+    void animateTo(qreal offset, int durationMs, bool edgeScroll = false);
     void stopAnimation();
     void scrollSmooth(int delta, double multiplier, double acceleration, bool additive);
     void scrollPrecise(int delta);
@@ -389,6 +396,7 @@ private:
     QSet<int> mRequested;
     QSet<int> mPendingFinal;
     QSet<int> mUnavailable;
+    QSet<int> mCacheMissed;
     bool mReadyReported = false;
 
     ThumbnailRequestConfig mRequest;
@@ -407,6 +415,7 @@ private:
     qreal mExtent = 0.0;
     ScrollDirection mScrollDirection = ScrollDirection::Forwards;
     bool mAnimating = false;
+    bool mEdgeScrolling = false;
     qreal mAnimationTarget = 0.0;
     bool mCanScrollBackward = false;
     bool mCanScrollForward = false;

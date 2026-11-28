@@ -106,6 +106,7 @@ void Thumbnailer::dispatchLaunchPlan(ThumbnailTaskRegistry::LaunchPlan plan) {
     request.targetSize = plan.targetSize;
     request.crop = plan.crop;
     request.force = plan.force;
+    request.cacheOnly = plan.cacheOnly;
     request.cacheGeneration = cacheWriter->currentGeneration();
     request.taskId = plan.taskId;
     request.decodeContext.cancellationToken = std::move(plan.cancellationToken);
@@ -126,7 +127,8 @@ void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
 
     // Register the follow-up before publishing the completed result so a
     // synchronous receiver cannot start a duplicate task for this key.
-    if (completed.nextLaunch)
+    const bool hasNextLaunch = completed.nextLaunch.has_value();
+    if (hasNextLaunch)
         dispatchLaunchPlan(std::move(*completed.nextLaunch));
 
     if (completed.cancelled) {
@@ -143,6 +145,12 @@ void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
     }
 
     ThumbnailTaskResult result = std::move(completion.result);
+    if (result.cacheMiss) {
+        if (!hasNextLaunch)
+            emit thumbnailCacheMissed(filePath, targetSize);
+        scheduleSelfDestructIfIdle();
+        return;
+    }
     const std::shared_ptr<Thumbnail> &thumbnail = result.thumbnail;
     if (thumbnail) {
         thumbnail->pixmap();

@@ -25,6 +25,11 @@ public:
     }
     // targetSize is the target box of the failed request.
     virtual void setThumbnailUnavailable(int pos, QSize targetSize) = 0;
+    // Clears a pending cache-only request without marking the item unavailable.
+    virtual void clearThumbnailRequest(int pos, QSize targetSize) {
+        Q_UNUSED(pos)
+        Q_UNUSED(targetSize)
+    }
     virtual void select(QList<int>) = 0;
     virtual void select(int) = 0;
     virtual void focusOn(int) = 0;
@@ -55,6 +60,8 @@ public:
     virtual void itemActivated(int) = 0;
     // Requested items with per-item target boxes in device pixels, crop, force.
     virtual void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) = 0;
+    // Cache-only requests for transient scroll frames (must not decode sources).
+    virtual void cachedThumbnailsRequested(QList<ThumbnailItemRequest>, bool) {}
     // Pending items that left the view's preload range and are no longer needed.
     virtual void thumbnailsCancelled(QList<ThumbnailItemRequest>) {}
     virtual void draggedOut() = 0;

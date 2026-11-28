@@ -864,6 +864,7 @@ private slots:
 
     QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
     QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy cachedRequests(&model, &ThumbnailListModel::cachedThumbnailsNeeded);
     QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
     model.press(4, Qt::RightButton, Qt::NoModifier, {200, 0});
     model.move({200 - ThumbnailListModel::kGestureThreshold - 1.0, 0}, Qt::RightButton);
@@ -879,14 +880,82 @@ private slots:
     QVERIFY(!requestedIndices(requests.first()).contains(kPassedItem));
     QVERIFY(!requestedIndices(requests.last()).contains(kPassedItem));
 
+    // Passing intermediate rows during the gesture requests only visible items
+    // from cache without emitting full decode requests or cancelling targetPreload.
     requests.clear();
     model.setViewport(kPassedItem * kItemExtent, kViewExtent);
     QCOMPARE(requests.count(), 0);
+    QCOMPARE(cachedRequests.count(), 1);
+    QVERIFY(requestedIndices(cachedRequests.first()).contains(kPassedItem));
+    QVERIFY(model.data(model.index(kCount - 1), ThumbnailListModel::PendingRole).toBool());
+
+    // A cache miss clears PendingRole without marking the item unavailable,
+    // prevents repeated cache lookups for the same miss during the gesture,
+    // and allows full decode once the scroll finishes at that position.
+    model.clearThumbnailRequest(kPassedItem, kRequestSize);
+    QVERIFY(!model.data(model.index(kPassedItem), ThumbnailListModel::PendingRole).toBool());
+    QVERIFY(!model.data(model.index(kPassedItem), ThumbnailListModel::UnavailableRole).toBool());
+    cachedRequests.clear();
+    model.setViewport(kPassedItem * kItemExtent + 10.0, kViewExtent);
+    QCOMPARE(cachedRequests.count(), 0);
+
     model.setViewport(kCount * kItemExtent - kViewExtent, kViewExtent);
     model.scrollAnimationFinished();
     // A gesture selects nothing.
     model.release(6, Qt::RightButton, {100, 0});
     QCOMPARE(model.selection(), QList<int>{4});
+  }
+
+  void edgeScrollCacheMissIsDecodedFullOnceScrollStopsThere() {
+    constexpr int kCount = 200;
+    constexpr int kMidItem = 50;
+    ThumbnailListModel model;
+    prepare(model, kCount);
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy cachedRequests(&model, &ThumbnailListModel::cachedThumbnailsNeeded);
+
+    model.press(0, Qt::RightButton, Qt::NoModifier, {200, 0});
+    model.move({200 - ThumbnailListModel::kGestureThreshold - 1.0, 0}, Qt::RightButton);
+    model.release(0, Qt::RightButton, {200, 0});
+    requests.clear();
+
+    model.setViewport(kMidItem * kItemExtent, kViewExtent);
+    QCOMPARE(cachedRequests.count(), 1);
+    QVERIFY(requestedIndices(cachedRequests.first()).contains(kMidItem));
+    model.clearThumbnailRequest(kMidItem, kRequestSize);
+
+    // Interrupting/stopping the animation at kMidItem resets cache-miss
+    // suppression and requests a full decode for kMidItem.
+    model.scrollAnimationFinished();
+    QCOMPARE(requests.count(), 1);
+    QVERIFY(requestedIndices(requests.first()).contains(kMidItem));
+  }
+
+  void ignoresStaleOrForeignClearThumbnailRequest() {
+    constexpr int kCount = 200;
+    constexpr int kOtherViewItem = 100;
+    ThumbnailListModel model;
+    prepare(model, kCount);
+    QSignalSpy cachedRequests(&model, &ThumbnailListModel::cachedThumbnailsNeeded);
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
+
+    model.press(0, Qt::RightButton, Qt::NoModifier, {200, 0});
+    model.move({200 - ThumbnailListModel::kGestureThreshold - 1.0, 0}, Qt::RightButton);
+    model.release(0, Qt::RightButton, {200, 0});
+    changed.clear();
+    requests.clear();
+    cachedRequests.clear();
+
+    // A cache miss forwarded from another view for an item this model did not
+    // request must not emit dataChanged, record mCacheMissed, or request loads.
+    model.clearThumbnailRequest(kOtherViewItem, kRequestSize);
+    QCOMPARE(changed.count(), 0);
+    QCOMPARE(requests.count(), 0);
+
+    model.setViewport(kOtherViewItem * kItemExtent, kViewExtent);
+    QCOMPARE(cachedRequests.count(), 1);
+    QVERIFY(requestedIndices(cachedRequests.first()).contains(kOtherViewItem));
   }
 
   void edgeScrollBackCancelsOffscreenRequestsAndReloadsTop() {

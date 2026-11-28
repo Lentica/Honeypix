@@ -14,7 +14,10 @@
 // elevated value so they are not starved by bulk file tasks that
 // were submitted earlier. The preview of the file being stepped to
 // (NavigationPreview) is shown in the viewer, so it goes first.
+// Cache-only gesture lookups never decode from source files and run ahead of
+// offscreen preload tasks so cached frames can appear during a fast scroll.
 constexpr int kDefaultThumbnailPriority = 0;
+constexpr int kCacheOnlyThumbnailPriority = 1;
 constexpr int kFolderCoverThumbnailPriority = 1;
 constexpr int kNavigationPreviewThumbnailPriority = 2;
 
@@ -69,4 +72,5 @@ private slots:
 signals:
     void thumbnailReady(std::shared_ptr<Thumbnail> thumbnail, QString filePath);
     void thumbnailFailed(QString filePath, QSize targetSize);
+    void thumbnailCacheMissed(QString filePath, QSize targetSize);
 };

@@ -7,9 +7,11 @@ std::optional<ThumbnailTaskRegistry::LaunchPlan> ThumbnailTaskRegistry::enqueue(
     const TaskKey key{request.source.path, request.targetSize};
     const auto activeTask = mActiveTasks.find(key);
 
-    // Identical non-forced consumers can share an uncancelled active request.
+    // Identical non-forced consumers can share an uncancelled active request,
+    // except a full request cannot be satisfied by a cache-only lookup.
     if (activeTask != mActiveTasks.end() && !activeTask->cancelling &&
-        request.crop == activeTask->crop && !request.force) {
+        request.crop == activeTask->crop && !request.force &&
+        (request.cacheOnly || !activeTask->cacheOnly)) {
         activeTask->consumers.insert(request.consumerId);
         return std::nullopt;
     }
@@ -18,6 +20,7 @@ std::optional<ThumbnailTaskRegistry::LaunchPlan> ThumbnailTaskRegistry::enqueue(
         auto it = mPendingReruns.find(key);
         if (it != mPendingReruns.end()) {
             it->force = it->force || request.force;
+            it->cacheOnly = it->cacheOnly && request.cacheOnly;
             it->crop = request.crop;
             it->priority = std::max(it->priority, request.priority);
             if (request.source.stamp)
@@ -25,7 +28,8 @@ std::optional<ThumbnailTaskRegistry::LaunchPlan> ThumbnailTaskRegistry::enqueue(
             it->consumers.insert(request.consumerId);
         } else {
             mPendingReruns.insert(
-                key, PendingRerun{request.crop, request.force, request.priority,
+                key, PendingRerun{request.crop, request.force,
+                                  request.cacheOnly, request.priority,
                                   std::move(request.source.stamp),
                                   {request.consumerId}});
         }
@@ -33,7 +37,8 @@ std::optional<ThumbnailTaskRegistry::LaunchPlan> ThumbnailTaskRegistry::enqueue(
     }
 
     return startTask(std::move(request.source), request.targetSize, request.crop,
-                     request.force, request.priority, {request.consumerId});
+                     request.force, request.cacheOnly, request.priority,
+                     {request.consumerId});
 }
 
 void ThumbnailTaskRegistry::cancel(const QString &path, QSize targetSize,
@@ -134,13 +139,14 @@ quint64 ThumbnailTaskRegistry::nextTaskId() {
 
 ThumbnailTaskRegistry::LaunchPlan ThumbnailTaskRegistry::startTask(
     ThumbnailSource source, QSize targetSize, bool crop, bool force,
-    int priority, QSet<ConsumerId> consumers) {
+    bool cacheOnly, int priority, QSet<ConsumerId> consumers) {
     const TaskKey key{source.path, targetSize};
     const quint64 taskId = nextTaskId();
     std::stop_source stopSource;
     std::stop_token token = stopSource.get_token();
 
-    mActiveTasks.insert(key, IndexedTask{crop, false, taskId, std::move(consumers)});
+    mActiveTasks.insert(key, IndexedTask{crop, cacheOnly, false, taskId,
+                                         std::move(consumers)});
     mTasks.insert(taskId, TaskRecord{key, std::move(stopSource), false});
 
     return LaunchPlan{
@@ -149,6 +155,7 @@ ThumbnailTaskRegistry::LaunchPlan ThumbnailTaskRegistry::startTask(
         .targetSize = targetSize,
         .crop = crop,
         .force = force,
+        .cacheOnly = cacheOnly,
         .priority = priority,
         .cancellationToken = std::move(token),
     };
@@ -165,8 +172,8 @@ ThumbnailTaskRegistry::promotePendingRerun(const TaskKey &key) {
     PendingRerun rerun = std::move(rerunIt.value());
     mPendingReruns.erase(rerunIt);
     return startTask(ThumbnailSource{key.path, std::move(rerun.sourceStamp)},
-                     key.box, rerun.crop, rerun.force, rerun.priority,
-                     std::move(rerun.consumers));
+                     key.box, rerun.crop, rerun.force, rerun.cacheOnly,
+                     rerun.priority, std::move(rerun.consumers));
 }
 
 void ThumbnailTaskRegistry::cancelActiveEntry(

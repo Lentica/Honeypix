@@ -188,6 +188,58 @@ private slots:
     QVERIFY(completed.cancelled);
     QVERIFY(completed.nextLaunch.has_value());
   }
+
+  void cacheOnlySharesFullTaskAndFullRequestUpgradesCacheOnlyTask() {
+    ThumbnailTaskRegistry registry;
+    const QString pathFull = u"C:/images/full.jpg"_s;
+    const QString pathCache = u"C:/images/cached.jpg"_s;
+
+    // A cache-only consumer shares an already running full decode.
+    const auto full = registry.enqueue({
+        .source = {pathFull, std::nullopt},
+        .targetSize = kTargetSize,
+        .cacheOnly = false,
+        .consumerId = kConsumerA,
+    });
+    QVERIFY(full.has_value());
+    QVERIFY(!full->cacheOnly);
+    QVERIFY(!registry.enqueue({
+        .source = {pathFull, std::nullopt},
+        .targetSize = kTargetSize,
+        .cacheOnly = true,
+        .consumerId = kConsumerB,
+    }).has_value());
+    QCOMPARE(registry.inFlightCount(), 1);
+    QCOMPARE(registry.pendingRerunCount(), 0);
+
+    // Conversely, a full decode request arriving while a cache-only lookup is
+    // running queues a full rerun instead of sharing the cache-only task.
+    const auto cacheOnly = registry.enqueue({
+        .source = {pathCache, std::nullopt},
+        .targetSize = kTargetSize,
+        .cacheOnly = true,
+        .consumerId = kConsumerA,
+    });
+    QVERIFY(cacheOnly.has_value());
+    QVERIFY(cacheOnly->cacheOnly);
+    QVERIFY(!registry.enqueue({
+        .source = {pathCache, std::nullopt},
+        .targetSize = kTargetSize,
+        .cacheOnly = false,
+        .consumerId = kConsumerB,
+    }).has_value());
+    QCOMPARE(registry.pendingRerunCount(), 1);
+
+    const auto missDone = registry.complete(cacheOnly->taskId);
+    QVERIFY(missDone.found);
+    QVERIFY(!missDone.cancelled);
+    QVERIFY(missDone.nextLaunch.has_value());
+    QVERIFY(!missDone.nextLaunch->cacheOnly);
+
+    QVERIFY(registry.complete(full->taskId).found);
+    QVERIFY(registry.complete(missDone.nextLaunch->taskId).found);
+    QVERIFY(registry.isIdle());
+  }
 };
 
 int runThumbnailTaskRegistryTests(int argc, char **argv) {

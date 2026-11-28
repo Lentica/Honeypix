@@ -8,6 +8,8 @@ DirectoryViewAdapter::DirectoryViewAdapter(QObject *parent) : ThumbnailListModel
     connect(this, &ThumbnailListModel::activated, this, &DirectoryViewAdapter::itemActivated);
     connect(this, &ThumbnailListModel::thumbnailsNeeded, this,
             &DirectoryViewAdapter::thumbnailsRequested);
+    connect(this, &ThumbnailListModel::cachedThumbnailsNeeded, this,
+            &DirectoryViewAdapter::cachedThumbnailsRequested);
     connect(this, &ThumbnailListModel::thumbnailsCancelled, this,
             &DirectoryViewAdapter::thumbnailsCancelled);
     connect(this, &ThumbnailListModel::dragOutRequested, this, &DirectoryViewAdapter::draggedOut);
@@ -43,6 +45,10 @@ void DirectoryViewAdapter::setThumbnailPending(int pos, bool pending) {
 
 void DirectoryViewAdapter::setThumbnailUnavailable(int pos, QSize targetSize) {
     ThumbnailListModel::setThumbnailUnavailable(pos, targetSize);
+}
+
+void DirectoryViewAdapter::clearThumbnailRequest(int pos, QSize targetSize) {
+    ThumbnailListModel::clearThumbnailRequest(pos, targetSize);
 }
 
 void DirectoryViewAdapter::select(QList<int> indices) {

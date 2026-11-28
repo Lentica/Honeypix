@@ -30,6 +30,7 @@ public:
         QSize targetSize;
         bool crop = false;
         bool force = false;
+        bool cacheOnly = false;
         int priority = 0;
         ConsumerId consumerId = kDefaultConsumerId;
     };
@@ -40,6 +41,7 @@ public:
         QSize targetSize;
         bool crop = false;
         bool force = false;
+        bool cacheOnly = false;
         int priority = 0;
         std::stop_token cancellationToken;
     };
@@ -95,6 +97,7 @@ private:
 
     struct IndexedTask {
         bool crop = false;
+        bool cacheOnly = false;
         bool cancelling = false;
         quint64 taskId = 0;
         QSet<ConsumerId> consumers;
@@ -109,6 +112,7 @@ private:
     struct PendingRerun {
         bool crop = false;
         bool force = false;
+        bool cacheOnly = false;
         int priority = 0;
         std::optional<ThumbnailSourceStamp> sourceStamp;
         QSet<ConsumerId> consumers;
@@ -116,8 +120,8 @@ private:
 
     [[nodiscard]] quint64 nextTaskId();
     [[nodiscard]] LaunchPlan startTask(ThumbnailSource source, QSize targetSize,
-                                       bool crop, bool force, int priority,
-                                       QSet<ConsumerId> consumers);
+                                       bool crop, bool force, bool cacheOnly,
+                                       int priority, QSet<ConsumerId> consumers);
     [[nodiscard]] std::optional<LaunchPlan> promotePendingRerun(const TaskKey &key);
     void cancelActiveEntry(QMap<TaskKey, IndexedTask>::iterator activeIt);
     void removeLogicalTask(const TaskRecord &record, quint64 taskId);

@@ -152,6 +152,7 @@ void ThumbnailListModel::populate(int count, int dirCount, const QList<QSize> &k
     mRequested.clear();
     mPendingFinal.clear();
     mUnavailable.clear();
+    mCacheMissed.clear();
     mReadyReported = false;
     mScrollDirection = ScrollDirection::Forwards;
     mRangeAnchor.clear();
@@ -174,6 +175,7 @@ void ThumbnailListModel::setThumbnail(int pos, const ThumbnailEntry &entry) {
         return;
     mRequested.remove(pos);
     mUnavailable.remove(pos);
+    mCacheMissed.remove(pos);
     // The thumbnailer publishes to every view, and another view may request
     // the same path and box with the other crop.
     const bool otherCrop = entry.cropped.has_value() && *entry.cropped != mRequest.crop;
@@ -216,12 +218,25 @@ void ThumbnailListModel::setThumbnailUnavailable(int pos, QSize targetSize) {
     if (!checkRange(pos))
         return;
     mRequested.remove(pos);
+    mCacheMissed.remove(pos);
     if (targetSize != targetSizeFor(pos))
         return;
     mLoaded.remove(pos);
     mUnavailable.insert(pos);
     emitRowChanged(pos, kThumbnailRoles);
     notifyIfVisibleThumbnailsReady();
+}
+
+void ThumbnailListModel::clearThumbnailRequest(int pos, QSize targetSize) {
+    if (!checkRange(pos) || targetSize != targetSizeFor(pos))
+        return;
+    if (!mRequested.remove(pos))
+        return;
+    if (mEdgeScrolling)
+        mCacheMissed.insert(pos);
+    emitRowChanged(pos, {PendingRole});
+    if (!mEdgeScrolling && loadingAllowed() && preloadRange().contains(pos))
+        loadVisibleThumbnails();
 }
 
 void ThumbnailListModel::select(QList<int> indices) {
@@ -330,6 +345,7 @@ void ThumbnailListModel::removeItem(int index) {
     mRequested.remove(index);
     mPendingFinal.remove(index);
     mUnavailable.remove(index);
+    mCacheMissed.remove(index);
     shiftCachedItems(index + 1, -1);
     if (mDragHover == index)
         mDragHover = -1;
@@ -353,6 +369,7 @@ void ThumbnailListModel::reloadItem(int index) {
         return;
     const bool wasLoaded = mLoaded.contains(index);
     mUnavailable.remove(index);
+    mCacheMissed.remove(index);
     mRequested.insert(index);
     if (!wasLoaded)
         emitRowChanged(index, kThumbnailRoles);
@@ -575,7 +592,7 @@ void ThumbnailListModel::setActive(bool active) {
     mActive = active;
     if (!active) {
         // The view is gone or hidden: an animation it ran will not report.
-        mAnimating = false;
+        stopAnimation();
         mPressIndex = -1;
         mGestureActive = false;
         // A view scrolled away from the selection (wheel, right-button
@@ -611,7 +628,7 @@ void ThumbnailListModel::setViewport(qreal offset, qreal extent) {
 void ThumbnailListModel::scrollAnimationFinished() {
     if (!mAnimating)
         return;
-    mAnimating = false;
+    stopAnimation();
     loadVisibleThumbnails();
 }
 
@@ -677,7 +694,7 @@ void ThumbnailListModel::scrollPage(bool forward) {
     }
     if (mAnimating) {
         // Thumbnails are loaded between consecutive page scrolls.
-        mAnimating = false;
+        stopAnimation();
         loadVisibleThumbnails();
     }
     animateTo(target, kPageScrollDurationMs);
@@ -872,6 +889,10 @@ void ThumbnailListModel::loadVisibleThumbnails() {
         return;
     }
     mPrefetchTimer.stop();
+    if (mAnimating && mEdgeScrolling && !mLoadingBlocked) {
+        loadEdgeScrollCachedThumbnails();
+        return;
+    }
     if (!loadingAllowed())
         return;
     const ItemRange range = preloadRange();
@@ -881,18 +902,29 @@ void ThumbnailListModel::loadVisibleThumbnails() {
     notifyIfVisibleThumbnailsReady();
 }
 
+void ThumbnailListModel::loadEdgeScrollCachedThumbnails() {
+    const ItemRange currentVisible = visibleRange();
+    const ItemRange targetPreload = preloadRangeFor(mAnimationTarget);
+    cancelOffscreenRequests(currentVisible, targetPreload);
+    requestCachedThumbnails(currentVisible);
+    unloadOffscreenThumbnails(currentVisible, targetPreload);
+}
+
 void ThumbnailListModel::loadVisibleThumbnailsDelayed() {
     mLoadTimer.start();
 }
 
-// Requests the items of range that are not loaded, requested or
-// unavailable, nearest first in the scroll direction.
-void ThumbnailListModel::requestMissingThumbnails(ItemRange range) {
+QList<ThumbnailItemRequest> ThumbnailListModel::collectMissingRequests(
+    ItemRange range, bool skipDirs, bool skipCacheMissed) const {
     if (!range.isValid())
-        return;
+        return {};
     QList<ThumbnailItemRequest> requests;
     requests.reserve(range.last - range.first + 1);
     for (int index = range.first; index <= range.last; ++index) {
+        if (skipDirs && index < mDirCount)
+            continue;
+        if (skipCacheMissed && mCacheMissed.contains(index))
+            continue;
         const QSize itemTarget = targetSizeFor(index);
         const auto it = mLoaded.constFind(index);
         const bool needsTargetSize = (it != mLoaded.cend() && it->targetSize != itemTarget);
@@ -902,21 +934,42 @@ void ThumbnailListModel::requestMissingThumbnails(ItemRange range) {
         }
     }
     if (requests.isEmpty())
-        return;
+        return {};
     if (mScrollDirection == ScrollDirection::Backwards)
         std::reverse(requests.begin(), requests.end());
-    for (const ThumbnailItemRequest &req : std::as_const(requests))
+    return requests;
+}
+
+// Requests the items of range that are not loaded, requested or
+// unavailable, nearest first in the scroll direction.
+void ThumbnailListModel::requestMissingThumbnails(ItemRange range) {
+    const QList<ThumbnailItemRequest> requests =
+        collectMissingRequests(range, false, false);
+    if (requests.isEmpty())
+        return;
+    for (const ThumbnailItemRequest &req : requests)
         mRequested.insert(req.index);
     emit thumbnailsNeeded(requests, mRequest.crop, false);
 }
 
-void ThumbnailListModel::cancelOffscreenRequests(ItemRange keepRange) {
+void ThumbnailListModel::requestCachedThumbnails(ItemRange range) {
+    const QList<ThumbnailItemRequest> requests =
+        collectMissingRequests(range, true, true);
+    if (requests.isEmpty())
+        return;
+    for (const ThumbnailItemRequest &req : requests)
+        mRequested.insert(req.index);
+    emit cachedThumbnailsNeeded(requests, mRequest.crop);
+}
+
+void ThumbnailListModel::cancelOffscreenRequests(ItemRange keepPrimary,
+                                                 ItemRange keepSecondary) {
     if (mRequested.isEmpty())
         return;
     QList<ThumbnailItemRequest> cancelled;
     for (auto it = mRequested.begin(); it != mRequested.end();) {
         const int index = *it;
-        if (!keepRange.contains(index)) {
+        if (!keepPrimary.contains(index) && !keepSecondary.contains(index)) {
             cancelled.append({index, targetSizeFor(index)});
             it = mRequested.erase(it);
         } else {
@@ -944,12 +997,13 @@ void ThumbnailListModel::prefetchInactiveThumbnails() {
     requestMissingThumbnails(visibleRange());
 }
 
-void ThumbnailListModel::unloadOffscreenThumbnails(ItemRange range) {
+void ThumbnailListModel::unloadOffscreenThumbnails(ItemRange keepPrimary,
+                                                   ItemRange keepSecondary) {
     if (!mRequest.unloadOffscreen || mLoaded.isEmpty())
         return;
     QList<int> unloaded;
     for (auto it = mLoaded.begin(); it != mLoaded.end();) {
-        if (!range.contains(it.key())) {
+        if (!keepPrimary.contains(it.key()) && !keepSecondary.contains(it.key())) {
             unloaded.append(it.key());
             it = mLoaded.erase(it);
         } else {
@@ -969,6 +1023,7 @@ void ThumbnailListModel::unloadAllThumbnails() {
     mRequested.clear();
     mPendingFinal.clear();
     mUnavailable.clear();
+    mCacheMissed.clear();
     mReadyReported = false;
     if (!cancelled.isEmpty())
         emit thumbnailsCancelled(cancelled);
@@ -1012,6 +1067,7 @@ void ThumbnailListModel::shiftCachedItems(int firstIndex, int offset) {
     mRequested = shiftedSet(mRequested, firstIndex, offset);
     mPendingFinal = shiftedSet(mPendingFinal, firstIndex, offset);
     mUnavailable = shiftedSet(mUnavailable, firstIndex, offset);
+    mCacheMissed = shiftedSet(mCacheMissed, firstIndex, offset);
 }
 
 void ThumbnailListModel::emitRowChanged(int row, const QList<int> &roles) {
@@ -1043,8 +1099,10 @@ void ThumbnailListModel::scrollTo(qreal offset) {
 // Nothing is requested during a scroll animation; each scrollToEdge()
 // pre-requests its destination range, and scrollAnimationFinished() loads the
 // settled viewport.
-void ThumbnailListModel::animateTo(qreal offset, int durationMs) {
+void ThumbnailListModel::animateTo(qreal offset, int durationMs, bool edgeScroll) {
     mAnimating = true;
+    mEdgeScrolling = edgeScroll;
+    mCacheMissed.clear();
     mAnimationTarget = qBound(0.0, offset, maximumOffset());
     mAnimationClock.start();
     emit scrollRequested(mAnimationTarget, durationMs);
@@ -1052,6 +1110,8 @@ void ThumbnailListModel::animateTo(qreal offset, int durationMs) {
 
 void ThumbnailListModel::stopAnimation() {
     mAnimating = false;
+    mEdgeScrolling = false;
+    mCacheMissed.clear();
 }
 
 void ThumbnailListModel::scrollSmooth(int delta, double multiplier, double acceleration,
@@ -1070,7 +1130,7 @@ void ThumbnailListModel::scrollSmooth(int delta, double multiplier, double accel
         if (!redirect && additive)
             target = mAnimationTarget - delta * multiplier * acceleration;
         // Thumbnails are loaded between consecutive scroll animations.
-        mAnimating = false;
+        stopAnimation();
         loadVisibleThumbnails();
     }
     const int duration = accelerate ? static_cast<int>(kScrollDurationMs / kScrollAcceleration)
@@ -1126,11 +1186,12 @@ void ThumbnailListModel::scrollToEdge(bool end) {
         kEdgeScrollMinimumMs,
         static_cast<int>(kEdgeScrollBaseMs + std::sqrt(distance) * kEdgeScrollDistanceFactor),
         kEdgeScrollMaximumMs);
-    animateTo(targetCenter - mExtent / 2.0, duration);
+    animateTo(targetCenter - mExtent / 2.0, duration, true);
     if (mActive && !mLoadingBlocked) {
+        const ItemRange currentVisible = visibleRange();
         const ItemRange targetPreload = preloadRangeFor(mAnimationTarget);
         const ItemRange targetVisible = visibleRangeFor(mAnimationTarget);
-        cancelOffscreenRequests(targetPreload);
+        cancelOffscreenRequests(currentVisible, targetPreload);
         // Request the destination's visible items first so offscreen preload
         // items cannot starve what appears on screen when the scroll arrives.
         requestMissingThumbnails(targetVisible);

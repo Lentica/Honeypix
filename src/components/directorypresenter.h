@@ -96,9 +96,11 @@ public slots:
 private slots:
     void onSettingsChanged();
     void generateThumbnails(QList<ThumbnailItemRequest>, bool, bool);
+    void generateCachedThumbnails(QList<ThumbnailItemRequest> requests, bool crop);
     void cancelThumbnails(QList<ThumbnailItemRequest> requests);
     void onThumbnailReady(std::shared_ptr<Thumbnail> thumb, QString filePath);
     void onThumbnailFailed(QString filePath, QSize targetSize);
+    void onThumbnailCacheMissed(QString filePath, QSize targetSize);
     void onFolderCoverResolved(FolderCoverResult result);
     void populateView();
     void onItemActivated(int absoluteIndex);
@@ -199,7 +201,8 @@ private:
     [[nodiscard]] Thumbnailer::ConsumerId fileConsumerId() const;
     [[nodiscard]] Thumbnailer::ConsumerId folderCoverConsumerId() const;
     void cancelAllThumbnailRequests();
-    void requestFileThumbnail(int fileIndex, QSize targetSize, bool crop, bool force);
+    void requestFileThumbnail(int fileIndex, QSize targetSize, bool crop, bool force,
+                              bool cacheOnly = false);
     void cancelFileThumbnail(int fileIndex, QSize targetSize);
     void cancelFolderThumbnail(const QString &folderPath, QSize targetSize);
 

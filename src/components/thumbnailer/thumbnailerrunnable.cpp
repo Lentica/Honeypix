@@ -199,7 +199,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     return {};
 
   std::optional<QSize> overrideDecodeBox;
-  if (image && autoResolution) {
+  if (image && autoResolution && !request.cacheOnly) {
     const QSize storedOriginal(
         image->text(QStringLiteral("originalWidth")).toInt(),
         image->text(QStringLiteral("originalHeight")).toInt());
@@ -218,6 +218,12 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
       accessTouch.reset();
       overrideDecodeBox = plan.decodeBox;
     }
+  }
+
+  if (!image && request.cacheOnly) {
+    ThumbnailTaskResult missResult;
+    missResult.cacheMiss = true;
+    return missResult;
   }
 
   if (!image) {

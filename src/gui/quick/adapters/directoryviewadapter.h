@@ -27,6 +27,7 @@ public:
     void setThumbnail(int pos, std::shared_ptr<Thumbnail> thumb) override;
     void setThumbnailPending(int pos, bool pending) override;
     void setThumbnailUnavailable(int pos, QSize targetSize) override;
+    void clearThumbnailRequest(int pos, QSize targetSize) override;
     void select(QList<int> indices) override;
     void select(int index) override;
     void focusOn(int index) override;
@@ -47,6 +48,7 @@ signals:
     // IDirectoryView
     void itemActivated(int) override;
     void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) override;
+    void cachedThumbnailsRequested(QList<ThumbnailItemRequest>, bool) override;
     void thumbnailsCancelled(QList<ThumbnailItemRequest>) override;
     void draggedOut() override;
     void draggedOver(int) override;
