@@ -5,6 +5,7 @@
 
 #include <QGuiApplication>
 #include <QScreen>
+#include <QtGui/qscreen_platform.h>
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
@@ -179,6 +180,60 @@ WallpaperStoragePreparation prepareWallpaperStorage() {
             supersededPath,
             {}};
 }
+
+QSize queryDisplayDevicePixelSize(const wchar_t *deviceName) {
+    if (deviceName == nullptr || *deviceName == L'\0') {
+        return {};
+    }
+
+    DEVMODEW devMode{};
+    devMode.dmSize = sizeof(devMode);
+    if (EnumDisplaySettingsW(deviceName, ENUM_CURRENT_SETTINGS, &devMode) == FALSE) {
+        return {};
+    }
+    if (devMode.dmPelsWidth == 0 || devMode.dmPelsHeight == 0) {
+        return {};
+    }
+
+    return QSize(static_cast<int>(devMode.dmPelsWidth),
+                 static_cast<int>(devMode.dmPelsHeight));
+}
+
+// Windows centered wallpaper rendering draws the bitmap 1:1 in physical
+// pixels, whereas QScreen::size() returns DPI-scaled logical coordinates.
+QSize resolveMonitorPixelSize(const QScreen &screen) {
+    const auto *windowsScreen =
+        screen.nativeInterface<QNativeInterface::QWindowsScreen>();
+    const HMONITOR monitor = windowsScreen ? windowsScreen->handle() : nullptr;
+    if (monitor != nullptr) {
+        MONITORINFOEXW monitorInfo{};
+        monitorInfo.cbSize = sizeof(monitorInfo);
+        if (GetMonitorInfoW(monitor, &monitorInfo) != FALSE) {
+            if (const QSize size = queryDisplayDevicePixelSize(monitorInfo.szDevice);
+                !size.isEmpty()) {
+                return size;
+            }
+            const int width = monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left;
+            const int height = monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top;
+            if (width > 0 && height > 0) {
+                return QSize(width, height);
+            }
+        }
+    }
+
+    const QSize logicalSize = screen.size();
+    if (logicalSize.isEmpty()) {
+        return {};
+    }
+
+    const qreal devicePixelRatio = screen.devicePixelRatio();
+    if (devicePixelRatio <= 0.0) {
+        return logicalSize;
+    }
+
+    return QSize(qRound(logicalSize.width() * devicePixelRatio),
+                 qRound(logicalSize.height() * devicePixelRatio));
+}
 }
 
 struct WallpaperController::WallpaperRequestState {
@@ -289,7 +344,7 @@ void WallpaperController::setWallpaper(std::shared_ptr<const QImage> sourceImage
     request->supersededWallpaperPath = storage.supersededPath;
     m_activeRequest = request;
 
-    const QSize monitorSize = screen->size();
+    const QSize monitorSize = resolveMonitorPixelSize(*screen);
     const QString appDir = QCoreApplication::applicationDirPath();
     const QString modelName = settings->upscaylModel();
 
