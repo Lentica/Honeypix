@@ -71,7 +71,7 @@ $ROOT        = (Resolve-Path "$PSScriptRoot\..").Path
 $FORMATS_DIR = Join-Path $ROOT "formats"
 $SCRIPT_DIR  = $PSScriptRoot
 
-$QT_DIR      = if ($env:QT_DIR) { $env:QT_DIR } else { "E:\Qt\6.12.0\msvc2022_64" }
+$QT_DIR      = if ($env:QT_DIR) { $env:QT_DIR } else { "E:\Qt\6.12.1\msvc2022_64" }
 $QT_SDK_IMAGEFORMATS = Join-Path $QT_DIR "plugins\imageformats"
 # The shared Qt SDK holds the default-ISA plugins that development runs use.
 $DEPLOY_TO_QT_SDK = ($Isa -eq $MSVC_DEFAULT_ISA)

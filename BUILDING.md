@@ -458,9 +458,9 @@ The `-mrm` flag emulates a Core 2 Merom (SSE3/SSSE3, no SSE4.1), the minimum CPU
 The unit tests of the SSE2 tree (`-DWYNPIX_BUILD_TESTS=ON`) can run under SDE too. They must load the plugins and DLLs of `release-sse2`. The Qt SDK holds the AVX2 `qjpeg.dll` and `jpeg62.dll` that the dependency scripts deploy there:
 ```powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
-$env:QT_QPA_PLATFORM_PLUGIN_PATH = 'E:\Qt\6.12.0\msvc2022_64\plugins\platforms'
+$env:QT_QPA_PLATFORM_PLUGIN_PATH = 'E:\Qt\6.12.1\msvc2022_64\plugins\platforms'
 $env:QT_PLUGIN_PATH = 'E:\wynpix\release-sse2'
-$env:PATH = 'E:\wynpix\release-sse2;E:\Qt\6.12.0\msvc2022_64\bin;' + $env:PATH
+$env:PATH = 'E:\wynpix\release-sse2;E:\Qt\6.12.1\msvc2022_64\bin;' + $env:PATH
 sde -mrm -- out\build\wynpix-x64-release-sse2\tests\unit\wynpix_tests.exe
 ```
 `AnimationPlayerTests::scheduleMatchesMovieDelays` fails under SDE because the emulator slows the process down and `QMovie::nextFrameDelay()` then reports shorter delays. It is not an instruction set failure.
@@ -489,7 +489,7 @@ The build scripts and CMake presets reference several SDK installation paths. By
 
 | Purpose | Environment Variable | Default Value |
 |---------|---------------------|---------------|
-| Qt SDK | `QT_DIR` | `E:\Qt\6.12.0\msvc2022_64` |
+| Qt SDK | `QT_DIR` | `E:\Qt\6.12.1\msvc2022_64` |
 | Vulkan SDK | `VULKAN_SDK` | `E:\VULKAN` |
 | Visual Studio | `VSINSTALLDIR` | Auto-detected via `vswhere.exe` |
 | MSYS2 (FFmpeg only) | `MSYS2_ROOT` | `E:\MSYS2` |
@@ -502,7 +502,7 @@ Edit [`CMakePresets.json`](CMakePresets.json) to update these values for your sy
 ```json
 {
   "cacheVariables": {
-    "CMAKE_PREFIX_PATH": "E:/Qt/6.12.0/msvc2022_64;E:/Vulkan"
+    "CMAKE_PREFIX_PATH": "E:/Qt/6.12.1/msvc2022_64;E:/Vulkan"
   },
   "environment": {
     "VULKAN_SDK": "E:/Vulkan"
@@ -516,8 +516,8 @@ The following scripts have Qt SDK paths that may need updating:
 
 | Script | Variable | Line |
 |--------|----------|------|
-| `build_qtiff_jpeg.ps1` | `$QT_DIR` | Line 54 |
-| `build_qjpeg_jpeg.ps1` | `$QT_DIR` | Line 53 |
+| `build_qtiff_jpeg.ps1` | `$QT_DIR` | Line 74 |
+| `build_qjpeg_jpeg.ps1` | `$QT_DIR` | Line 72 |
 | `build_ffmpeg_msvc.py` | `MSVC_BASE`, `MSYS2_BIN` | Lines 10-11 |
 
 ---
