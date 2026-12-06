@@ -527,6 +527,50 @@ Item {
             verifyColor(label.color, Theme.tokens.textPrimary, "label");
         }
 
+        // A visible tooltip above an open popup must not stop an outside click
+        // from closing the popup underneath (Popup.CloseMultiple), while clicks
+        // inside that popup still reach its items.
+        function test_toolTipDoesNotBlockPopupClose() {
+            try {
+                comboBox.popup.open();
+                tryCompare(comboBox.popup, "opened", true);
+                toolTip.open();
+                tryCompare(toolTip, "opened", true);
+
+                // Clicking the tooltip's own parent control still closes the popup below.
+                mouseClick(button);
+                tryCompare(comboBox.popup, "opened", false);
+                verify(toolTip.opened);
+
+                // Clicking empty gallery background closes both the tooltip and the popup beneath it.
+                toolTip.close();
+                tryCompare(toolTip, "opened", false);
+                comboBox.popup.open();
+                tryCompare(comboBox.popup, "opened", true);
+                toolTip.open();
+                tryCompare(toolTip, "opened", true);
+                mouseClick(gallery, gallery.width - 10, gallery.height - 10);
+                tryCompare(toolTip, "opened", false);
+                tryCompare(comboBox.popup, "opened", false);
+
+                // Clicking inside the underlying popup closes the tooltip and selects the item.
+                comboBox.popup.open();
+                tryCompare(comboBox.popup, "opened", true);
+                toolTip.open();
+                tryCompare(toolTip, "opened", true);
+                const row = comboBox.popup.contentItem.itemAtIndex(1);
+                verify(row !== null);
+                mouseClick(row);
+                tryCompare(toolTip, "opened", false);
+                tryCompare(comboBox.popup, "opened", false);
+                compare(comboBox.currentIndex, 1);
+            } finally {
+                toolTip.close();
+                comboBox.popup.close();
+                comboBox.currentIndex = 0;
+            }
+        }
+
         // A theme switch restyles live controls through their bindings, with
         // no reload.
         function test_runtimeThemeSwitch_data() {

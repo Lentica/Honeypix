@@ -26,7 +26,10 @@ T.ToolTip {
     verticalPadding: StyleConstants.toolTipVerticalPadding
     horizontalPadding: StyleConstants.toolTipHorizontalPadding
 
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent | T.Popup.CloseOnReleaseOutsideParent
+    // CloseMultiple keeps an open tooltip above another popup (such as a combo
+    // box list or menu) from stopping the overlay's outside-press cascade.
+    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+                 | T.Popup.CloseOnReleaseOutsideParent | T.Popup.CloseMultiple
 
     contentItem: Text {
         text: control.text
