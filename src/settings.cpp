@@ -255,16 +255,23 @@ void Settings::loadTheme() {
   ThemeMode mode = themeMode();
   ColorSchemes baseSchemeName = COLORS_DARK; // Default to dark
 
-  if (mode == THEME_AUTO) {
+  switch (mode) {
+  case THEME_AUTO:
     if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
       baseSchemeName = COLORS_DARK;
     } else {
       baseSchemeName = COLORS_LIGHT;
     }
-  } else if (mode == THEME_DARK) {
+    break;
+  case THEME_DARK:
     baseSchemeName = COLORS_DARK;
-  } else if (mode == THEME_LIGHT) {
+    break;
+  case THEME_LIGHT:
     baseSchemeName = COLORS_LIGHT;
+    break;
+  case THEME_BLACK:
+    baseSchemeName = COLORS_BLACK;
+    break;
   }
 
   ColorScheme baseScheme = ThemeStore::colorScheme(baseSchemeName);
@@ -360,7 +367,8 @@ QStringList Settings::supportedMimeTypes() {
 //------------------------------------------------------------------------------
 ThemeMode Settings::themeMode() {
   int mode = settings->settingsConf->value("themeMode", static_cast<int>(THEME_AUTO)).toInt();
-  if (mode < 0 || mode > 2)
+  if (mode < static_cast<int>(THEME_AUTO) ||
+      mode > static_cast<int>(THEME_BLACK))
     mode = static_cast<int>(THEME_AUTO);
   return static_cast<ThemeMode>(mode);
 }

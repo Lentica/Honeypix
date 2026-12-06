@@ -294,6 +294,13 @@ private slots:
         QCOMPARE(editor.theme().themeMode, static_cast<int>(THEME_LIGHT));
         QCOMPARE(editor.theme().accentColor, FakeSettingsValueStore::themeAccent(THEME_LIGHT));
 
+        editor.setThemeMode(THEME_BLACK);
+        QCOMPARE(f.values.previewedThemeMode, static_cast<int>(THEME_BLACK));
+        QCOMPARE(editor.theme().themeMode, static_cast<int>(THEME_BLACK));
+        QCOMPARE(editor.theme().accentColor, FakeSettingsValueStore::themeAccent(THEME_BLACK));
+
+        editor.setThemeMode(THEME_LIGHT);
+
         editor.setUseBlackBackground(true);
         QVERIFY(f.values.previewedBlackBackground);
         QVERIFY(editor.theme().useBlackBackground);

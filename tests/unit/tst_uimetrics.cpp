@@ -104,6 +104,7 @@ private slots:
     // groups: cards are lighter on the dark window, darker on the light one.
     QTest::newRow("dark") << static_cast<int>(COLORS_DARK) << 37 << 43;
     QTest::newRow("light") << static_cast<int>(COLORS_LIGHT) << 245 << 239;
+    QTest::newRow("black") << static_cast<int>(COLORS_BLACK) << 0 << 0;
   }
 
   void dialogSurfacesKeepTheSettingsWindowColours() {
@@ -116,6 +117,27 @@ private slots:
 
     QCOMPARE(snapshot.tokens.surfaceWindow, grey(window));
     QCOMPARE(snapshot.tokens.surfaceCard, grey(card));
+  }
+
+  void blackSchemeUsesTrueBlackSurfaces() {
+    const ColorScheme colors = ThemeStore::colorScheme(COLORS_BLACK);
+    const SemanticTokens::Colors tokens = SemanticTokens::colorsFor(colors);
+    const QColor pureBlack(Qt::black);
+
+    QCOMPARE(tokens.surfaceCanvas, pureBlack);
+    QCOMPARE(tokens.surfaceCanvasFullscreen, pureBlack);
+    QCOMPARE(tokens.surfaceChrome, pureBlack);
+    QCOMPARE(tokens.surfaceView, pureBlack);
+    QCOMPARE(tokens.surfaceBar, pureBlack);
+    QCOMPARE(tokens.surfacePopup, pureBlack);
+    QCOMPARE(tokens.surfaceWindow, pureBlack);
+    QCOMPARE(tokens.surfaceCard, pureBlack);
+    QCOMPARE(tokens.surfaceHud, pureBlack);
+    QVERIFY(tokens.surfaceViewRaised != pureBlack);
+    QVERIFY(tokens.surfaceViewRaisedStrong != pureBlack);
+    QVERIFY(tokens.surfaceViewRaisedStrong != tokens.surfaceViewRaised);
+    QVERIFY(tokens.surfaceChromeRaised != pureBlack);
+    QCOMPARE(tokens.fillRest.rgb(), QColor(Qt::white).rgb());
   }
 
   void defaultSystemFontGivesTheDesktopRamp() {
@@ -288,7 +310,7 @@ private slots:
 
   void snapshotCarriesTheAccentText() {
     const QFont font = fontWithPointSize(kDefaultFontPointSize);
-    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT}) {
+    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT, COLORS_BLACK}) {
       ColorScheme colors = ThemeStore::colorScheme(scheme);
       for (const QString &name : kAccentSamples) {
         colors.accent = QColor(name);
@@ -391,11 +413,11 @@ private slots:
 
   void snapshotCarriesTheNeutralFills() {
     const QFont font = fontWithPointSize(kDefaultFontPointSize);
-    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT}) {
+    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT, COLORS_BLACK}) {
       const ThemeSnapshot snapshot =
           buildThemeSnapshot(ThemeStore::colorScheme(scheme), font, {});
-      const NeutralFills::Colors fills =
-          NeutralFills::colorsFor(scheme == COLORS_DARK);
+      const NeutralFills::Colors fills = NeutralFills::colorsFor(
+          scheme == COLORS_DARK || scheme == COLORS_BLACK);
       QCOMPARE(snapshot.tokens.fillRest, fills.rest);
       QCOMPARE(snapshot.tokens.fillHover, fills.hover);
       QCOMPARE(snapshot.tokens.fillPressed, fills.pressed);
@@ -443,6 +465,7 @@ private slots:
     QTest::addColumn<int>("scheme");
     QTest::newRow("dark") << static_cast<int>(COLORS_DARK);
     QTest::newRow("light") << static_cast<int>(COLORS_LIGHT);
+    QTest::newRow("black") << static_cast<int>(COLORS_BLACK);
   }
 
   void tokensNameTheSchemeColoursByRole() {
@@ -489,6 +512,10 @@ private slots:
         SemanticTokens::colorsFor(ThemeStore::colorScheme(COLORS_DARK))
             .iconOnChrome,
         QColor(u"#a4a4a4"_s));
+    QCOMPARE(
+        SemanticTokens::colorsFor(ThemeStore::colorScheme(COLORS_BLACK))
+            .iconOnChrome,
+        QColor(u"#a4a4a4"_s));
     // The black background option blackens the chrome of the light scheme.
     light.thumbpanel = QColor(Qt::black);
     QCOMPARE(SemanticTokens::colorsFor(light).iconOnChrome,
@@ -497,7 +524,7 @@ private slots:
 
   void snapshotCarriesTheTokens() {
     const QFont font = fontWithPointSize(kDefaultFontPointSize);
-    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT}) {
+    for (const ColorSchemes scheme : {COLORS_DARK, COLORS_LIGHT, COLORS_BLACK}) {
       const ColorScheme colors = ThemeStore::colorScheme(scheme);
       const ThemeSnapshot snapshot = buildThemeSnapshot(colors, font, {});
       const SemanticTokens::Colors tokens = SemanticTokens::colorsFor(colors);
@@ -516,6 +543,7 @@ private slots:
     QTest::addColumn<int>("scheme");
     QTest::newRow("dark") << static_cast<int>(COLORS_DARK);
     QTest::newRow("light") << static_cast<int>(COLORS_LIGHT);
+    QTest::newRow("black") << static_cast<int>(COLORS_BLACK);
   }
 
   void snapshotCarriesTheSchemeAndMetrics() {

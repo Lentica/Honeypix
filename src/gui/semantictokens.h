@@ -87,12 +87,39 @@ struct Colors {
 };
 
 // Window of every dialog (decision D3: the settings window colour) and the
-// cards and sidebar on it, 6 HSV values lighter in the dark scheme and
-// darker in the light one.
+// cards and sidebar on it: 6 HSV values lighter in the dark scheme, darker
+// in the light one, and pure black (outlined by strokeSubtle) in the black
+// scheme.
+inline constexpr QRgb kBlackSurfaceWindow = 0xff000000;
+inline constexpr QRgb kBlackSurfaceCard = 0xff000000;
 inline constexpr QRgb kDarkSurfaceWindow = 0xff252525;
 inline constexpr QRgb kDarkSurfaceCard = 0xff2b2b2b;
 inline constexpr QRgb kLightSurfaceWindow = 0xfff5f5f5;
 inline constexpr QRgb kLightSurfaceCard = 0xffefefef;
+
+[[nodiscard]] inline QRgb surfaceWindowFor(int tid) {
+  switch (tid) {
+  case COLORS_BLACK:
+    return kBlackSurfaceWindow;
+  case COLORS_DARK:
+    return kDarkSurfaceWindow;
+  case COLORS_LIGHT:
+  default:
+    return kLightSurfaceWindow;
+  }
+}
+
+[[nodiscard]] inline QRgb surfaceCardFor(int tid) {
+  switch (tid) {
+  case COLORS_BLACK:
+    return kBlackSurfaceCard;
+  case COLORS_DARK:
+    return kDarkSurfaceCard;
+  case COLORS_LIGHT:
+  default:
+    return kLightSurfaceCard;
+  }
+}
 // Icons on the chrome, picked by its HSL lightness rather than by the
 // scheme: the black background option makes the chrome black in the light
 // scheme too.
@@ -105,7 +132,7 @@ inline constexpr QRgb kScrollbarMarker = 0xff808080;
 inline constexpr qreal kScrollbarMarkerAlpha = 0.30;
 
 [[nodiscard]] inline Colors colorsFor(const ColorScheme &scheme) {
-  const bool dark = scheme.tid == COLORS_DARK;
+  const bool dark = scheme.tid == COLORS_DARK || scheme.tid == COLORS_BLACK;
   const NeutralFills::Colors fills = NeutralFills::colorsFor(dark);
   const SelectionFills::Colors selection =
       SelectionFills::colorsFor(scheme.accent);
@@ -122,10 +149,8 @@ inline constexpr qreal kScrollbarMarkerAlpha = 0.30;
       .surfaceViewRaisedStrong = scheme.folderview_hc2,
       .surfaceBar = scheme.folderview_topbar,
       .surfacePopup = scheme.widget,
-      .surfaceWindow =
-          QColor::fromRgb(dark ? kDarkSurfaceWindow : kLightSurfaceWindow),
-      .surfaceCard =
-          QColor::fromRgb(dark ? kDarkSurfaceCard : kLightSurfaceCard),
+      .surfaceWindow = QColor::fromRgb(surfaceWindowFor(scheme.tid)),
+      .surfaceCard = QColor::fromRgb(surfaceCardFor(scheme.tid)),
       .surfaceHud = scheme.overlay,
       .strokeSubtle = fills.strokeSubtle,
       .strokeDefault = fills.strokeDefault,

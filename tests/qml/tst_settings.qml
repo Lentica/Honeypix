@@ -18,8 +18,9 @@ TestCase {
     readonly property int scriptsPage: 4
     readonly property int advancedPage: 5
     readonly property int pageCount: 8
-    // ThemeMode value of the light theme.
+    // ThemeMode values of the light and black themes.
     readonly property int lightTheme: 2
+    readonly property int blackTheme: 3
     readonly property int activationTimeoutMs: 5000
     // How long the shortcut list may take to lay its rows out.
     readonly property int layoutTimeoutMs: 1000
@@ -214,6 +215,8 @@ TestCase {
         verify(combos.length > 0);
         combos[0].activated(lightTheme);
         compare(Fixture.previewedThemeMode, lightTheme);
+        combos[0].activated(blackTheme);
+        compare(Fixture.previewedThemeMode, blackTheme);
         compare(Fixture.settingsApplyCount, 0);
     }
 

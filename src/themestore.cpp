@@ -1,5 +1,36 @@
 #include "themestore.h"
 
+namespace {
+// Shared dark-mode palette values reused by both Dark and Black (OLED).
+BaseColorScheme darkBaseScheme(const QPalette &palette) {
+  BaseColorScheme base = {-1};
+  base.background = QColor(0xff1f1f1f);
+  base.background_fullscreen = QColor(0xff1a1a1a);
+  base.text = QColor(0xffd2d2d2);
+  base.icons = QColor(0xffe8e8e8);
+  base.folder_icons = QColor(0xffe8e8e8);
+  base.thumbnail_folder_icons = QColor(0xffa4a4a4);
+  base.widget = QColor(0xff181818);
+  base.widget_border = QColor(0xff2b2b2b);
+  base.accent = palette.highlight().color();
+  base.folderview = QColor(0xff1f1f1f);
+  base.folderview_topbar = QColor(0xff181818);
+  base.thumbpanel = QColor(0xff1f1f1f);
+  base.scrollbar = QColor(0xff4d4d4d);
+  base.overlay_text = QColor(0xffd2d2d2);
+  base.overlay = QColor(0xff1a1a1a);
+  base.status_pending = QColor(0xffffaa00);
+  base.status_error = QColor(0xffff3333);
+  base.status_processing = QColor(0xff33aaff);
+  base.status_success = QColor(0xff33cc33);
+  base.danger = QColor(0xfffb5555);
+  base.trash = QColor(0xffffb900);
+  return base;
+}
+
+constexpr QRgb kOledBlack = 0xff000000;
+} // namespace
+
 ColorScheme ThemeStore::colorScheme(ColorSchemes name) {
   BaseColorScheme base = {-1};
   QPalette p;
@@ -29,29 +60,22 @@ ColorScheme ThemeStore::colorScheme(ColorSchemes name) {
     base.tid = static_cast<int>(name);
     break;
   case COLORS_DARK:
-    base.background = QColor(0xff1f1f1f);
-    base.background_fullscreen = QColor(0xff1a1a1a);
-    base.text = QColor(0xffd2d2d2);
-    base.icons = QColor(0xffe8e8e8);
-    base.folder_icons = QColor(0xffe8e8e8);
-    base.thumbnail_folder_icons = QColor(0xffa4a4a4);
-    base.widget = QColor(0xff181818);
-    base.widget_border = QColor(0xff2b2b2b);
-    base.accent = p.highlight().color();
-    base.folderview = QColor(0xff1f1f1f);
-    base.folderview_topbar = QColor(0xff181818);
-    base.thumbpanel = QColor(0xff1f1f1f);
-    base.scrollbar = QColor(0xff4d4d4d);
-    base.overlay_text = QColor(0xffd2d2d2);
-    base.overlay = QColor(0xff1a1a1a);
-    base.status_pending = QColor(0xffffaa00);
-    base.status_error = QColor(0xffff3333);
-    base.status_processing = QColor(0xff33aaff);
-    base.status_success = QColor(0xff33cc33);
-    base.danger = QColor(0xfffb5555);
-    base.trash = QColor(0xffffb900);
+    base = darkBaseScheme(p);
     base.tid = static_cast<int>(name);
     break;
+  case COLORS_BLACK: {
+    base = darkBaseScheme(p);
+    const QColor pureBlack(kOledBlack);
+    base.background = pureBlack;
+    base.background_fullscreen = pureBlack;
+    base.widget = pureBlack;
+    base.folderview = pureBlack;
+    base.folderview_topbar = pureBlack;
+    base.thumbpanel = pureBlack;
+    base.overlay = pureBlack;
+    base.tid = static_cast<int>(name);
+    break;
+  }
   }
   return ColorScheme(base);
 }

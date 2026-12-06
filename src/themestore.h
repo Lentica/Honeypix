@@ -6,7 +6,8 @@
 
 enum ColorSchemes {
     COLORS_LIGHT,
-    COLORS_DARK
+    COLORS_DARK,
+    COLORS_BLACK
 };
 
 struct BaseColorScheme {

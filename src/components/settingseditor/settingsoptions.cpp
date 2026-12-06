@@ -167,6 +167,7 @@ SettingsOptionList themeModes() {
         option(THEME_AUTO, QT_TRANSLATE_NOOP("SettingsDialog", "System Default (Auto)")),
         option(THEME_DARK, QT_TRANSLATE_NOOP("SettingsDialog", "Dark")),
         option(THEME_LIGHT, QT_TRANSLATE_NOOP("SettingsDialog", "Light")),
+        option(THEME_BLACK, QT_TRANSLATE_NOOP("SettingsDialog", "Black")),
     };
 }
 

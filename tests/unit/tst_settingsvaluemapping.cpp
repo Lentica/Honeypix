@@ -514,6 +514,21 @@ private slots:
              Settings::DefaultThumbnailResolution);
   }
 
+  void blackThemeModeRoundTripsAndLoadsTrueBlackScheme() {
+    SettingsValueMapping mapping(*mSettings);
+    SettingsValues v = valueSetA().values;
+    v.theme.themeMode = THEME_BLACK;
+    mapping.store(v);
+    mSettings->sync();
+
+    const SettingsValues loaded = mapping.load();
+    QCOMPARE(loaded.theme.themeMode, static_cast<int>(THEME_BLACK));
+    mSettings->loadTheme();
+    QCOMPARE(mSettings->colorScheme().tid, static_cast<int>(COLORS_BLACK));
+    QCOMPARE(mSettings->colorScheme().folderview, QColor(Qt::black));
+    QCOMPARE(mSettings->colorScheme().background, QColor(Qt::black));
+  }
+
 private:
   static void verifyIni(const ValueSet &set) {
     const QSettings ini(confPath(QCoreApplication::applicationName() + u".ini"_s),

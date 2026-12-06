@@ -58,7 +58,7 @@ enum FolderEndAction {
 
 enum ThumbPanelStyle { TH_PANEL_SIMPLE, TH_PANEL_EXTENDED };
 
-enum ThemeMode { THEME_AUTO, THEME_DARK, THEME_LIGHT };
+enum ThemeMode { THEME_AUTO, THEME_DARK, THEME_LIGHT, THEME_BLACK };
 
 // Graphics API of the Qt Quick UI; applied before its window is
 // created.
