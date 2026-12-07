@@ -185,7 +185,7 @@ void DirectoryModel::reloadDirectorySource() {
 
 void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResult &result) {
     if (ArchiveVfs::isArchiveEntryPath(filePath)) {
-        result = FileOpResult::FILE_ERROR;
+        result = FileOpResult::SOURCE_NOT_WRITABLE;
         return;
     }
     if(trash)
@@ -200,7 +200,7 @@ void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResul
 
 void DirectoryModel::renameEntry(const QString &oldPath, const QString &newName, bool force, FileOpResult &result) {
     if (ArchiveVfs::isArchiveEntryPath(oldPath)) {
-        result = FileOpResult::FILE_ERROR;
+        result = FileOpResult::SOURCE_NOT_WRITABLE;
         return;
     }
     bool isDir = dirManager.isDir(oldPath);
@@ -231,7 +231,7 @@ void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPa
     if (ArchiveVfs::isArchiveEntryPath(srcFile)) {
         QByteArray bytes;
         if (!ArchiveVfs::readEntryData(srcFile, bytes)) {
-            result = FileOpResult::FILE_ERROR;
+            result = FileOpResult::SOURCE_DOES_NOT_EXIST;
             return;
         }
         const QString destPath = QDir::cleanPath(destDirPath + u'/' + ArchiveVfs::fileName(srcFile));
@@ -241,7 +241,7 @@ void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPa
         }
         QSaveFile out(destPath);
         if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {
-            result = FileOpResult::FILE_ERROR;
+            result = FileOpResult::DESTINATION_NOT_WRITABLE;
             return;
         }
         result = FileOpResult::SUCCESS;
@@ -252,7 +252,7 @@ void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPa
 
 void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result) {
     if (ArchiveVfs::isArchiveEntryPath(srcFile)) {
-        result = FileOpResult::FILE_ERROR;
+        result = FileOpResult::SOURCE_NOT_WRITABLE;
         return;
     }
     FileOperations::moveFileTo(srcFile, destDirPath, force, result);
