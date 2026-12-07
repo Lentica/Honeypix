@@ -8,6 +8,8 @@
 #include <QColor>
 #include <QDebug>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QFileSystemWatcher>
 #include <QFont>
 #include <QFontMetrics>
 #include <QImageReader>
@@ -396,6 +398,9 @@ private:
   mutable QReadWriteLock mExcludedPathsLock;
   QString mCachedExcludedCachePaths;
   QStringList mCachedExcludedCachePathsList;
+  std::unique_ptr<QFileSystemWatcher> mSettingsWatcher;
+  QElapsedTimer mLastSelfSaveTimer;
+  void onExternalSettingsFileChanged();
 
 signals:
   void settingsChanged();

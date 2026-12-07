@@ -1,6 +1,7 @@
 #include "pngtextchunkreader.h"
 #include "comfymetadatalimits.h"
 
+#include <QBuffer>
 #include <QFile>
 #include <QScopeGuard>
 
@@ -79,15 +80,29 @@ PngTextChunkReader::zlibInflate(const QByteArray &compressed, qsizetype maxOutpu
 std::expected<QMap<QString, QByteArray>, QString>
 PngTextChunkReader::readTextChunks(const QString &pngPath, bool stopAtIDAT)
 {
-    QMap<QString, QByteArray> result;
-    qsizetype encodedMetadataBytes = 0;
-    qsizetype decodedMetadataBytes = 0;
-    qsizetype textChunkCount = 0;
-
     QFile file(pngPath);
     if (!file.open(QIODevice::ReadOnly))
         return std::unexpected(
             QStringLiteral("Failed to open file: %1").arg(file.errorString()));
+    return readTextChunks(file, stopAtIDAT);
+}
+
+std::expected<QMap<QString, QByteArray>, QString>
+PngTextChunkReader::readTextChunksFromData(const QByteArray &pngData, bool stopAtIDAT)
+{
+    QBuffer buffer(const_cast<QByteArray *>(&pngData));
+    if (!buffer.open(QIODevice::ReadOnly))
+        return std::unexpected(QStringLiteral("Failed to open PNG memory buffer"));
+    return readTextChunks(buffer, stopAtIDAT);
+}
+
+std::expected<QMap<QString, QByteArray>, QString>
+PngTextChunkReader::readTextChunks(QIODevice &file, bool stopAtIDAT)
+{
+    QMap<QString, QByteArray> result;
+    qsizetype encodedMetadataBytes = 0;
+    qsizetype decodedMetadataBytes = 0;
+    qsizetype textChunkCount = 0;
 
     static const char pngSig[kPngSignatureBytes] = {
         '\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n'

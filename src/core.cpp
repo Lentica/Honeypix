@@ -6,6 +6,7 @@
  */
 
 #include "core.h"
+#include "utils/archivevfs.h"
 #include "settings.h"
 #include <QClipboard>
 #include <QDebug>
@@ -223,6 +224,7 @@ Core::Core(const UiPorts &ports)
   lastShowHiddenFiles = settings->showHiddenFiles();
   lastPanelPreviewsSize = settings->panelPreviewsSize();
   lastSortFolders = settings->sortFolders();
+  lastDefaultSortingMode = settings->sortingMode();
   lastFolderIconSortingMode = settings->folderIconSortingMode();
   lastThumbPanelStyle = settings->thumbPanelStyle();
   slideshowTimer.setSingleShot(true);
@@ -413,9 +415,13 @@ void Core::onSettingsChanged() {
   bool newShowHiddenFiles = settings->showHiddenFiles();
   int newPanelPreviewsSize = settings->panelPreviewsSize();
   bool newSortFolders = settings->sortFolders();
+  SortingMode newDefaultSortingMode = settings->sortingMode();
   SortingMode newFolderIconSortingMode = settings->folderIconSortingMode();
   ThumbPanelStyle newThumbPanelStyle = settings->thumbPanelStyle();
 
+  const bool showHiddenChanged = (newShowHiddenFiles != lastShowHiddenFiles);
+  const bool sortFoldersChanged = (newSortFolders != lastSortFolders);
+  const bool defaultSortingChanged = (newDefaultSortingMode != lastDefaultSortingMode);
   const bool thumbnailResolutionChanged =
       newThumbnailResolution != lastThumbnailResolution;
   const bool autoThumbnailResolutionChanged =
@@ -423,9 +429,9 @@ void Core::onSettingsChanged() {
   bool layoutChanged = thumbnailResolutionChanged ||
                        autoThumbnailResolutionChanged ||
                        (newShowSubfoldersInPanel != lastShowSubfoldersInPanel) ||
-                       (newShowHiddenFiles != lastShowHiddenFiles) ||
+                       showHiddenChanged ||
                        (newPanelPreviewsSize != lastPanelPreviewsSize) ||
-                       (newSortFolders != lastSortFolders) ||
+                       sortFoldersChanged ||
                        (newFolderIconSortingMode != lastFolderIconSortingMode) ||
                        (newThumbPanelStyle != lastThumbPanelStyle);
 
@@ -434,6 +440,12 @@ void Core::onSettingsChanged() {
   }
   if (thumbnailResolutionChanged)
       navigationPreview.setThumbnailResolution(newThumbnailResolution);
+
+  if (defaultSortingChanged) {
+      lastDefaultSortingMode = newDefaultSortingMode;
+      if (model)
+          model->setSortingMode(newDefaultSortingMode);
+  }
 
   if (layoutChanged) {
       bool folderSortingChanged = (newFolderIconSortingMode != lastFolderIconSortingMode);
@@ -449,6 +461,9 @@ void Core::onSettingsChanged() {
 
       if (folderSortingChanged) {
           ui.shell.notifyFolderSortingChanged(newFolderIconSortingMode);
+      }
+      if ((showHiddenChanged || sortFoldersChanged) && model) {
+          model->reloadDirectorySource();
       }
   }
 
@@ -485,6 +500,9 @@ void Core::readSettings() {
 
   if (thumbPanelPresenter.showDirs() != settings->showSubfoldersInPanel())
     thumbPanelPresenter.setShowDirs(settings->showSubfoldersInPanel());
+
+  if (thumbnailer)
+    thumbnailer->updateThreadCount();
 
   if (shuffle)
     syncRandomizer();
@@ -580,6 +598,9 @@ void Core::attachModel(DirectoryModel *_model) {
   folderViewPresenter.setModel(model);
   bool showDirs = true;
   folderViewPresenter.setShowDirs(showDirs);
+  if (thumbnailer)
+    thumbnailer->updateThreadCount();
+
   if (shuffle)
     syncRandomizer();
 }
@@ -888,11 +909,18 @@ void Core::onModelLoaded() {
   // view during the scan, honour that choice instead of forcing an image.
   if (m_pendingDocumentLoad != PendingDocumentLoad::None) {
     auto target = m_pendingDocumentLoad;
+    QString targetPath = std::move(m_pendingDocumentPath);
     m_pendingDocumentLoad = PendingDocumentLoad::None;
+    m_pendingDocumentPath.clear();
     if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->fileCount() > 0) {
-      int targetIndex = (target == PendingDocumentLoad::LastImage)
-                            ? (model->fileCount() - 1)
-                            : 0;
+      int targetIndex = 0;
+      if (target == PendingDocumentLoad::LastImage) {
+        targetIndex = model->fileCount() - 1;
+      } else if (target == PendingDocumentLoad::SpecificPath) {
+        targetIndex = model->indexOfFile(targetPath);
+        if (targetIndex < 0)
+          targetIndex = 0;
+      }
       loadFileIndex(targetIndex, false, settings->usePreloader());
     }
   }
@@ -1013,6 +1041,13 @@ void Core::removeSelection(bool trash) {
   if (!paths.count())
     return;
 
+  for (const auto &path : std::as_const(paths)) {
+    if (ArchiveVfs::isArchiveEntryPath(path)) {
+      ui.notifications.showMessage(tr("Deleting files inside compressed archives is not supported."));
+      return;
+    }
+  }
+
   int dirCount = 0;
   int fileCount = 0;
   for (const auto &path : std::as_const(paths)) {
@@ -1090,6 +1125,8 @@ void Core::reloadImage() { reloadImage(selectedPath()); }
 void Core::reloadImage(QString filePath) {
   if (model->isEmpty())
     return;
+  if (ArchiveVfs::isArchiveEntryPath(filePath))
+    ArchiveVfs::invalidateArchive(ArchiveVfs::parentDirectory(filePath));
   if (model->reload(filePath)) {
     model->refreshFileEntry(filePath);
   }
@@ -1282,6 +1319,10 @@ void Core::sortBy(SortingMode mode) { model->setSortingMode(mode); }
 void Core::renameCurrentSelection(QString newName) {
   if (newName.isEmpty() || selectedPath().isEmpty())
     return;
+  if (ArchiveVfs::isArchiveEntryPath(selectedPath())) {
+    ui.notifications.showMessage(tr("Renaming files inside compressed archives is not supported."));
+    return;
+  }
   // The overwrite prompt runs a nested event loop that can change the
   // selection, so the retry must rename the file the user confirmed.
   const QString sourcePath = selectedPath();
@@ -1365,18 +1406,26 @@ void Core::outputError(const FileOpResult &error) const {
 void Core::showInDirectory() {
   if (!model)
     return;
-  if (selectedPath().isEmpty()) {
+  const QString sel = selectedPath();
+  if (sel.isEmpty()) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(model->directoryPath()));
     return;
   }
+  const QString target = ArchiveVfs::isArchiveEntryPath(sel)
+      ? ArchiveVfs::parentDirectory(sel)
+      : sel;
   QStringList args;
-  args << "/select," << QDir::toNativeSeparators(selectedPath());
+  args << "/select," << QDir::toNativeSeparators(target);
   QProcess::startDetached("explorer", args);
 }
 
 void Core::createDirectory() {
   if (!model)
     return;
+  if (model->source() == SOURCE_ARCHIVE) {
+    ui.notifications.showMessage(tr("Creating folders inside compressed archives is not supported."));
+    return;
+  }
   QString currentDirPath = model->directoryPath();
   if (currentDirPath.isEmpty())
     return;
@@ -1464,11 +1513,15 @@ void Core::onDirectoryPresenterDroppedInto(QList<QString> paths, QString destDir
 void Core::moveCurrentFile(QString destDirectory) {
   if (model->isEmpty())
     return;
+  const QString sourcePath = selectedPath();
+  if (ArchiveVfs::isArchiveEntryPath(sourcePath)) {
+    ui.notifications.showMessage(tr("Moving files out of compressed archives is not supported. Use Copy instead."));
+    return;
+  }
   // move fails during file playback, so we close it temporarily
   ui.viewer.closeImage();
   // The overwrite prompt runs a nested event loop that can change the
   // selection, so the retry must move the file the user confirmed.
-  const QString sourcePath = selectedPath();
   FileOpResult result;
   model->moveFileTo(sourcePath, destDirectory, false, result);
   if (result == FileOpResult::SUCCESS) {
@@ -1523,7 +1576,12 @@ void Core::toggleFullscreenInfoBar() { ui.shell.toggleFullscreenInfoBar(); }
 void Core::requestSavePath() {
   if (model->isEmpty())
     return;
-  const SavePathResult result = ui.dialogs.requestSavePath({selectedPath()});
+  QString suggested = selectedPath();
+  if (ArchiveVfs::isArchiveEntryPath(suggested)) {
+    const QString outerDir = QFileInfo(ArchiveVfs::parentDirectory(suggested)).absolutePath();
+    suggested = QDir::cleanPath(outerDir + u'/' + ArchiveVfs::fileName(suggested));
+  }
+  const SavePathResult result = ui.dialogs.requestSavePath({suggested});
   if (result.accepted())
     saveCurrentFileAs(result.path);
 }
@@ -1660,21 +1718,32 @@ void Core::editImages(const QList<QString> &paths,
                       const ImageEditRequest &request) {
   if (model->isEmpty())
     return;
-  if (request.saving == EditSaving::AfterConfirmation &&
+  ImageEditRequest effectiveRequest = request;
+  const bool touchesArchive = std::any_of(paths.cbegin(), paths.cend(), [](const QString &p) {
+    return ArchiveVfs::isArchiveEntryPath(p);
+  });
+  if (touchesArchive && effectiveRequest.saving != EditSaving::None) {
+    if (ui.viewMode.currentViewMode() == MODE_FOLDERVIEW) {
+      ui.notifications.showMessage(tr("In-place saving is not supported inside compressed archives."));
+      return;
+    }
+    effectiveRequest.saving = EditSaving::None;
+  }
+  if (effectiveRequest.saving == EditSaving::AfterConfirmation &&
       !ui.dialogs.confirm({
-          request.action,
-          tr("Perform action \"") + request.action + "\"? \n\n" +
+          effectiveRequest.action,
+          tr("Perform action \"") + effectiveRequest.action + "\"? \n\n" +
               tr("Changes will be saved immediately.")}).accepted)
     return;
   auto allEdited = std::make_shared<bool>(true);
   withPreparedImages(
       paths,
-      [this, request, allEdited](const QString &path,
+      [this, effectiveRequest, allEdited](const QString &path,
                                  const std::shared_ptr<Image> &image) {
-        if (!applyEdit(path, image, request))
+        if (!applyEdit(path, image, effectiveRequest))
           *allEdited = false;
       },
-      [this, action = request.action, allEdited]() {
+      [this, action = effectiveRequest.action, allEdited]() {
         if (!*allEdited)
           ui.notifications.showError(
               tr("%1 failed: the image could not be edited.").arg(action));
@@ -1963,7 +2032,14 @@ ImageSaveResult Core::saveFile(const QString &filePath, const QString &newPath) 
   return saveResult;
 }
 
-void Core::saveCurrentFile() { saveCurrentFileAs(selectedPath()); }
+void Core::saveCurrentFile() {
+  const QString sel = selectedPath();
+  if (ArchiveVfs::isArchiveEntryPath(sel)) {
+    requestSavePath();
+    return;
+  }
+  saveCurrentFileAs(sel);
+}
 
 void Core::saveCurrentFileAs(QString destPath) {
   if (model->isEmpty())
@@ -2060,6 +2136,10 @@ void Core::sortBySize() {
 void Core::showRenameDialog() {
   if (selectedPath().isEmpty())
     return;
+  if (ArchiveVfs::isArchiveEntryPath(selectedPath())) {
+    ui.notifications.showMessage(tr("Renaming files inside compressed archives is not supported."));
+    return;
+  }
   QFileInfo fi(selectedPath());
   ui.shell.toggleRenamePrompt(fi.fileName());
 }
@@ -2181,6 +2261,7 @@ void Core::reset() {
   state.directoryPath = "";
   state.currentImg.reset();
   m_pendingDocumentLoad = PendingDocumentLoad::None;
+  m_pendingDocumentPath.clear();
   model->setDirectory("");
 }
 
@@ -2193,7 +2274,55 @@ bool Core::loadPath(QString path) {
 
   stopSlideshow();
   state.delayModel = false;
+
+  if (ArchiveVfs::isArchiveEntryPath(path)) {
+    const auto ref = ArchiveVfs::splitEntryPath(path);
+    if (!ref || !ArchiveVfs::entryMeta(path)) {
+      ui.notifications.showError(tr("Could not open path: ") + path);
+      return false;
+    }
+    const QString virtualPath = ArchiveVfs::makeEntryPath(ref->archivePath, ref->entryPath);
+    state.directoryPath = ref->archivePath;
+    if (model->directoryPath() == ref->archivePath && model->containsFile(virtualPath)) {
+      ui.viewMode.enableDocumentView();
+      const bool ok = loadFileIndex(model->indexOfFile(virtualPath), false, settings->usePreloader());
+      if (ok && settings->rememberLastFolder())
+        settings->setLastFolder(state.directoryPath);
+      return ok;
+    }
+    if (!setDirectory(ref->archivePath))
+      return false;
+    ui.viewMode.enableDocumentView();
+    m_pendingDocumentLoad = PendingDocumentLoad::SpecificPath;
+    m_pendingDocumentPath = virtualPath;
+    if (settings->rememberLastFolder())
+      settings->setLastFolder(state.directoryPath);
+    return true;
+  }
+
   QFileInfo fileInfo(path);
+  if (fileInfo.isFile() && ArchiveVfs::hasReadableEntries(fileInfo.absoluteFilePath())) {
+    const QString archivePath = QDir::cleanPath(QDir::fromNativeSeparators(fileInfo.absoluteFilePath()));
+    state.directoryPath = archivePath;
+    if (model->directoryPath() == archivePath) {
+      ui.viewMode.enableDocumentView();
+      const bool ok = model->fileCount() > 0
+          ? loadFileIndex(0, false, settings->usePreloader())
+          : true;
+      if (ok && settings->rememberLastFolder())
+        settings->setLastFolder(state.directoryPath);
+      return ok;
+    }
+    if (!setDirectory(archivePath))
+      return false;
+    ui.viewMode.enableDocumentView();
+    m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
+    m_pendingDocumentPath.clear();
+    if (settings->rememberLastFolder())
+      settings->setLastFolder(state.directoryPath);
+    return true;
+  }
+
   if (fileInfo.isDir()) {
     state.directoryPath = QDir(path).absolutePath();
   } else if (fileInfo.isFile()) {
@@ -2270,7 +2399,9 @@ bool Core::setDirectory(QString path) {
       forwardHistory.clear();
     }
     this->reset();
-    if (!model->setDirectory(path)) {
+    const bool isArchive = !path.isEmpty() && ArchiveVfs::isArchiveFile(path) && QFileInfo(path).isFile();
+    const bool ok = isArchive ? model->setArchive(path) : model->setDirectory(path);
+    if (!ok) {
       ui.notifications.showError(tr("Could not load folder: ") + path);
       return false;
     }
@@ -2648,7 +2779,11 @@ void Core::guiSetImage(std::shared_ptr<Image> img) {
     }
     ui.viewer.showImage(displayImage, img->filePath());
   } else if (type == ANIMATED) {
-    ui.viewer.showAnimation(img->filePath(), img->format(), img->size());
+    const auto *anim = dynamic_cast<const ImageAnimated *>(img.get());
+    if (anim && !anim->archiveData().isEmpty())
+      ui.viewer.showAnimationData(anim->archiveData(), img->filePath(), img->format(), img->size());
+    else
+      ui.viewer.showAnimation(img->filePath(), img->format(), img->size());
   }
   ui.shell.setSaveOverlayVisible(needsSaveOverlay(img));
 

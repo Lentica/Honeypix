@@ -312,9 +312,10 @@ ComfyKSamplerParser::validatePromptGraph(const QJsonObject &prompt)
     return {};
 }
 
-std::expected<KSamplerInfo, ComfyParseError> ComfyKSamplerParser::parseFromPng(const QString &pngPath)
+namespace {
+std::expected<KSamplerInfo, ComfyParseError> parseFromChunkMap(
+    const std::expected<QMap<QString, QByteArray>, QString> &chunksResult)
 {
-    auto chunksResult = PngTextChunkReader::readTextChunks(pngPath);
     if (!chunksResult)
         return invalid(chunksResult.error());
 
@@ -333,7 +334,18 @@ std::expected<KSamplerInfo, ComfyParseError> ComfyKSamplerParser::parseFromPng(c
             QStringLiteral("No ComfyUI metadata in this PNG ('prompt'/'workflow' chunks not found)")});
     }
 
-    return parseFromJson(json);
+    return ComfyKSamplerParser::parseFromJson(json);
+}
+} // namespace
+
+std::expected<KSamplerInfo, ComfyParseError> ComfyKSamplerParser::parseFromPng(const QString &pngPath)
+{
+    return parseFromChunkMap(PngTextChunkReader::readTextChunks(pngPath));
+}
+
+std::expected<KSamplerInfo, ComfyParseError> ComfyKSamplerParser::parseFromPngData(const QByteArray &pngData)
+{
+    return parseFromChunkMap(PngTextChunkReader::readTextChunksFromData(pngData));
 }
 
 QString ComfyKSamplerParser::findLoaderValue(const QJsonObject &prompt,

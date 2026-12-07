@@ -22,6 +22,17 @@ Thumbnailer::Thumbnailer() {
     }
 }
 
+void Thumbnailer::updateThreadCount() {
+    if (!pool)
+        return;
+    int threads = settings->thumbnailerThreadCount();
+    int globalThreads = QThreadPool::globalInstance()->maxThreadCount();
+    if (threads > globalThreads)
+        threads = globalThreads;
+    if (pool->maxThreadCount() != threads)
+        pool->setMaxThreadCount(threads);
+}
+
 Thumbnailer::~Thumbnailer() {
     clearTasks();
     pool->waitForDone();

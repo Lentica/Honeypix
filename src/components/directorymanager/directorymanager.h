@@ -37,6 +37,7 @@
 enum FileListSource {
     SOURCE_DIRECTORY,
     SOURCE_DIRECTORY_RECURSIVE,
+    SOURCE_ARCHIVE,
     SOURCE_LIST
 };
 
@@ -47,11 +48,13 @@ typedef bool (DirectoryManager::*CompareFunction)(const FSEntry &e1, const FSEnt
 class DirectoryManager : public QObject {
     Q_OBJECT
     friend class DirectoryScanner;
+    friend class ArchiveScanner;
 public:
     DirectoryManager();
     ~DirectoryManager();
     bool setDirectory(QString);
     bool setDirectoryRecursive(QString);
+    bool setArchive(QString archivePath);
     bool setFileList(const QStringList &filePaths);
     QString directoryPath() const;
     int indexOfFile(QString filePath) const;

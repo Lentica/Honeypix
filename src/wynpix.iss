@@ -125,6 +125,16 @@ japanese.AssociateFilesTaskDesc={#MyAppName} をサポートされている画�
 turkish.AssociateFilesTaskDesc={#MyAppName} uygulamasını desteklenen görüntü formatlarıyla ilişkilendir
 russian.AssociateFilesTaskDesc=Ассоциировать {#MyAppName} с поддерживаемыми форматами изображений
 
+; Task description for folder context menu
+english.FolderContextMenuTaskDesc=Add "View with {#MyAppName}" to folder context menu
+ukrainian.FolderContextMenuTaskDesc=Додати "View with {#MyAppName}" до контекстного меню тек
+german.FolderContextMenuTaskDesc="View with {#MyAppName}" zum Ordner-Kontextmenü hinzufügen
+spanish.FolderContextMenuTaskDesc=Añadir "View with {#MyAppName}" al menú contextual de carpetas
+french.FolderContextMenuTaskDesc=Ajouter « View with {#MyAppName} » au menu contextuel des dossiers
+japanese.FolderContextMenuTaskDesc=フォルダーの右クリックメニューに「View with {#MyAppName}」を追加
+turkish.FolderContextMenuTaskDesc=Klasör sağ tık menüsüne "View with {#MyAppName}" ekle
+russian.FolderContextMenuTaskDesc=Добавить «View with {#MyAppName}» в контекстное меню папок
+
 ; Uninstall prompt when the app is running
 english.AppRunningInstruction={#MyAppName} is running
 ukrainian.AppRunningInstruction={#MyAppName} запущено
@@ -188,6 +198,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "associate"; Description: "{cm:AssociateFilesTaskDesc}"; GroupDescription: "{cm:GroupFileAssociations}"
 Name: "compact"; Description: "{cm:CompactFilesTaskDesc}"; GroupDescription: "{cm:GroupAdditionalOptions}"
 Name: "thumbnails"; Description: "{cm:ThumbnailsTaskDesc}"; GroupDescription: "{cm:GroupAdditionalOptions}"
+Name: "foldercontextmenu"; Description: "{cm:FolderContextMenuTaskDesc}"; GroupDescription: "{cm:GroupAdditionalOptions}"
 
 [Files]
 Source: "{#MyReleaseDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -208,6 +219,14 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 [Registry]
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Wynpix"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
+
+; Explorer folder context menu ("View with Wynpix")
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
 
 ; SupportedTypes for Applications
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes"; ValueType: string; ValueName: ".jpg"; ValueData: ""; Flags: uninsdeletekey; Tasks: associate

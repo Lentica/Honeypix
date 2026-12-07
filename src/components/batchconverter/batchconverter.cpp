@@ -1,7 +1,9 @@
 #include "batchconverter.h"
+#include "utils/archivevfs.h"
 #include "utils/fileoperations.h"
 #include "utils/imagelib.h"
 #include "utils/pngwriter.h"
+#include <QBuffer>
 #include <QImageReader>
 #include <QImage>
 #include <QDir>
@@ -103,7 +105,19 @@ public:
             return;
         }
 
-        QImage srcImg(m_srcPath);
+        QImage srcImg;
+        if (ArchiveVfs::isArchiveEntryPath(m_srcPath)) {
+            QByteArray bytes;
+            if (ArchiveVfs::readEntryData(m_srcPath, bytes)) {
+                QBuffer buffer(&bytes);
+                if (buffer.open(QIODevice::ReadOnly)) {
+                    QImageReader reader(&buffer, ArchiveVfs::suffix(m_srcPath).toLatin1());
+                    reader.read(&srcImg);
+                }
+            }
+        } else {
+            srcImg.load(m_srcPath);
+        }
         if (srcImg.isNull()) {
             if (m_cancelFlag->load()) {
                 notifyStopped();
@@ -593,10 +607,10 @@ void BatchConverter::onTaskFinished(int index, BatchItemState state, QString det
 }
 
 QString BatchConverter::buildDestPath(const QString &srcPath, const QString &pattern, int index, const QString &formatExt, const QString &finalOutDir) const {
-    QFileInfo srcFi(srcPath);
-    QString safeBaseName = srcFi.baseName();
+    QString safeBaseName = ArchiveVfs::baseName(srcPath);
     safeBaseName.replace("/", "_");
     safeBaseName.replace("\\", "_");
+    safeBaseName.replace("|", "_");
 
     QString targetName = pattern;
     targetName.replace("{name}", safeBaseName);

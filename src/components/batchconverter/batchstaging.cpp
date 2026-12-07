@@ -6,6 +6,12 @@
 namespace {
 // Two spellings of one file (case, separators, "..") are the same entry.
 QString pathKey(const QString &path) {
+    const qsizetype sep = path.indexOf(u'|');
+    if (sep > 0) {
+        const QString archivePart = QDir::cleanPath(QFileInfo(path.left(sep)).absoluteFilePath()).toCaseFolded();
+        const QString entryPart = path.mid(sep + 1).toCaseFolded();
+        return archivePart + u'|' + entryPart;
+    }
     return QDir::cleanPath(QFileInfo(path).absoluteFilePath()).toCaseFolded();
 }
 } // namespace

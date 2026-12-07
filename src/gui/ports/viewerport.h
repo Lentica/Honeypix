@@ -17,6 +17,10 @@ public:
     // stays HDR); the viewer tone maps and colour manages them itself.
     virtual void showImage(std::shared_ptr<const QImage> image, const QString &filePath) = 0;
     virtual void showAnimation(const QString &filePath, const QString &format, QSize size) = 0;
+    virtual void showAnimationData(const QByteArray &data, const QString &filePath, const QString &format, QSize size) {
+        Q_UNUSED(data);
+        showAnimation(filePath, format, size);
+    }
     virtual void closeImage() = 0;
     // Shows a thumbnail (made from an image of sourceSize) in place of the
     // displayed document, fitted to the viewer, while the next document

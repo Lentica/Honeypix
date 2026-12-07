@@ -252,6 +252,15 @@ qt_add_lrelease(wynpix TS_FILES ${TS_FILES})
 add_subdirectory(3rdparty/miniz)
 add_subdirectory(3rdparty/kimageformats)
 
+target_sources(wynpix PRIVATE
+    3rdparty/kimageformats/sevenzipreader_p.cpp
+)
+target_link_libraries(wynpix PRIVATE
+    wynpix_miniz
+    wynpix_7z_sdk
+    wynpix_unrar_sdk
+)
+
 # C++ STANDARD
 target_compile_features(wynpix PRIVATE cxx_std_23)
 

@@ -1,8 +1,10 @@
 #include "loaderrunnable.h"
+#include "utils/archivevfs.h"
 #include "utils/decodebudget.h"
 
 #include <utility>
 
+#include <QBuffer>
 #include <QImageReader>
 
 void LoaderTaskNotifier::reportCompletion(ImageLoadCompletion completion) {
@@ -23,8 +25,20 @@ LoaderRunnable::~LoaderRunnable() {
 void LoaderRunnable::run() {
     if (request.decodedBytesLimit) {
         // Without an estimate the decoded image is checked instead.
-        QImageReader reader(request.path);
-        const std::optional<qint64> estimate = estimateDecodedBytes(reader);
+        std::optional<qint64> estimate;
+        if (ArchiveVfs::isArchiveEntryPath(request.path)) {
+            QByteArray archiveBytes;
+            if (ArchiveVfs::readEntryData(request.path, archiveBytes)) {
+                QBuffer buffer(&archiveBytes);
+                if (buffer.open(QIODevice::ReadOnly)) {
+                    QImageReader reader(&buffer, ArchiveVfs::suffix(request.path).toLatin1());
+                    estimate = estimateDecodedBytes(reader);
+                }
+            }
+        } else {
+            QImageReader reader(request.path);
+            estimate = estimateDecodedBytes(reader);
+        }
         if (estimate && *estimate > *request.decodedBytesLimit) {
             completion.status = ImageLoadCompletionStatus::OverMemoryBudget;
             return;

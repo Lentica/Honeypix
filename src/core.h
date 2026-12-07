@@ -347,9 +347,11 @@ private:
     enum class PendingDocumentLoad {
         None,
         FirstImage,
-        LastImage
+        LastImage,
+        SpecificPath
     };
     PendingDocumentLoad m_pendingDocumentLoad = PendingDocumentLoad::None;
+    QString m_pendingDocumentPath;
     // modelDelayLoad() displays the already-decoded image before the
     // directory scan has run, so DirectoryModel::updateImage() can't
     // register it in the model's cache yet - containsFile() stays false
@@ -372,6 +374,7 @@ private:
     bool lastShowHiddenFiles = false;
     int lastPanelPreviewsSize = 0;
     bool lastSortFolders = false;
+    SortingMode lastDefaultSortingMode = SORT_NAME;
     SortingMode lastFolderIconSortingMode = SORT_NAME;
     ThumbPanelStyle lastThumbPanelStyle = TH_PANEL_SIMPLE;
 };

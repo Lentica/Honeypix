@@ -44,7 +44,9 @@ public:
     void removeDir(const QString &dirPath, bool trash, bool recursive, FileOpResult &result);
 
     bool setDirectory(QString);
+    bool setArchive(QString archivePath);
     bool setFileList(const QStringList &filePaths);
+    void reloadDirectorySource();
 
     void unload(int index);
 
@@ -104,7 +106,6 @@ private:
     // filePath is already removed. Returns true if the image was loaded
     // (synchronous path) or the async task was scheduled successfully.
     bool forceLoad(QString filePath, bool asyncHint);
-    void reloadDirectorySource();
     static void synchronizePageOverride(const std::shared_ptr<Image> &img);
 
 private slots:

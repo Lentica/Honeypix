@@ -20,6 +20,11 @@ void QuickViewerPort::showAnimation(const QString &filePath, const QString &form
     viewport.showAnimation(filePath, format);
 }
 
+void QuickViewerPort::showAnimationData(const QByteArray &data, const QString &filePath, const QString &format, QSize size) {
+    emit documentShown(size);
+    viewport.showAnimationData(data, filePath, format);
+}
+
 void QuickViewerPort::closeImage() {
     viewport.closeImage();
 }

@@ -1,0 +1,186 @@
+name: Build Wynpix (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      QT_VERSION: "6.12.1"
+      VULKAN_VERSION: "1.4.304.0"
+      NINJA_VERSION: "1.12.1"
+      NASM_VERSION: "2.16.03"
+      LZMA_VERSION: "2409"
+      UNRAR_VERSION: "7.1.3"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtshadertools qtpdf qtimageformats
+          cache: true
+
+      - name: Cache Vulkan SDK
+        id: cache-vulkan
+        uses: actions/cache@v4
+        with:
+          path: C:\VulkanSDK
+          key: vulkan-sdk-${{ env.VULKAN_VERSION }}-win64
+
+      - name: Install Vulkan SDK
+        if: steps.cache-vulkan.outputs.cache-hit != 'true'
+        run: |
+          $installer = "$env:TEMP\VulkanSDK-Installer.exe"
+          Invoke-WebRequest -Uri "https://sdk.lunarg.com/sdk/download/$($env:VULKAN_VERSION)/windows/VulkanSDK-$($env:VULKAN_VERSION)-Installer.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "--root", "C:\VulkanSDK\$($env:VULKAN_VERSION)", "--accept-licenses", "--default-answer", "--confirm-command", "install" -Wait
+          Remove-Item $installer -Force
+
+      - name: Export Qt and Vulkan environment variables
+        run: |
+          $qtRoot = (Get-Item $env:Qt6_DIR).FullName
+          "QT_DIR=$qtRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "VULKAN_SDK=C:\VulkanSDK\$($env:VULKAN_VERSION)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "$qtRoot\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Cache built format dependencies and upscayl-ncnn
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            formats
+            upscayl-ncnn
+          key: wynpix-deps-v1-${{ hashFiles('build_scripts/**', 'patches/**', '.github/workflows/build.yml') }}
+
+      - name: Download manual build tools and SDK sources
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          $formats = Join-Path $PWD "formats"
+          New-Item -ItemType Directory -Path $formats -Force | Out-Null
+
+          # Ninja
+          $ninjaDir = Join-Path $formats "ninja"
+          if (-not (Test-Path (Join-Path $ninjaDir "ninja.exe"))) {
+            New-Item -ItemType Directory -Path $ninjaDir -Force | Out-Null
+            $ninjaZip = "$env:TEMP\ninja-win.zip"
+            Invoke-WebRequest -Uri "https://github.com/ninja-build/ninja/releases/download/v$($env:NINJA_VERSION)/ninja-win.zip" -OutFile $ninjaZip
+            Expand-Archive -Path $ninjaZip -DestinationPath $ninjaDir -Force
+            Remove-Item $ninjaZip -Force
+          }
+
+          # NASM
+          $nasmDir = Join-Path $formats "nasm"
+          if (-not (Test-Path (Join-Path $nasmDir "nasm.exe"))) {
+            New-Item -ItemType Directory -Path $nasmDir -Force | Out-Null
+            $nasmZip = "$env:TEMP\nasm.zip"
+            Invoke-WebRequest -Uri "https://www.nasm.us/pub/nasm/releasebuilds/$($env:NASM_VERSION)/win64/nasm-$($env:NASM_VERSION)-win64.zip" -OutFile $nasmZip
+            $nasmTmp = "$env:TEMP\nasm-extract"
+            Expand-Archive -Path $nasmZip -DestinationPath $nasmTmp -Force
+            Copy-Item "$nasmTmp\nasm-$($env:NASM_VERSION)\*" $nasmDir -Recurse -Force
+            Remove-Item $nasmZip, $nasmTmp -Recurse -Force
+          }
+
+          # LZMA SDK
+          $lzmaDir = Join-Path $formats "lzma"
+          if (-not (Test-Path (Join-Path $lzmaDir "C\7z.h"))) {
+            New-Item -ItemType Directory -Path $lzmaDir -Force | Out-Null
+            $lzmaArc = "$env:TEMP\lzma.7z"
+            Invoke-WebRequest -Uri "https://www.7-zip.org/a/lzma$($env:LZMA_VERSION).7z" -OutFile $lzmaArc
+            & "C:\Program Files\7-Zip\7z.exe" x -y "-o$lzmaDir" $lzmaArc
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract LZMA SDK" }
+            Remove-Item $lzmaArc -Force
+          }
+
+          # UnRAR source
+          $unrarDir = Join-Path $formats "unrar"
+          if (-not (Test-Path (Join-Path $unrarDir "version.hpp"))) {
+            New-Item -ItemType Directory -Path $unrarDir -Force | Out-Null
+            $unrarTgz = "$env:TEMP\unrarsrc.tar.gz"
+            Invoke-WebRequest -Uri "https://www.rarlab.com/rar/unrarsrc-$($env:UNRAR_VERSION).tar.gz" -OutFile $unrarTgz
+            $unrarTmp = "$env:TEMP\unrar-extract"
+            New-Item -ItemType Directory -Path $unrarTmp -Force | Out-Null
+            tar -xzf $unrarTgz -C $unrarTmp
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract UnRAR source" }
+            Copy-Item "$unrarTmp\unrar\*" $unrarDir -Recurse -Force
+            Remove-Item $unrarTgz, $unrarTmp -Recurse -Force
+          }
+
+      - name: Clone and build third-party format libraries
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          $env:PATH = "$PWD\formats\ninja;$PWD\formats\nasm;$env:PATH"
+          & "$PWD\build_scripts\setup-deps.ps1"
+          Push-Location "$PWD\build_scripts"
+          try {
+            .\build_qtiff_jpeg.ps1 -Steps zlib,libjpeg-turbo,libtiff -SkipDeploy
+            .\build_qpng_spng.ps1
+            .\build_exiv2.ps1 -Configs Release
+            .\rebuild-all.ps1
+
+            $env:MSYS2_ROOT = "C:\msys64"
+            $env:FFMPEG_SRC = "$PWD\..\formats\ffmpeg"
+            $env:NASM_DIR = "$PWD\..\formats\nasm"
+            python build_ffmpeg_msvc.py
+            if ($LASTEXITCODE -ne 0) { throw "FFmpeg build failed" }
+          } finally {
+            Pop-Location
+          }
+
+      - name: Configure Wynpix (x64 Release)
+        run: |
+          $env:PATH = "$PWD\formats\ninja;$PWD\formats\nasm;$env:PATH"
+          cmake -S . -B out/build/ci-release -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DWYNPIX_BUILD_TESTS=ON `
+            -DCMAKE_PREFIX_PATH="$env:QT_DIR" `
+            -Dexiv2_DIR="$PWD/formats/exiv2/install/lib/cmake/exiv2"
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
+
+      - name: Build Wynpix and tests
+        run: |
+          $env:PATH = "$PWD\formats\ninja;$PWD\formats\nasm;$env:PATH"
+          cmake --build out/build/ci-release --parallel
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed" }
+
+      - name: Run unit tests
+        run: |
+          ctest --test-dir out/build/ci-release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "Tests failed" }
+
+      - name: Package portable build
+        run: |
+          $outDir = Join-Path $PWD "artifacts"
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+          Push-Location (Join-Path $PWD "release")
+          try {
+            & "C:\Program Files\7-Zip\7z.exe" a -t7z -mx=9 -y (Join-Path $outDir "wynpix-portable.7z") .\* -r
+            if ($LASTEXITCODE -ne 0) { throw "7z packaging failed" }
+          } finally {
+            Pop-Location
+          }
+
+      - name: Upload portable Wynpix artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wynpix-portable-x64
+          path: artifacts/wynpix-portable.7z
+          retention-days: 30

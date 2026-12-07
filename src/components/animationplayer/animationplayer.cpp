@@ -2,6 +2,7 @@
 
 #include "utils/decodebudget.h"
 
+#include <QBuffer>
 #include <QImageReader>
 #include <QMovie>
 #include <algorithm>
@@ -47,9 +48,47 @@ bool AnimationPlayer::open(const QString &path, const QByteArray &format) {
     return false;
   }
 
+  const QSize size = QImageReader(path, format).size();
+  return startOpenedMovie(std::move(movie), size, path);
+}
+
+bool AnimationPlayer::openData(const QByteArray &data, const QString &displayPath,
+                               const QByteArray &format) {
+  close();
+  mBufferData = data;
+  mBuffer = std::make_unique<QBuffer>(&mBufferData);
+  if (!mBuffer->open(QIODevice::ReadOnly)) {
+    close();
+    emit playbackError({.kind = AnimationPlaybackError::Kind::Open,
+                        .filePath = displayPath,
+                        .reason = QStringLiteral("Cannot open in-memory animation buffer")});
+    return false;
+  }
+
+  auto movie = std::make_unique<QMovie>(mBuffer.get(), format);
+  if (!movie->isValid()) {
+    const QString reason = movie->lastErrorString();
+    movie.reset();
+    close();
+    emit playbackError({.kind = AnimationPlaybackError::Kind::Open,
+                        .filePath = displayPath,
+                        .reason = reason});
+    return false;
+  }
+
+  QBuffer sizeBuf(&mBufferData);
+  QSize size;
+  if (sizeBuf.open(QIODevice::ReadOnly))
+    size = QImageReader(&sizeBuf, format).size();
+  return startOpenedMovie(std::move(movie), size, displayPath);
+}
+
+bool AnimationPlayer::startOpenedMovie(std::unique_ptr<QMovie> movie,
+                                       const QSize &size,
+                                       const QString &displayPath) {
+  Q_UNUSED(displayPath);
   // QMovie requires setCacheMode() to be configured before reading frames.
   // Setting it after jumpToFrame() leaves frame 0 un-cached, breaking loop jumps.
-  const QSize size = QImageReader(path, format).size();
   const qint64 estimatedBytes = size.isValid()
       ? static_cast<qint64>(size.width()) * size.height() * 4 * movie->frameCount()
       : 0;
@@ -79,6 +118,8 @@ void AnimationPlayer::close() {
   mTimer.stop();
   const bool wasOpen = mMovie != nullptr;
   mMovie.reset();
+  mBuffer.reset();
+  mBufferData.clear();
   mFrame.reset();
   mFrameCount = 0;
   setPlaying(false);

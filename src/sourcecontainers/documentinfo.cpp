@@ -1,7 +1,9 @@
 #include "documentinfo.h"
 #include "settings.h"
 #include "components/comfymetadata/comfyksamplerparser.h"
+#include "utils/archivevfs.h"
 
+#include <QBuffer>
 #include <QtEndian>
 
 #include <array>
@@ -45,6 +47,18 @@ DocumentInfo::DocumentInfo(QString path)
       exifLoaded(false),
       generationInfoLoaded(false)
 {
+    if (ArchiveVfs::isArchiveEntryPath(path)) {
+        const auto meta = ArchiveVfs::entryMeta(path);
+        if (!meta) {
+            qWarning() << "FileInfo: cannot open archive entry:" << path;
+            return;
+        }
+        mVirtualPath = meta->virtualPath;
+        mArchiveEntrySize = static_cast<qint64>(meta->uncompressedSize);
+        detectFormat();
+        return;
+    }
+
     fileInfo.setFile(path);
     if(!fileInfo.isFile()) {
         qWarning() << "FileInfo: cannot open: " << path;
@@ -60,24 +74,38 @@ DocumentInfo::~DocumentInfo() {
 // ####################### PUBLIC METHODS #######################
 // ##############################################################
 
+bool DocumentInfo::isArchiveEntry() const {
+    return !mVirtualPath.isEmpty();
+}
+
 QString DocumentInfo::directoryPath() const {
+    if (isArchiveEntry())
+        return ArchiveVfs::parentDirectory(mVirtualPath);
     return fileInfo.absolutePath();
 }
 
 QString DocumentInfo::filePath() const {
+    if (isArchiveEntry())
+        return mVirtualPath;
     return fileInfo.absoluteFilePath();
 }
 
 QString DocumentInfo::fileName() const {
+    if (isArchiveEntry())
+        return ArchiveVfs::fileName(mVirtualPath);
     return fileInfo.fileName();
 }
 
 QString DocumentInfo::baseName() const {
+    if (isArchiveEntry())
+        return ArchiveVfs::baseName(mVirtualPath);
     return fileInfo.baseName();
 }
 
 // bytes
 qint64 DocumentInfo::fileSize() const {
+    if (isArchiveEntry())
+        return mArchiveEntrySize;
     return fileInfo.size();
 }
 
@@ -94,13 +122,16 @@ QString DocumentInfo::format() const {
 }
 
 QDateTime DocumentInfo::lastModified() const {
+    if (isArchiveEntry())
+        return ArchiveVfs::archiveLastModified(mVirtualPath);
     return fileInfo.lastModified();
 }
 
 // For cases like orientation / even mimetype change we just reload
 // Image from scratch, so don`t bother handling it here
 void DocumentInfo::refresh() {
-    fileInfo.refresh();
+    if (!isArchiveEntry())
+        fileInfo.refresh();
 }
 
 int DocumentInfo::exifOrientation() const {
@@ -114,25 +145,42 @@ void DocumentInfo::detectFormat() {
     if(mDocumentType != DocumentType::NONE)
         return;
     static QMimeDatabase mimeDb;
-    // Fast check by extension first to bail out on videos
-    QMimeType fastMime = mimeDb.mimeTypeForFile(fileInfo.filePath(), QMimeDatabase::MatchExtension);
-    if(fastMime.name().startsWith(QLatin1String("video/"))) {
-        mDocumentType = DocumentType::NONE;
-        return;
-    }
+    QByteArray archiveBytes;
+    const QByteArray *archivePtr = nullptr;
 
-    mMimeType = mimeDb.mimeTypeForFile(fileInfo.filePath(), QMimeDatabase::MatchContent);
+    if (isArchiveEntry()) {
+        QMimeType fastMime = mimeDb.mimeTypeForFile(fileName(), QMimeDatabase::MatchExtension);
+        if (fastMime.name().startsWith(QLatin1String("video/"))) {
+            mDocumentType = DocumentType::NONE;
+            return;
+        }
+        if (!ArchiveVfs::readEntryData(mVirtualPath, archiveBytes) || archiveBytes.isEmpty()) {
+            mDocumentType = DocumentType::NONE;
+            return;
+        }
+        archivePtr = &archiveBytes;
+        mMimeType = mimeDb.mimeTypeForData(archiveBytes);
+    } else {
+        // Fast check by extension first to bail out on videos
+        QMimeType fastMime = mimeDb.mimeTypeForFile(fileInfo.filePath(), QMimeDatabase::MatchExtension);
+        if(fastMime.name().startsWith(QLatin1String("video/"))) {
+            mDocumentType = DocumentType::NONE;
+            return;
+        }
+
+        mMimeType = mimeDb.mimeTypeForFile(fileInfo.filePath(), QMimeDatabase::MatchContent);
+    }
     auto mimeName = mMimeType.name().toUtf8();
-    auto suffix = fileInfo.suffix().toLower().toUtf8();
-    if(suffix == "blend") {
+    auto suffix = (isArchiveEntry() ? ArchiveVfs::suffix(mVirtualPath) : fileInfo.suffix()).toLower().toUtf8();
+    if(suffix == "blend" && !isArchiveEntry()) {
         mFormat = "blend";
         mDocumentType = DocumentType::STATIC;
         exifLoaded = true; // Blender files have no Exiv2 metadata path.
-    } else if(suffix == "ttf" || suffix == "otf" || suffix == "ttc") {
+    } else if((suffix == "ttf" || suffix == "otf" || suffix == "ttc") && !isArchiveEntry()) {
         mFormat = "font";
         mDocumentType = DocumentType::STATIC;
         exifLoaded = true; // Font files have no Exiv2 metadata path.
-    } else if(suffix == "cbz" || suffix == "zip") {
+    } else if(!isArchiveEntry() && (suffix == "cbz" || suffix == "zip")) {
         // CBZ and ZIP use the same image-archive handler. Recognize them only
         // by explicit extension and only if they contain at least one readable image.
         QImageReader reader(fileInfo.filePath(), suffix);
@@ -143,7 +191,7 @@ void DocumentInfo::detectFormat() {
         } else {
             mDocumentType = DocumentType::NONE;
         }
-    } else if(suffix == "7z" || suffix == "cb7") {
+    } else if(!isArchiveEntry() && (suffix == "7z" || suffix == "cb7")) {
         // 7z and CB7 use the same image-archive handler. Recognize them only
         // by explicit extension and only if they contain at least one readable image.
         QImageReader reader(fileInfo.filePath(), suffix);
@@ -154,7 +202,7 @@ void DocumentInfo::detectFormat() {
         } else {
             mDocumentType = DocumentType::NONE;
         }
-    } else if(suffix == "rar" || suffix == "cbr") {
+    } else if(!isArchiveEntry() && (suffix == "rar" || suffix == "cbr")) {
         // RAR and CBR use the same image-archive handler. Recognize them only
         // by explicit extension and only if they contain at least one readable image.
         QImageReader reader(fileInfo.filePath(), suffix);
@@ -169,7 +217,7 @@ void DocumentInfo::detectFormat() {
         mFormat = "jpg";
         mDocumentType = DocumentType::STATIC;
     } else if(mimeName == "image/png") {
-        if(QImageReader::supportedImageFormats().contains("apng") && detectAPNG()) {
+        if(QImageReader::supportedImageFormats().contains("apng") && detectAPNG(archivePtr)) {
             mFormat = "apng";
             mDocumentType = DocumentType::ANIMATED;
         } else {
@@ -181,13 +229,13 @@ void DocumentInfo::detectFormat() {
         mDocumentType = DocumentType::ANIMATED;
     } else if(mimeName == "image/webp" || (mimeName == "audio/x-riff" && suffix == "webp")) {
         mFormat = "webp";
-        mDocumentType = detectAnimatedWebP() ? DocumentType::ANIMATED : DocumentType::STATIC;
+        mDocumentType = detectAnimatedWebP(archivePtr) ? DocumentType::ANIMATED : DocumentType::STATIC;
     } else if(mimeName == "image/jxl") {
         mFormat = "jxl";
-        mDocumentType = detectAnimatedJxl() ? DocumentType::ANIMATED : DocumentType::STATIC;
+        mDocumentType = detectAnimatedJxl(archivePtr) ? DocumentType::ANIMATED : DocumentType::STATIC;
     } else if(mimeName == "image/avif" || suffix == "avif" || suffix == "avifs") {
         mFormat = "avif";
-        mDocumentType = detectAnimatedAvif() ? DocumentType::ANIMATED : DocumentType::STATIC;
+        mDocumentType = detectAnimatedAvif(archivePtr) ? DocumentType::ANIMATED : DocumentType::STATIC;
     } else if(mimeName == "image/heif" || mimeName == "image/heic" || suffix == "heif" || suffix == "heic") {
         mFormat = "heif";
         mDocumentType = DocumentType::STATIC;
@@ -203,7 +251,7 @@ void DocumentInfo::detectFormat() {
     } else if(mimeName == "image/x-exr" || suffix == "exr") {
         mFormat = "exr";
         mDocumentType = DocumentType::STATIC;
-    } else if(suffix == "djvu" || suffix == "djv" || mimeName == "image/vnd.djvu" || mimeName == "image/x-djvu") {
+    } else if(!isArchiveEntry() && (suffix == "djvu" || suffix == "djv" || mimeName == "image/vnd.djvu" || mimeName == "image/x-djvu")) {
         mFormat = "djvu";
         mDocumentType = DocumentType::STATIC;
         exifLoaded = true;
@@ -246,20 +294,31 @@ void DocumentInfo::detectFormat() {
         mDocumentType = DocumentType::NONE;
     }
     if(mDocumentType != DocumentType::NONE)
-        loadExifOrientation();
+        loadExifOrientation(archivePtr);
 }
 
 inline
 // An APNG has an acTL chunk in front of its image data. The chunk headers
 // are walked up to the first IDAT, since a large iCCP or text chunk can come
 // before acTL.
-bool DocumentInfo::detectAPNG() {
-    QFile f(fileInfo.filePath());
-    if(!f.open(QFile::ReadOnly))
-        return false;
+bool DocumentInfo::detectAPNG(const QByteArray *archiveBytes) {
+    QFile file;
+    QBuffer buffer;
+    QIODevice *dev = nullptr;
+    if (archiveBytes) {
+        buffer.setBuffer(const_cast<QByteArray *>(archiveBytes));
+        if (!buffer.open(QIODevice::ReadOnly))
+            return false;
+        dev = &buffer;
+    } else {
+        file.setFileName(fileInfo.filePath());
+        if (!file.open(QFile::ReadOnly))
+            return false;
+        dev = &file;
+    }
     qint64 chunkPos = kPngSignatureSizeBytes;
     std::array<char, kPngChunkHeaderSizeBytes> header{};
-    while(f.seek(chunkPos) && f.read(header.data(), kPngChunkHeaderSizeBytes) == kPngChunkHeaderSizeBytes) {
+    while(dev->seek(chunkPos) && dev->read(header.data(), kPngChunkHeaderSizeBytes) == kPngChunkHeaderSizeBytes) {
         const std::string_view type(header.data() + 4, 4);
         if(type == "acTL")
             return true;
@@ -270,12 +329,23 @@ bool DocumentInfo::detectAPNG() {
     return false;
 }
 
-bool DocumentInfo::detectAnimatedWebP() {
-    QFile f(fileInfo.filePath());
-    if(!f.open(QFile::ReadOnly))
-        return false;
+bool DocumentInfo::detectAnimatedWebP(const QByteArray *archiveBytes) {
+    QFile file;
+    QBuffer buffer;
+    QIODevice *dev = nullptr;
+    if (archiveBytes) {
+        buffer.setBuffer(const_cast<QByteArray *>(archiveBytes));
+        if (!buffer.open(QIODevice::ReadOnly))
+            return false;
+        dev = &buffer;
+    } else {
+        file.setFileName(fileInfo.filePath());
+        if (!file.open(QFile::ReadOnly))
+            return false;
+        dev = &file;
+    }
 
-    QDataStream in(&f);
+    QDataStream in(dev);
     if(in.skipRawData(kRiffHeaderSizeBytes) != kRiffHeaderSizeBytes)
         return false;
 
@@ -294,17 +364,35 @@ bool DocumentInfo::detectAnimatedWebP() {
     return (static_cast<unsigned char>(featureFlags.front()) & kWebpAnimationFlag) != 0;
 }
 
-bool DocumentInfo::detectAnimatedJxl() {
+bool DocumentInfo::detectAnimatedJxl(const QByteArray *archiveBytes) {
+    if (archiveBytes) {
+        QBuffer buffer(const_cast<QByteArray *>(archiveBytes));
+        if (!buffer.open(QIODevice::ReadOnly))
+            return false;
+        QImageReader r(&buffer, "jxl");
+        return r.supportsAnimation();
+    }
     QImageReader r(fileInfo.filePath(), "jxl");
     return r.supportsAnimation();
 }
 
-bool DocumentInfo::detectAnimatedAvif() {
-    QFile f(fileInfo.filePath());
-    if(!f.open(QFile::ReadOnly))
-        return false;
+bool DocumentInfo::detectAnimatedAvif(const QByteArray *archiveBytes) {
+    QFile file;
+    QBuffer buffer;
+    QIODevice *dev = nullptr;
+    if (archiveBytes) {
+        buffer.setBuffer(const_cast<QByteArray *>(archiveBytes));
+        if (!buffer.open(QIODevice::ReadOnly))
+            return false;
+        dev = &buffer;
+    } else {
+        file.setFileName(fileInfo.filePath());
+        if (!file.open(QFile::ReadOnly))
+            return false;
+        dev = &file;
+    }
 
-    QDataStream in(&f);
+    QDataStream in(dev);
     constexpr int kBoxSizeFieldBytes = 4;
     if(in.skipRawData(kBoxSizeFieldBytes) != kBoxSizeFieldBytes)
         return false;
@@ -338,31 +426,45 @@ void DocumentInfo::loadExifTags() {
 
 #ifdef USE_EXIV2
     try {
-        QFile exifFile(fileInfo.filePath());
-        if (!exifFile.open(QFile::ReadOnly)) {
-            qWarning() << "DocumentInfo: failed to open file for EXIF read:"
-                       << fileInfo.filePath() << exifFile.errorString();
-            return;
+        QFile exifFile;
+        QByteArray archiveExifBytes;
+        const uchar *dataPtr = nullptr;
+        size_t dataSize = 0;
+
+        if (isArchiveEntry()) {
+            if (!ArchiveVfs::readEntryData(mVirtualPath, archiveExifBytes) || archiveExifBytes.isEmpty())
+                return;
+            dataPtr = reinterpret_cast<const uchar *>(archiveExifBytes.constData());
+            dataSize = static_cast<size_t>(archiveExifBytes.size());
+        } else {
+            exifFile.setFileName(fileInfo.filePath());
+            if (!exifFile.open(QFile::ReadOnly)) {
+                qWarning() << "DocumentInfo: failed to open file for EXIF read:"
+                           << fileInfo.filePath() << exifFile.errorString();
+                return;
+            }
+
+            const qint64 fileSize = exifFile.size();
+            if (fileSize <= 0) {
+                qWarning() << "DocumentInfo: cannot read EXIF from an empty file:"
+                           << fileInfo.filePath();
+                return;
+            }
+
+            const uchar *mappedFile = exifFile.map(0, fileSize);
+            if (!mappedFile) {
+                qWarning() << "DocumentInfo: failed to map file for EXIF read:"
+                           << fileInfo.filePath() << exifFile.errorString();
+                return;
+            }
+            dataPtr = mappedFile;
+            dataSize = static_cast<size_t>(fileSize);
         }
 
-        const qint64 fileSize = exifFile.size();
-        if (fileSize <= 0) {
-            qWarning() << "DocumentInfo: cannot read EXIF from an empty file:"
-                       << fileInfo.filePath();
-            return;
-        }
-
-        const uchar *mappedFile = exifFile.map(0, fileSize);
-        if (!mappedFile) {
-            qWarning() << "DocumentInfo: failed to map file for EXIF read:"
-                       << fileInfo.filePath() << exifFile.errorString();
-            return;
-        }
-
-        // MemIo keeps a non-owning view, so exifFile must outlive the Exiv2 image.
+        // MemIo keeps a non-owning view, so exifFile/archiveExifBytes must outlive the Exiv2 image.
         Exiv2::BasicIo::UniquePtr exifIo = std::make_unique<Exiv2::MemIo>(
-            reinterpret_cast<const Exiv2::byte*>(mappedFile),
-            static_cast<size_t>(fileSize));
+            reinterpret_cast<const Exiv2::byte*>(dataPtr),
+            dataSize);
         std::unique_ptr<Exiv2::Image> image = Exiv2::ImageFactory::open(std::move(exifIo));
         if (!image) {
             qWarning() << "DocumentInfo: Exiv2 could not identify the file:"
@@ -465,7 +567,16 @@ void DocumentInfo::loadGenerationInfo() {
     if (mFormat != "png" && mFormat != "apng")
         return;
 
-    auto result = ComfyKSamplerParser::parseFromPng(filePath());
+    std::expected<KSamplerInfo, ComfyParseError> result =
+        std::unexpected(ComfyParseError{ComfyParseFailureKind::NoMetadata, {}});
+    if (isArchiveEntry()) {
+        QByteArray pngBytes;
+        if (!ArchiveVfs::readEntryData(mVirtualPath, pngBytes))
+            return;
+        result = ComfyKSamplerParser::parseFromPngData(pngBytes);
+    } else {
+        result = ComfyKSamplerParser::parseFromPng(filePath());
+    }
     if (!result) {
         // Most PNGs are not ComfyUI images; logFailure keeps those silent and
         // warns only about metadata that is present but could not be read.
@@ -504,12 +615,27 @@ QList<QPair<QString, QString>> DocumentInfo::getGenerationInfo() {
     return generationInfo;
 }
 
-void DocumentInfo::loadExifOrientation() {
+void DocumentInfo::loadExifOrientation(const QByteArray *archiveBytes) {
     if(mDocumentType == DocumentType::NONE)
         return;
 
+    QByteArray loadedBytes;
+    QBuffer buffer;
     QImageReader reader;
-    reader.setFileName(filePath());
+
+    if (isArchiveEntry()) {
+        if (!archiveBytes) {
+            if (!ArchiveVfs::readEntryData(mVirtualPath, loadedBytes))
+                return;
+            archiveBytes = &loadedBytes;
+        }
+        buffer.setBuffer(const_cast<QByteArray *>(archiveBytes));
+        if (!buffer.open(QIODevice::ReadOnly))
+            return;
+        reader.setDevice(&buffer);
+    } else {
+        reader.setFileName(filePath());
+    }
 
     if(!mFormat.isEmpty())
         reader.setFormat(mFormat.toLatin1());

@@ -59,18 +59,22 @@ bool ViewTransform::applyConfig(const ViewTransformConfig &newConfig, QPointF po
     const bool fitScaleSettingsChanged = defaultFitModeChanged || expandImageChanged ||
                                          effectiveExpandLimit() != prevExpandLimit;
     updateScaleLimits();
-    if (!hasImage())
+    if (!hasImage()) {
+        if (defaultFitModeChanged)
+            mFitMode = mConfig.defaultFitMode;
         return fitScaleSettingsChanged;
+    }
 
-    if (mFitMode == FIT_FREE) {
+    if (defaultFitModeChanged) {
+        mFitMode = mConfig.defaultFitMode;
+        applyFitMode(pointer);
+    } else if (mFitMode == FIT_FREE) {
         if (mScale < mMinScale) {
             zoom(mMinScale);
             centerIfNecessary();
             snapToEdges();
         }
     } else if (fitScaleSettingsChanged) {
-        if (defaultFitModeChanged)
-            mFitMode = mConfig.defaultFitMode;
         applyFitMode(pointer);
     }
     return fitScaleSettingsChanged;

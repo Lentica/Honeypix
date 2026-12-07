@@ -1,5 +1,6 @@
 #include "directorymanager.h"
 #include "settings.h"
+#include "utils/archivevfs.h"
 #include "utils/fileoperations.h"
 
 #include <QImageReader>
@@ -219,6 +220,66 @@ private:
     std::shared_ptr<std::atomic<bool>> cancelled;
 };
 
+class ArchiveScanner : public QRunnable {
+public:
+    ArchiveScanner(DirectoryScanRequest request,
+                   QPointer<DirectoryManager> manager,
+                   std::shared_ptr<std::atomic<bool>> cancelled)
+        : request(std::move(request)),
+          manager(manager),
+          cancelled(cancelled) {
+        setAutoDelete(true);
+    }
+
+    void run() override {
+        if (!manager || (cancelled && cancelled->load()))
+            return;
+
+        bool ok = false;
+        const QVector<ArchiveVfs::ArchiveEntryMeta> entries =
+            ArchiveVfs::listEntries(request.directoryPath, &ok);
+        if (cancelled && cancelled->load())
+            return;
+
+        std::vector<FSEntry> files;
+        if (ok) {
+            files.reserve(static_cast<size_t>(entries.size()));
+            for (const auto &meta : entries) {
+                if (cancelled && cancelled->load())
+                    return;
+                const QString &name = meta.fileName;
+                if (request.formatRegex.match(name).hasMatch() &&
+                    matchesNameFilter(meta.entryPath, request.nameFilter)) {
+                    FSEntry fsEntry;
+                    fsEntry.path = meta.virtualPath;
+                    // Display inner relative path (or filename) nicely;
+                    // FSEntry::name is shown in tiles/overlays, while sorting uses path.
+                    fsEntry.name = meta.fileName;
+                    fsEntry.isDirectory = false;
+                    fsEntry.size = meta.uncompressedSize;
+                    fsEntry.modifyTime = meta.modifyTime;
+                    files.emplace_back(std::move(fsEntry));
+                }
+            }
+        }
+
+        if (cancelled && cancelled->load())
+            return;
+
+        QPointer<DirectoryManager> mgr = manager;
+        QMetaObject::invokeMethod(mgr, [mgr, path = request.directoryPath, files = std::move(files), cancelled = this->cancelled]() mutable {
+            if (mgr && (!cancelled || !cancelled->load())) {
+                mgr->handleScanFinished(path, std::move(files), {});
+            }
+        });
+    }
+
+private:
+    DirectoryScanRequest request;
+    QPointer<DirectoryManager> manager;
+    std::shared_ptr<std::atomic<bool>> cancelled;
+};
+
 DirectoryManager::DirectoryManager() :
     watcher(nullptr),
     mSortingMode(SORT_NAME)
@@ -408,6 +469,42 @@ bool DirectoryManager::setDirectory(QString dirPath) {
     return true;
 }
 
+bool DirectoryManager::setArchive(QString archivePath) {
+    if (currentScanCancelled) {
+        currentScanCancelled->store(true);
+        isScanning = false;
+    }
+
+    if (archivePath.isEmpty())
+        return false;
+
+    const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivePath).absoluteFilePath()));
+    if (!ArchiveVfs::isArchiveFile(cleanPath) || !ArchiveVfs::hasReadableEntries(cleanPath)) {
+        qWarning() << "[DirectoryManager] Error - unreadable or empty archive:" << cleanPath;
+        return false;
+    }
+
+    stopFileWatcher();
+    mListSource = SOURCE_ARCHIVE;
+    mDirectoryPath = cleanPath;
+
+    clearPendingRemovalStates();
+    clearTransientSettleStates();
+    fileEntryVec.clear();
+    dirEntryVec.clear();
+    fileLookupMap.clear();
+    dirLookupMap.clear();
+
+    currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
+    isScanning = true;
+
+    DirectoryScanRequest scanRequest{cleanPath, false, settings->showHiddenFiles(), regex, mNameFilter};
+    auto scanner = new ArchiveScanner(scanRequest, this, currentScanCancelled);
+    QThreadPool::globalInstance()->start(scanner);
+
+    return true;
+}
+
 bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
     if (currentScanCancelled) {
         currentScanCancelled->store(true);
@@ -447,6 +544,42 @@ bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
     return true;
 }
 
+bool DirectoryManager::setArchive(QString archivePath) {
+    if (currentScanCancelled) {
+        currentScanCancelled->store(true);
+        isScanning = false;
+    }
+
+    if (archivePath.isEmpty())
+        return false;
+
+    const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivePath).absoluteFilePath()));
+    if (!ArchiveVfs::isArchiveFile(cleanPath) || !ArchiveVfs::hasReadableEntries(cleanPath)) {
+        qWarning() << "[DirectoryManager] Error - unreadable or empty archive:" << cleanPath;
+        return false;
+    }
+
+    stopFileWatcher();
+    mListSource = SOURCE_ARCHIVE;
+    mDirectoryPath = cleanPath;
+
+    clearPendingRemovalStates();
+    clearTransientSettleStates();
+    fileEntryVec.clear();
+    dirEntryVec.clear();
+    fileLookupMap.clear();
+    dirLookupMap.clear();
+
+    currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
+    isScanning = true;
+
+    DirectoryScanRequest scanRequest{cleanPath, false, settings->showHiddenFiles(), regex, mNameFilter};
+    auto scanner = new ArchiveScanner(scanRequest, this, currentScanCancelled);
+    QThreadPool::globalInstance()->start(scanner);
+
+    return true;
+}
+
 bool DirectoryManager::setFileList(const QStringList &filePaths) {
     if (currentScanCancelled) {
         currentScanCancelled->store(true);
@@ -480,7 +613,7 @@ bool DirectoryManager::setFileList(const QStringList &filePaths) {
 }
 
 QString DirectoryManager::directoryPath() const {
-    if(mListSource == SOURCE_DIRECTORY || mListSource == SOURCE_DIRECTORY_RECURSIVE)
+    if(mListSource == SOURCE_DIRECTORY || mListSource == SOURCE_DIRECTORY_RECURSIVE || mListSource == SOURCE_ARCHIVE)
         return mDirectoryPath;
     else
         return "";
@@ -554,6 +687,7 @@ std::expected<std::vector<FSEntry>, std::error_code> DirectoryManager::siblingDi
     if (currentDir.isRoot())
         return std::vector<FSEntry>{};
 
+    const bool lookingForArchives = ArchiveVfs::isArchiveFile(dirPath) && currentDir.isFile();
     QFileInfo parentDir(currentDir.absolutePath());
     std::error_code ec;
     auto stdPath = toStdString(parentDir.absoluteFilePath());
@@ -585,7 +719,8 @@ std::expected<std::vector<FSEntry>, std::error_code> DirectoryManager::siblingDi
         if (entryEc)
             return std::unexpected(entryEc);
 
-        if (isDir) {
+        const bool matchesType = lookingForArchives ? !isDir : isDir;
+        if (matchesType) {
             bool isHidden = false;
             if (!showHiddenFiles) {
                 DWORD attributes = GetFileAttributes(entry.path().c_str());
@@ -597,20 +732,22 @@ std::expected<std::vector<FSEntry>, std::error_code> DirectoryManager::siblingDi
                 QString name = QString::fromStdWString(entry.path().filename().generic_wstring());
                 QString path = QString::fromStdWString(entry.path().generic_wstring());
 
-                FSEntry newEntry;
-                newEntry.name = name;
-                newEntry.path = path;
-                newEntry.isDirectory = true;
-                if (needModifyTime) {
-                    std::error_code timeEc;
-                    auto time = entry.last_write_time(timeEc);
-                    newEntry.modifyTime = timeEc
-                                              ? ((mSortingMode == SORT_TIME)
-                                                     ? std::filesystem::file_time_type::max()
-                                                     : std::filesystem::file_time_type::min())
-                                              : time;
+                if (!lookingForArchives || ArchiveVfs::hasReadableEntries(path)) {
+                    FSEntry newEntry;
+                    newEntry.name = name;
+                    newEntry.path = path;
+                    newEntry.isDirectory = !lookingForArchives;
+                    if (needModifyTime) {
+                        std::error_code timeEc;
+                        auto time = entry.last_write_time(timeEc);
+                        newEntry.modifyTime = timeEc
+                                                  ? ((mSortingMode == SORT_TIME)
+                                                         ? std::filesystem::file_time_type::max()
+                                                         : std::filesystem::file_time_type::min())
+                                                  : time;
+                    }
+                    dirs.emplace_back(std::move(newEntry));
                 }
-                dirs.emplace_back(std::move(newEntry));
             }
         }
 
@@ -694,6 +831,8 @@ const FSEntry &DirectoryManager::fileEntryAt(int index) const {
 }
 
 QDateTime DirectoryManager::lastModified(QString filePath) const {
+    if (ArchiveVfs::isArchiveEntryPath(filePath))
+        return ArchiveVfs::archiveLastModified(filePath);
     QFileInfo info;
     if(containsFile(filePath))
         info.setFile(filePath);
@@ -701,6 +840,11 @@ QDateTime DirectoryManager::lastModified(QString filePath) const {
 }
 
 bool DirectoryManager::isCandidateFile(const QString &filePath) const {
+    if (ArchiveVfs::isArchiveEntryPath(filePath)) {
+        const QString fileName = ArchiveVfs::fileName(filePath);
+        return isFile(filePath) && regex.match(fileName).hasMatch() &&
+               matchesNameFilter(fileName, mNameFilter);
+    }
     const QString fileName = QFileInfo(filePath).fileName();
     return isFile(filePath) && regex.match(fileName).hasMatch() &&
            matchesNameFilter(fileName, mNameFilter);
@@ -709,17 +853,23 @@ bool DirectoryManager::isCandidateFile(const QString &filePath) const {
 bool DirectoryManager::isSupportedFile(QString path) const {
     if (!isCandidateFile(path))
         return false;
+    if (ArchiveVfs::isArchiveEntryPath(path))
+        return ArchiveVfs::isSupportedInnerFile(path);
     const QString fileName = QFileInfo(path).fileName();
     return isCandidateFileSupported(fileName, path);
 }
 
 bool DirectoryManager::isFile(QString path) const {
+    if (ArchiveVfs::isArchiveEntryPath(path))
+        return ArchiveVfs::entryMeta(path).has_value();
     std::error_code ec;
     auto stdPath = toStdString(path);
     return fs::exists(stdPath, ec) && fs::is_regular_file(stdPath, ec);
 }
 
 bool DirectoryManager::isDir(QString path) const {
+    if (ArchiveVfs::isArchiveEntryPath(path))
+        return false;
     std::error_code ec;
     auto stdPath = toStdString(path);
     return fs::exists(stdPath, ec) && fs::is_directory(stdPath, ec);
@@ -777,6 +927,15 @@ bool DirectoryManager::insertFileEntry(const QString &filePath) {
 bool DirectoryManager::forceInsertFileEntry(const QString &filePath) {
     if(!this->isFile(filePath) || containsFile(filePath))
         return false;
+    if (const auto meta = ArchiveVfs::entryMeta(filePath)) {
+        FSEntry entry(meta->virtualPath, meta->fileName, meta->uncompressedSize, meta->modifyTime, false);
+        insert_sorted(fileEntryVec, entry, comparator());
+        rebuildFileLookupMap();
+        if(!directoryPath().isEmpty()) {
+            emit fileAdded(meta->virtualPath);
+        }
+        return true;
+    }
     std::error_code ec;
     fs::path stdPath(toStdString(filePath));
     QString fileName = QString::fromStdWString(stdPath.filename().wstring());

@@ -2,6 +2,7 @@
 
 #include <QString>
 #include <QByteArray>
+#include <QIODevice>
 #include <QMap>
 #include <expected>
 
@@ -17,6 +18,10 @@ public:
     // (comfy's text chunks always come before IDAT, so this is a safe optimization).
     static std::expected<QMap<QString, QByteArray>, QString>
         readTextChunks(const QString &pngPath, bool stopAtIDAT = true);
+    static std::expected<QMap<QString, QByteArray>, QString>
+        readTextChunks(QIODevice &device, bool stopAtIDAT = true);
+    static std::expected<QMap<QString, QByteArray>, QString>
+        readTextChunksFromData(const QByteArray &pngData, bool stopAtIDAT = true);
 
 private:
     static std::expected<QByteArray, QString>

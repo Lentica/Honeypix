@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <memory>
 
+class QBuffer;
 class QMovie;
 
 // Why AnimationPlayer stopped on an error. The player carries no UI text:
@@ -65,6 +66,8 @@ public:
   // playbackError() when the file cannot be decoded; the player is then
   // closed.
   bool open(const QString &path, const QByteArray &format);
+  // Opens an animation from already-loaded bytes (e.g., an archive entry).
+  bool openData(const QByteArray &data, const QString &displayPath, const QByteArray &format);
   // Stops playback and drops the animation.
   void close();
   [[nodiscard]] bool isOpen() const;
@@ -154,6 +157,13 @@ private:
   // Reports that frame frameIndex (0-based) could not be decoded.
   void reportDecodeError(int frameIndex);
 
+  bool startOpenedMovie(std::unique_ptr<QMovie> movie,
+                        const QSize &size,
+                        const QString &displayPath);
+
+  // Owned in-memory buffer for openData(); must outlive mMovie.
+  QByteArray mBufferData;
+  std::unique_ptr<QBuffer> mBuffer;
   std::unique_ptr<QMovie> mMovie;
   QTimer mTimer;
   std::shared_ptr<const QImage> mFrame;

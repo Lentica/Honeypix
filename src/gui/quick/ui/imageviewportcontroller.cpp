@@ -428,16 +428,18 @@ void ImageViewportController::showImage(std::shared_ptr<const QImage> image,
     emit imageChanged();
 }
 
-void ImageViewportController::showAnimation(const QString &filePath, const QString &format) {
-    const bool hadImage = hasImage();
+void ImageViewportController::prepareAnimationOpen(const QString &filePath) {
     reset();
     syncDevicePixelRatio();
     mFilePath = filePath;
     if (!mPlayer.rememberSettings())
         mPlayer.setLoop(mLoopPlayback);
-    // open() publishes the first frame synchronously (onAnimationFrame()).
+    // open()/openData() publishes the first frame synchronously (onAnimationFrame()).
     mAwaitingFirstFrame = true;
-    if (!mPlayer.open(filePath, format.toUtf8())) {
+}
+
+void ImageViewportController::completeAnimationOpen(bool hadImage, bool opened) {
+    if (!opened) {
         // The player reports the failure (playbackError()); the previous
         // image is gone, and the overlays must stop acting on it.
         mAwaitingFirstFrame = false;
@@ -447,6 +449,18 @@ void ImageViewportController::showAnimation(const QString &filePath, const QStri
     }
     updateZoomIndicator();
     hideCursorTimed(false);
+}
+
+void ImageViewportController::showAnimation(const QString &filePath, const QString &format) {
+    const bool hadImage = hasImage();
+    prepareAnimationOpen(filePath);
+    completeAnimationOpen(hadImage, mPlayer.open(filePath, format.toUtf8()));
+}
+
+void ImageViewportController::showAnimationData(const QByteArray &data, const QString &filePath, const QString &format) {
+    const bool hadImage = hasImage();
+    prepareAnimationOpen(filePath);
+    completeAnimationOpen(hadImage, mPlayer.openData(data, filePath, format.toUtf8()));
 }
 
 void ImageViewportController::onPlaybackError(const AnimationPlaybackError &error) {
@@ -739,7 +753,7 @@ bool ImageViewportController::wantsUpscale() const {
 // SVG raster
 //------------------------------------------------------------------------------
 void ImageViewportController::openSvgDocument(const QString &filePath, QSize imageSize) {
-    if (SvgRasterizer::isSvgFile(filePath))
+    if (!filePath.contains(u'|') && SvgRasterizer::isSvgFile(filePath))
         mSvg.open(filePath, imageSize);
 }
 

@@ -1,6 +1,7 @@
 #include "thumbnailerrunnable.h"
 #include "settings.h"
 #include "thumbnailgeometry.h"
+#include "utils/archivevfs.h"
 #include "utils/blendreader.h"
 #include "utils/colormanager.h"
 #include "utils/decodebudget.h"
@@ -8,6 +9,7 @@
 #include "utils/fontpreview.h"
 #include "utils/hdrtonemapper.h"
 #include "utils/imagelib.h"
+#include <QBuffer>
 #include <QDebug>
 #include <QFileInfo>
 #include <QImageReader>
@@ -154,7 +156,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     return {};
 
   const QString &path = request.path;
-  const QString fileName = QFileInfo(path).fileName();
+  const QString fileName = ArchiveVfs::fileName(path);
   const QSize targetSize = request.targetSize;
   const bool crop = request.crop;
   const int baseResolution = settings->thumbnailResolution();
@@ -505,9 +507,41 @@ ThumbnailerRunnable::createThumbnail(QString path, const char *format,
         originalSize);
   }
 
+  const bool isArchiveEntry = ArchiveVfs::isArchiveEntryPath(path);
+  QByteArray archiveBytes;
+  QBuffer archiveBuffer;
+  if (isArchiveEntry) {
+    if (!ArchiveVfs::readEntryData(path, archiveBytes) || archiveBytes.isEmpty())
+      return std::make_pair(QImage(), QSize());
+    archiveBuffer.setBuffer(&archiveBytes);
+    if (!archiveBuffer.open(QIODevice::ReadOnly))
+      return std::make_pair(QImage(), QSize());
+  }
+
   bool isIco = (format && QString::compare(QString::fromLatin1(format), QStringLiteral("ico"), Qt::CaseInsensitive) == 0);
   if (isIco) {
-    QImage fullSize = ImageLib::loadICO(path);
+    QImage fullSize;
+    if (isArchiveEntry) {
+      QImageReader icoReader(&archiveBuffer, "ico");
+      const int count = icoReader.imageCount();
+      int bestIdx = 0;
+      int bestW = -1;
+      for (int i = 0; i < count; ++i) {
+        if (icoReader.jumpToImage(i)) {
+          const int w = icoReader.size().width();
+          if (w > bestW) {
+            bestW = w;
+            bestIdx = i;
+          }
+        }
+      }
+      if (count > 1)
+        icoReader.jumpToImage(bestIdx);
+      icoReader.read(&fullSize);
+      archiveBuffer.seek(0);
+    } else {
+      fullSize = ImageLib::loadICO(path);
+    }
     if (!fullSize.isNull()) {
       const QSize originalSize = fullSize.size();
       return std::make_pair(
@@ -516,8 +550,19 @@ ThumbnailerRunnable::createThumbnail(QString path, const char *format,
     }
   }
 
-  auto reader = std::make_unique<QImageReader>(path, format);
-  reader->setAllocationLimit(settings->memoryAllocationLimit());
+  auto makeReader = [&]() {
+    if (isArchiveEntry) {
+      archiveBuffer.seek(0);
+      auto r = std::make_unique<QImageReader>(&archiveBuffer, format);
+      r->setAllocationLimit(settings->memoryAllocationLimit());
+      return r;
+    }
+    auto r = std::make_unique<QImageReader>(path, format);
+    r->setAllocationLimit(settings->memoryAllocationLimit());
+    return r;
+  };
+
+  auto reader = makeReader();
 
   const QSize readerSize = reader->supportsOption(QImageIOHandler::Size)
                                ? reader->size()
@@ -579,9 +624,9 @@ ThumbnailerRunnable::createThumbnail(QString path, const char *format,
       result = QImage();
       // Force reset reader because it is really finicky
       // and can fail on the second read attempt (yeah wtf)
+      reader->setDevice(nullptr);
       reader->setFileName("");
-      reader = std::make_unique<QImageReader>(path, format);
-      reader->setAllocationLimit(settings->memoryAllocationLimit());
+      reader = makeReader();
       if (selectBestResolution && imageCount > 1) {
         reader->jumpToImage(bestIndex);
       }

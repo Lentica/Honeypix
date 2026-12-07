@@ -15,9 +15,11 @@ public:
     QSize size();
 
     int frameCount() const override;
+    [[nodiscard]] const QByteArray &archiveData() const noexcept;
 
 private:
     void load();
     QSize mSize;
     int mFrameCount;
+    QByteArray mArchiveData;
 };

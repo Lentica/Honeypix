@@ -53,6 +53,7 @@ public:
     // Full path: reads the PNG, extracts the "prompt" chunk, parses it.
     // On failure returns the kind of failure and a human-readable cause.
     static std::expected<KSamplerInfo, ComfyParseError> parseFromPng(const QString &pngPath);
+    static std::expected<KSamplerInfo, ComfyParseError> parseFromPngData(const QByteArray &pngData);
 
     // If the JSON is already available as a QByteArray (ComfyUI's "prompt" chunk).
     // Python's non-standard NaN / Infinity / -Infinity literals are tolerated

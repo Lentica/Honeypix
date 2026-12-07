@@ -34,6 +34,7 @@ public:
 
     QDateTime lastModified() const;
     void refresh();
+    bool isArchiveEntry() const;
     void loadExifTags();
     QMap<QString, QString> getExifTags();
     void loadGenerationInfo();
@@ -41,6 +42,8 @@ public:
 
 private:
     QFileInfo fileInfo;
+    QString mVirtualPath;
+    qint64 mArchiveEntrySize = 0;
     DocumentType mDocumentType;
     int mOrientation;
     QString mFormat;
@@ -50,11 +53,11 @@ private:
     // guesses file type from its contents
     // and sets extension
     void detectFormat();
-    void loadExifOrientation();
-    bool detectAPNG();
-    bool detectAnimatedWebP();
-    bool detectAnimatedJxl();
-    bool detectAnimatedAvif();
+    void loadExifOrientation(const QByteArray *archiveBytes = nullptr);
+    bool detectAPNG(const QByteArray *archiveBytes = nullptr);
+    bool detectAnimatedWebP(const QByteArray *archiveBytes = nullptr);
+    bool detectAnimatedJxl(const QByteArray *archiveBytes = nullptr);
+    bool detectAnimatedAvif(const QByteArray *archiveBytes = nullptr);
     QMap<QString, QString> exifTags;
     // Order-preserving (unlike QMap, which is always sorted by key): the
     // display order for this data is meaningful (Checkpoint, CLIP, VAE,

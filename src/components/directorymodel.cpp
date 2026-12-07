@@ -1,8 +1,13 @@
 #include "directorymodel.h"
 #include "sourcecontainers/imagestatic.h"
 #include "settings.h"
+#include "utils/archivevfs.h"
 #include "utils/decodebudget.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
 #include <QSet>
 
 namespace {
@@ -170,12 +175,19 @@ void DirectoryModel::reloadDirectorySource() {
     case SOURCE_DIRECTORY_RECURSIVE:
         dirManager.setDirectoryRecursive(path);
         break;
+    case SOURCE_ARCHIVE:
+        dirManager.setArchive(path);
+        break;
     case SOURCE_LIST:
         break;
     }
 }
 
 void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResult &result) {
+    if (ArchiveVfs::isArchiveEntryPath(filePath)) {
+        result = FileOpResult::FILE_ERROR;
+        return;
+    }
     if(trash)
         FileOperations::moveToTrash(filePath, result);
     else
@@ -187,6 +199,10 @@ void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResul
 }
 
 void DirectoryModel::renameEntry(const QString &oldPath, const QString &newName, bool force, FileOpResult &result) {
+    if (ArchiveVfs::isArchiveEntryPath(oldPath)) {
+        result = FileOpResult::FILE_ERROR;
+        return;
+    }
     bool isDir = dirManager.isDir(oldPath);
     FileOperations::rename(oldPath, newName, force, result);
     // chew through watcher events so they wont be processed out of order
@@ -212,10 +228,33 @@ void DirectoryModel::removeDir(const QString &dirPath, bool trash, bool recursiv
 }
 
 void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result) {
+    if (ArchiveVfs::isArchiveEntryPath(srcFile)) {
+        QByteArray bytes;
+        if (!ArchiveVfs::readEntryData(srcFile, bytes)) {
+            result = FileOpResult::FILE_ERROR;
+            return;
+        }
+        const QString destPath = QDir::cleanPath(destDirPath + u'/' + ArchiveVfs::fileName(srcFile));
+        if (!force && QFileInfo::exists(destPath)) {
+            result = FileOpResult::DESTINATION_FILE_EXISTS;
+            return;
+        }
+        QSaveFile out(destPath);
+        if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {
+            result = FileOpResult::FILE_ERROR;
+            return;
+        }
+        result = FileOpResult::SUCCESS;
+        return;
+    }
     FileOperations::copyFileTo(srcFile, destDirPath, force, result);
 }
 
 void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result) {
+    if (ArchiveVfs::isArchiveEntryPath(srcFile)) {
+        result = FileOpResult::FILE_ERROR;
+        return;
+    }
     FileOperations::moveFileTo(srcFile, destDirPath, force, result);
     // chew through watcher events so they wont be processed out of order
     qApp->processEvents();
@@ -227,6 +266,11 @@ void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPa
 bool DirectoryModel::setDirectory(QString path) {
     cache.clear();
     return dirManager.setDirectory(path);
+}
+
+bool DirectoryModel::setArchive(QString archivePath) {
+    cache.clear();
+    return dirManager.setArchive(std::move(archivePath));
 }
 
 bool DirectoryModel::setFileList(const QStringList &filePaths) {
@@ -275,6 +319,8 @@ ImageSaveResult DirectoryModel::saveFile(const QString &filePath) {
 ImageSaveResult DirectoryModel::saveFile(const QString &filePath, const QString &destPath) {
     if(!containsFile(filePath) || !cache.contains(filePath))
         return {ImageSaveError::SourceUnavailable};
+    if (ArchiveVfs::isArchiveEntryPath(destPath))
+        return {ImageSaveError::FileCopyFailed};
 
     // FileOperations writes destPath via a temp file + backup-and-replace
     // sequence. The filesystem watcher can observe that as the file being
@@ -299,6 +345,18 @@ ImageSaveResult DirectoryModel::saveFile(const QString &filePath, const QString 
     if(img->type() == ANIMATED) {
         if(filePath == destPath) {
             saveResult = {};
+        } else if (ArchiveVfs::isArchiveEntryPath(filePath)) {
+            QByteArray bytes;
+            if (!ArchiveVfs::readEntryData(filePath, bytes)) {
+                saveResult = {ImageSaveError::SourceUnavailable};
+            } else {
+                QSaveFile out(destPath);
+                if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.commit()) {
+                    saveResult = {};
+                } else {
+                    saveResult = {ImageSaveError::FileCopyFailed};
+                }
+            }
         } else {
             saveResult = FileOperations::copyFileAtomically(filePath, destPath);
         }

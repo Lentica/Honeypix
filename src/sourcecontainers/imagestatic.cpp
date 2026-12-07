@@ -1,9 +1,11 @@
 #include "imagestatic.h"
 #include "settings.h"
+#include "utils/archivevfs.h"
 #include "utils/blendreader.h"
 #include "utils/djvureader.h"
 #include "utils/fontpreview.h"
 #include "utils/hdrtonemapper.h"
+#include <QBuffer>
 #include <QMutexLocker>
 #include <QPainter>
 #include <QPdfDocument>
@@ -83,7 +85,26 @@ void ImageStatic::load() {
 }
 
 void ImageStatic::loadGeneric() {
-  QImageReader r(mPath, mDocInfo->format().toStdString().c_str());
+  QByteArray archiveBytes;
+  QBuffer archiveBuffer;
+  QImageReader r;
+  const QByteArray fmt = mDocInfo->format().toLatin1();
+  if (mDocInfo->isArchiveEntry()) {
+    if (!ArchiveVfs::readEntryData(mPath, archiveBytes)) {
+      qWarning() << "ImageStatic: failed to read archive entry" << mPath;
+      return;
+    }
+    archiveBuffer.setBuffer(&archiveBytes);
+    if (!archiveBuffer.open(QIODevice::ReadOnly))
+      return;
+    r.setDevice(&archiveBuffer);
+    if (!fmt.isEmpty())
+      r.setFormat(fmt);
+  } else {
+    r.setFileName(mPath);
+    if (!fmt.isEmpty())
+      r.setFormat(fmt);
+  }
   r.setAllocationLimit(settings->memoryAllocationLimit());
 
   // The DDS plugin reports mip levels through imageCount(), but those are
@@ -134,7 +155,33 @@ void ImageStatic::loadGeneric() {
 }
 
 void ImageStatic::loadICO() {
-  QImage loaded = ImageLib::loadICO(mPath);
+  QImage loaded;
+  if (mDocInfo->isArchiveEntry()) {
+    QByteArray archiveBytes;
+    if (ArchiveVfs::readEntryData(mPath, archiveBytes)) {
+      QBuffer buffer(&archiveBytes);
+      if (buffer.open(QIODevice::ReadOnly)) {
+        QImageReader reader(&buffer, "ico");
+        const int count = reader.imageCount();
+        int bestIndex = 0;
+        int bestWidth = -1;
+        for (int i = 0; i < count; ++i) {
+          if (reader.jumpToImage(i)) {
+            const int w = reader.size().width();
+            if (w > bestWidth) {
+              bestWidth = w;
+              bestIndex = i;
+            }
+          }
+        }
+        if (count > 1)
+          reader.jumpToImage(bestIndex);
+        reader.read(&loaded);
+      }
+    }
+  } else {
+    loaded = ImageLib::loadICO(mPath);
+  }
   if (!loaded.isNull()) {
     setDecoded(std::make_shared<const QImage>(std::move(loaded)));
     mLoaded = true;
@@ -166,7 +213,22 @@ void ImageStatic::loadDjvu() {
 
 void ImageStatic::loadPdf() {
   QPdfDocument doc;
-  if (doc.load(mPath) != QPdfDocument::Error::None) {
+  QByteArray archiveBytes;
+  QBuffer archiveBuffer;
+  if (mDocInfo->isArchiveEntry()) {
+    if (!ArchiveVfs::readEntryData(mPath, archiveBytes)) {
+      qWarning() << "ImageStatic: failed to read pdf from archive" << mPath;
+      return;
+    }
+    archiveBuffer.setBuffer(&archiveBytes);
+    if (!archiveBuffer.open(QIODevice::ReadOnly))
+      return;
+    doc.load(&archiveBuffer);
+    if (doc.error() != QPdfDocument::Error::None) {
+      qWarning() << "ImageStatic: failed to load pdf from archive" << mPath;
+      return;
+    }
+  } else if (doc.load(mPath) != QPdfDocument::Error::None) {
     qWarning() << "ImageStatic: failed to load pdf" << mPath;
     return;
   }

@@ -125,6 +125,7 @@ public:
     // Plays the animation at filePath; decode failures are reported through
     // playbackError().
     void showAnimation(const QString &filePath, const QString &format);
+    void showAnimationData(const QByteArray &data, const QString &filePath, const QString &format);
     // On by default; off, an animation stops at its last frame and reports
     // playbackFinished() (slideshow).
     void setLoopPlayback(bool loop);
@@ -323,6 +324,8 @@ private:
 
     // SVG raster.
     void openSvgDocument(const QString &filePath, QSize imageSize);
+    void prepareAnimationOpen(const QString &filePath);
+    void completeAnimationOpen(bool hadImage, bool opened);
     void onSvgDocumentReady(QSize documentSize);
     // Requests the raster of the visible part at the current view; false
     // when none is needed (no document, 1:1, panorama) or it is already

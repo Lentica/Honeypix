@@ -1,4 +1,5 @@
 #include "directoryexpandworker.h"
+#include "utils/archivevfs.h"
 
 #include <QDebug>
 #include <QDir>
@@ -70,13 +71,31 @@ void DirectoryExpandWorker::run() {
         return true;
     };
 
+    auto tryAddArchiveOrFile = [&](const QString &filePath) -> bool {
+        if (ArchiveVfs::isArchiveFile(filePath)) {
+            bool ok = false;
+            const QVector<ArchiveVfs::ArchiveEntryMeta> archiveEntries =
+                ArchiveVfs::listEntries(filePath, &ok);
+            if (!ok)
+                return true;
+            for (const auto &meta : archiveEntries) {
+                if (isCancellationRequested())
+                    return true;
+                if (!tryAdd(meta.virtualPath))
+                    return false;
+            }
+            return true;
+        }
+        return tryAdd(filePath);
+    };
+
     bool limitWasExceeded = false;
     for (const SelectedEntry &entry : std::as_const(entries)) {
         if (isCancellationRequested() || limitWasExceeded)
             break;
 
         if (!entry.isDirectory) {
-            limitWasExceeded = !tryAdd(entry.path);
+            limitWasExceeded = !tryAddArchiveOrFile(entry.path);
             continue;
         }
 
@@ -87,16 +106,11 @@ void DirectoryExpandWorker::run() {
             QString filePath = QDir::fromNativeSeparators(it.next());
             const QString fileName = it.fileName();
             if (regex.match(fileName).hasMatch()) {
-                if ((fileName.endsWith(u".zip", Qt::CaseInsensitive) || fileName.endsWith(u".cbz", Qt::CaseInsensitive))
-                    && !QImageReader(filePath, fileName.endsWith(u".zip", Qt::CaseInsensitive) ? "zip" : "cbz").canRead()) {
-                    continue;
-                }
-                if ((fileName.endsWith(u".7z", Qt::CaseInsensitive) || fileName.endsWith(u".cb7", Qt::CaseInsensitive))
-                    && !QImageReader(filePath, fileName.endsWith(u".7z", Qt::CaseInsensitive) ? "7z" : "cb7").canRead()) {
-                    continue;
-                }
-                if ((fileName.endsWith(u".rar", Qt::CaseInsensitive) || fileName.endsWith(u".cbr", Qt::CaseInsensitive))
-                    && !QImageReader(filePath, fileName.endsWith(u".rar", Qt::CaseInsensitive) ? "rar" : "cbr").canRead()) {
+                if (ArchiveVfs::isArchiveFile(fileName)) {
+                    if (!tryAddArchiveOrFile(filePath)) {
+                        limitWasExceeded = true;
+                        break;
+                    }
                     continue;
                 }
                 if (!tryAdd(filePath)) {

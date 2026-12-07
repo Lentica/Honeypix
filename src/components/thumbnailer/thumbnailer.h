@@ -34,6 +34,7 @@ public:
     [[nodiscard]] bool clearCache();
     void clearTasks();
     void waitForDone();
+    void updateThreadCount();
     void enableSelfDestruct();
     // targetSize is the box, in device pixels, the thumbnail is made for: the
     // image is scaled to fit it, or cropped to the square of its shorter side.

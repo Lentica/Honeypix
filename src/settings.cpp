@@ -5,6 +5,8 @@
 #include "utils/decodebudget.h"
 #include "utils/formatregistry.h"
 
+#include <QFileInfo>
+#include <QTimer>
 #include <algorithm>
 #include <cmath>
 
@@ -81,6 +83,14 @@ Settings::Settings(QObject *parent) : QObject(parent) {
   themeConf = std::make_unique<QSettings>(mConfDir->absolutePath() + "/theme.ini",
                             QSettings::IniFormat);
   initCache();
+
+  const QString iniPath = settingsConf->fileName();
+  if (QFileInfo::exists(iniPath)) {
+    mSettingsWatcher = std::make_unique<QFileSystemWatcher>(this);
+    mSettingsWatcher->addPath(iniPath);
+    connect(mSettingsWatcher.get(), &QFileSystemWatcher::fileChanged, this,
+            &Settings::onExternalSettingsFileChanged);
+  }
 }
 //------------------------------------------------------------------------------
 void Settings::initCache() {
@@ -885,7 +895,33 @@ HdrToneMapParams Settings::hdrToneMapParams() {
 }
 
 //------------------------------------------------------------------------------
-void Settings::sendChangeNotification() { emit settingsChanged(); }
+void Settings::sendChangeNotification() {
+  mLastSelfSaveTimer.start();
+  if (settingsConf)
+    settingsConf->sync();
+  if (themeConf)
+    themeConf->sync();
+  if (mSettingsWatcher && settingsConf) {
+    const QString iniPath = settingsConf->fileName();
+    if (QFileInfo::exists(iniPath) && !mSettingsWatcher->files().contains(iniPath))
+      mSettingsWatcher->addPath(iniPath);
+  }
+  emit settingsChanged();
+}
+
+void Settings::onExternalSettingsFileChanged() {
+  if (!settingsConf)
+    return;
+  const QString iniPath = settingsConf->fileName();
+  if (mSettingsWatcher && QFileInfo::exists(iniPath) && !mSettingsWatcher->files().contains(iniPath))
+    mSettingsWatcher->addPath(iniPath);
+  // Ignore notifications triggered by our own sendChangeNotification() sync.
+  if (mLastSelfSaveTimer.isValid() && mLastSelfSaveTimer.elapsed() < 500)
+    return;
+  settingsConf->sync();
+  initCache();
+  emit settingsChanged();
+}
 //------------------------------------------------------------------------------
 void Settings::readShortcuts(QMultiMap<QString, QString> &shortcuts) {
   settings->settingsConf->beginGroup("Controls");
