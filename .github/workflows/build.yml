@@ -30,9 +30,9 @@ jobs:
         with:
           arch: x64
 
-      - name: Cache Qt ${{ env.QT_VERSION }}
+      - name: Restore Qt ${{ env.QT_VERSION }} cache
         id: cache-qt
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: C:\Qt
           key: qt-${{ env.QT_VERSION }}-msvc2022_64-v1
@@ -89,9 +89,16 @@ jobs:
             "[Paths]`nPrefix = ..`n" | Set-Content -Path $qtConf -Encoding ASCII
           }
 
-      - name: Cache Vulkan SDK
+      - name: Save Qt ${{ env.QT_VERSION }} cache
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\Qt
+          key: qt-${{ env.QT_VERSION }}-msvc2022_64-v1
+
+      - name: Restore Vulkan SDK cache
         id: cache-vulkan
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: C:\VulkanSDK
           key: vulkan-sdk-latest-win64-v1
@@ -105,6 +112,13 @@ jobs:
           Start-Process -FilePath $installer -ArgumentList "--root", "C:\VulkanSDK\current", "--accept-licenses", "--default-answer", "--confirm-command", "install" -Wait
           Remove-Item $installer -Force
 
+      - name: Save Vulkan SDK cache
+        if: steps.cache-vulkan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\VulkanSDK
+          key: vulkan-sdk-latest-win64-v1
+
       - name: Export Qt and Vulkan environment variables
         run: |
           $qtDir = "C:\Qt\$($env:QT_VERSION)\msvc2022_64"
@@ -114,14 +128,14 @@ jobs:
           "VULKAN_SDK=$vulkanDir" | Out-File -FilePath $env:GITHUB_ENV -Append
           "$qtDir\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
-      - name: Cache built format dependencies and upscayl-ncnn
+      - name: Restore format dependencies and upscayl-ncnn cache
         id: cache-deps
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             formats
             upscayl-ncnn
-          key: wynpix-deps-v2-${{ hashFiles('build_scripts/**', 'patches/**', '.github/workflows/build.yml') }}
+          key: wynpix-deps-v3-${{ hashFiles('build_scripts/**', 'patches/**') }}
 
       - name: Download manual build tools and SDK sources
         if: steps.cache-deps.outputs.cache-hit != 'true'
@@ -180,6 +194,16 @@ jobs:
             Remove-Item $unrarTgz, $unrarTmp -Recurse -Force
           }
 
+          # Meson (needed by libavif when building local dav1d)
+          if (-not (Get-Command meson -ErrorAction SilentlyContinue)) {
+            python -m pip install --quiet meson
+            if ($LASTEXITCODE -ne 0) { throw "Failed to install meson via pip" }
+            $pyScripts = python -c "import sys, pathlib; print(pathlib.Path(sys.executable).parent / 'Scripts')"
+            if (Test-Path $pyScripts) {
+              $pyScripts | Out-File -FilePath $env:GITHUB_PATH -Append
+            }
+          }
+
       - name: Clone and build third-party format libraries
         if: steps.cache-deps.outputs.cache-hit != 'true'
         run: |
@@ -207,6 +231,15 @@ jobs:
           } finally {
             Pop-Location
           }
+
+      - name: Save format dependencies and upscayl-ncnn cache
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            formats
+            upscayl-ncnn
+          key: wynpix-deps-v3-${{ hashFiles('build_scripts/**', 'patches/**') }}
 
       - name: Configure Wynpix (x64 Release)
         run: |
@@ -240,6 +273,15 @@ jobs:
           } finally {
             Pop-Location
           }
+
+      - name: Save format dependencies and upscayl-ncnn cache
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            formats
+            upscayl-ncnn
+          key: wynpix-deps-v3-${{ hashFiles('build_scripts/**', 'patches/**') }}
 
       - name: Upload portable Wynpix artifact
         uses: actions/upload-artifact@v4
