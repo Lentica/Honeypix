@@ -544,42 +544,6 @@ bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
     return true;
 }
 
-bool DirectoryManager::setArchive(QString archivePath) {
-    if (currentScanCancelled) {
-        currentScanCancelled->store(true);
-        isScanning = false;
-    }
-
-    if (archivePath.isEmpty())
-        return false;
-
-    const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivePath).absoluteFilePath()));
-    if (!ArchiveVfs::isArchiveFile(cleanPath) || !ArchiveVfs::hasReadableEntries(cleanPath)) {
-        qWarning() << "[DirectoryManager] Error - unreadable or empty archive:" << cleanPath;
-        return false;
-    }
-
-    stopFileWatcher();
-    mListSource = SOURCE_ARCHIVE;
-    mDirectoryPath = cleanPath;
-
-    clearPendingRemovalStates();
-    clearTransientSettleStates();
-    fileEntryVec.clear();
-    dirEntryVec.clear();
-    fileLookupMap.clear();
-    dirLookupMap.clear();
-
-    currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
-    isScanning = true;
-
-    DirectoryScanRequest scanRequest{cleanPath, false, settings->showHiddenFiles(), regex, mNameFilter};
-    auto scanner = new ArchiveScanner(scanRequest, this, currentScanCancelled);
-    QThreadPool::globalInstance()->start(scanner);
-
-    return true;
-}
-
 bool DirectoryManager::setFileList(const QStringList &filePaths) {
     if (currentScanCancelled) {
         currentScanCancelled->store(true);
