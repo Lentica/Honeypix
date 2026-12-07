@@ -241,6 +241,19 @@ jobs:
             upscayl-ncnn
           key: wynpix-deps-v3-${{ hashFiles('build_scripts/**', 'patches/**') }}
 
+      - name: Ensure default Upscayl model files
+        run: |
+          $modelsDir = Join-Path $PWD "upscayl-ncnn\models"
+          New-Item -ItemType Directory -Path $modelsDir -Force | Out-Null
+          foreach ($ext in @("bin", "param")) {
+            $file = Join-Path $modelsDir "4xLSDIRCompactC3.$ext"
+            if (-not (Test-Path $file)) {
+              $url = "https://raw.githubusercontent.com/upscayl/custom-models/main/models/4xLSDIRCompactC3.$ext"
+              & curl.exe -fSL --retry 3 $url -o $file
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
+            }
+          }
+
       - name: Configure Wynpix (x64 Release)
         run: |
           $env:PATH = "$PWD\formats\ninja;$PWD\formats\nasm;$env:PATH"

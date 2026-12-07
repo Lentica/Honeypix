@@ -84,16 +84,24 @@ qt_add_executable(wynpix_tests
     "${WYNPIX_APP_SOURCE_DIR}/gui/controllers/coldstartwindowcontroller.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/gui/ports/uievents.h"
     "${WYNPIX_APP_SOURCE_DIR}/utils/startuptiming.cpp"
-    # The ComfyUI JSON sanitizer (tst_comfyjsonsanitizer.cpp). The parser
-    # itself is not linked: it shares a translation unit with the PNG chunk
-    # reader, which needs zlib-ng.
+    # The ComfyUI JSON sanitizer (tst_comfyjsonsanitizer.cpp) and ImageSizeProvider
+    # (tst_folderview.cpp -> DocumentInfo -> ArchiveVfs + ComfyKSamplerParser).
     "${WYNPIX_APP_SOURCE_DIR}/components/comfymetadata/comfyjsonsanitizer.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/comfymetadata/comfyksamplerparser.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/comfymetadata/pngtextchunkreader.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/imagesizeprovider.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/documentinfo.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/archivevfs.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/stuff.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/3rdparty/kimageformats/sevenzipreader_p.cpp"
 )
 
 # Components under test are compiled from the application sources and use
 # the application's include root.
+set(_wynpix_tests_zlib_dir "${CMAKE_SOURCE_DIR}/formats/zlib-ng/${WYNPIX_DEPS_INSTALL_NAME}")
 target_include_directories(wynpix_tests PRIVATE
     "${WYNPIX_APP_SOURCE_DIR}"
+    "${_wynpix_tests_zlib_dir}/include"
     # In-memory stores of the settings editor (also used by wynpix_qml_tests).
     "${CMAKE_CURRENT_SOURCE_DIR}/../fakes"
 )
@@ -113,10 +121,24 @@ target_link_libraries(wynpix_tests PRIVATE
     # components (ViewTransform, ViewportInteraction, AnimationPlayer, ...)
     # come with it.
     wynpix_ui
+    # ArchiveVfs and PngTextChunkReader (DocumentInfo -> ImageSizeProvider).
+    wynpix_miniz
+    wynpix_7z_sdk
+    wynpix_unrar_sdk
+    "${_wynpix_tests_zlib_dir}/lib/zlib.lib"
     # DwmSetWindowAttribute (WindowStateController suppresses DWM transitions
     # while switching to and from fullscreen).
     dwmapi
 )
+
+if(EXISTS "${_wynpix_tests_zlib_dir}/bin/zlib1.dll")
+    add_custom_command(TARGET wynpix_tests POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${_wynpix_tests_zlib_dir}/bin/zlib1.dll"
+            "$<TARGET_FILE_DIR:wynpix_tests>/"
+        COMMENT "Deploying zlib1.dll for wynpix_tests..."
+    )
+endif()
 
 # The APNG tests load the PNG image plugin itself (tst_apng.cpp); it is not
 # built without libspng.
