@@ -40,8 +40,8 @@ jobs:
       - name: Install Qt ${{ env.QT_VERSION }} (Base, SVG, Quick, ShaderTools, ImageFormats, PDF)
         if: steps.cache-qt.outputs.cache-hit != 'true'
         run: |
-          $qtRoot = "C:\Qt"
-          New-Item -ItemType Directory -Path $qtRoot -Force | Out-Null
+          $qtPrefix = "C:\Qt\$($env:QT_VERSION)\msvc2022_64"
+          New-Item -ItemType Directory -Path $qtPrefix -Force | Out-Null
 
           function Install-QtPackages {
             param(
@@ -53,14 +53,14 @@ jobs:
               $pkg = $xml.Updates.PackageUpdate | Where-Object { $_.Name -eq $pkgName } | Select-Object -First 1
               if (-not $pkg) { throw "Qt package '$pkgName' not found in $BaseUrl/Updates.xml" }
               $ver = $pkg.Version
-              $archives = ($pkg.DownloadableArchives -split ',') | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+              $archives = ($pkg.DownloadableArchives -split ',') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notlike "qtdoc-*" }
               foreach ($arc in $archives) {
                 $url = "$BaseUrl/$pkgName/$ver$arc"
                 $dest = Join-Path $env:TEMP $arc
                 Write-Host "Downloading $url ..."
                 & curl.exe -fSL --retry 3 $url -o $dest
                 if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
-                & "C:\Program Files\7-Zip\7z.exe" x -y "-o$qtRoot" $dest | Out-Null
+                & "C:\Program Files\7-Zip\7z.exe" x -y "-o$qtPrefix" $dest | Out-Null
                 if ($LASTEXITCODE -ne 0) { throw "Failed to extract $arc" }
                 Remove-Item $dest -Force
               }
@@ -79,8 +79,9 @@ jobs:
             "extensions.qtpdf.6121.61400.win64_msvc2022_64"
           )
 
-          $qtBin = Join-Path $qtRoot "$($env:QT_VERSION)\msvc2022_64\bin"
+          $qtBin = Join-Path $qtPrefix "bin"
           if (-not (Test-Path (Join-Path $qtBin "qmake.exe"))) {
+            Get-ChildItem "C:\Qt" -Filter "qmake.exe" -Recurse | Select-Object -ExpandProperty FullName | Out-Host
             throw "qmake.exe not found at $qtBin"
           }
           $qtConf = Join-Path $qtBin "qt.conf"
