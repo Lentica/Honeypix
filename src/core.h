@@ -15,6 +15,7 @@
 #include "components/fileoptask/fileopcontroller.h"
 #include "components/navigationpreview/navigationpreview.h"
 #include "components/navigationthrottle/navigationthrottle.h"
+#include "components/navigation/navigationhistory.h"
 #include "components/thumbnailer/thumbnailer.h"
 #include "components/scriptmanager/scriptmanager.h"
 #include "gui/ports/uiports.h"
@@ -333,7 +334,7 @@ private:
     QTimer m_raiseWindowRevealTimer;
     QElapsedTimer m_lastRaiseRequestTimer;
 
-    QStringList backHistory, forwardHistory;
+    NavigationHistory navigationHistory;
     bool blockHistory = false;
     // Directory scanning (DirectoryManager/DirectoryScanner) runs on a
     // background thread, so the folder view's model is not ready yet when

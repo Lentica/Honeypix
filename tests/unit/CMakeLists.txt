@@ -40,6 +40,7 @@ qt_add_executable(wynpix_tests
     tst_rendererrorchannel.cpp
     tst_hdrsource.cpp
     tst_settingsvaluemapping.cpp
+    tst_navigationhistory.cpp
     tst_imagelib.cpp
     tst_apng.cpp
     tst_coldstartwindow.cpp
@@ -47,6 +48,7 @@ qt_add_executable(wynpix_tests
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/navigationhistory.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/shellinfo/windowtitle.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/singleinstance/singleinstancechannel.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/upscaler/upscaledecision.cpp"

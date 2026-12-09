@@ -83,6 +83,7 @@ int main(int argc, char **argv) {
   status |= runRenderErrorChannelTests(argc, argv);
   status |= runHdrSourceTests(argc, argv);
   status |= runSettingsValueMappingTests(argc, argv);
+  status |= runNavigationHistoryTests(argc, argv);
   status |= runImageLibTests(argc, argv);
   status |= runApngTests(argc, argv);
   status |= runColdStartWindowTests(argc, argv);

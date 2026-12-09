@@ -977,12 +977,8 @@ bool Core::loadFileList(const QList<QString> &filePaths, QString activePath) {
 
   stopSlideshow();
   
-  if (!blockHistory && !model->directoryPath().isEmpty()) {
-      backHistory.append(model->directoryPath());
-      if (backHistory.count() > 100)
-          backHistory.removeFirst();
-      forwardHistory.clear();
-  }
+  if (!blockHistory)
+      navigationHistory.record(model->directoryPath());
   
   if (!model->setFileList(filePaths))
       return false;
@@ -1150,8 +1146,9 @@ void Core::enableFolderView() {
   
   if (model && model->source() == SOURCE_LIST) {
       QString dirToLoad;
-      if (!backHistory.isEmpty()) {
-          dirToLoad = backHistory.takeLast();
+      const std::optional<QString> previous = navigationHistory.consumeBack();
+      if (previous) {
+          dirToLoad = *previous;
       } else if (model->fileCount() > 0) {
           dirToLoad = QFileInfo(model->filePathAt(0)).absolutePath();
       }
@@ -2416,12 +2413,8 @@ bool Core::loadPath(QString path) {
 
 bool Core::setDirectory(QString path) {
   if (model->directoryPath() != path) {
-    if (!blockHistory && !model->directoryPath().isEmpty()) {
-      backHistory.append(model->directoryPath());
-      if (backHistory.count() > 100)
-        backHistory.removeFirst();
-      forwardHistory.clear();
-    }
+    if (!blockHistory)
+      navigationHistory.record(model->directoryPath());
     this->reset();
     const bool isArchive = !path.isEmpty() && ArchiveVfs::isArchiveFile(path) && QFileInfo(path).isFile();
     const bool ok = isArchive ? model->setArchive(path) : model->setDirectory(path);
@@ -2491,7 +2484,7 @@ void Core::loadParentDir() {
     return;
   if (model->directoryPath().isEmpty()) {
       if (model->source() == SOURCE_LIST) {
-          if (!backHistory.isEmpty()) {
+          if (navigationHistory.canGoBack()) {
               historyBack();
           } else if (model->fileCount() > 0) {
               QString path = model->filePathAt(0);
@@ -2568,10 +2561,10 @@ void Core::prevDirectory(bool selectLast) {
 void Core::prevDirectory() { prevDirectory(false); }
 
 void Core::historyBack() {
-  if (!backHistory.isEmpty()) {
-    QString childPath = model->directoryPath();
-    QString path = backHistory.takeLast();
-    forwardHistory.append(childPath);
+  const std::optional<QString> target = navigationHistory.goBack(model->directoryPath());
+  if (target) {
+    const QString childPath = model->directoryPath();
+    const QString path = *target;
     blockHistory = true;
     // Restore selection/scroll position to the folder we just left once the
     // parent directory has actually finished loading (see
@@ -2598,9 +2591,9 @@ void Core::historyBack() {
 }
 
 void Core::historyForward() {
-  if (!forwardHistory.isEmpty()) {
-    QString path = forwardHistory.takeLast();
-    backHistory.append(model->directoryPath());
+  const std::optional<QString> target = navigationHistory.goForward(model->directoryPath());
+  if (target) {
+    const QString path = *target;
     blockHistory = true;
     if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && QFileInfo(path).isDir()) {
       stopSlideshow();
