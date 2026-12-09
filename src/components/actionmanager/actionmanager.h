@@ -154,6 +154,10 @@ signals:
     void folderPageDown();
     void folderFirstItem();
     void folderLastItem();
+    void newTab();
+    void closeTab();
+    void nextTab();
+    void previousTab();
 };
 
 extern ActionManager *actionManager;

@@ -163,6 +163,19 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
   // Before the window exists: its colour decides its surface format.
   mWindowShell.setTranslucentWindow(presentsTranslucentWindows(mGraphicsApi));
   mWindowShell.setWindowedBackgroundOpacity(windowedBackgroundOpacity());
+  mWindowShell.setTabManager(&mTabs);
+  connect(&mActionManager, &ActionManager::newTab, this,
+          [this]() { mTabs.addTabAfter(); });
+  connect(&mActionManager, &ActionManager::closeTab, this,
+          [this]() { mTabs.close(mTabs.activeIndex()); });
+  connect(&mActionManager, &ActionManager::nextTab, this, [this]() {
+    if (mTabs.count() > 1)
+      mTabs.activate((mTabs.activeIndex() + 1) % mTabs.count());
+  });
+  connect(&mActionManager, &ActionManager::previousTab, this, [this]() {
+    if (mTabs.count() > 1)
+      mTabs.activate((mTabs.activeIndex() + mTabs.count() - 1) % mTabs.count());
+  });
 }
 
 QuickUiHost::~QuickUiHost() = default;

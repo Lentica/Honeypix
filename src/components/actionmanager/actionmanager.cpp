@@ -123,6 +123,12 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert("PgDown", "folderPageDown");
   actionManager->defaults.insert("Home", "folderFirstItem");
   actionManager->defaults.insert("End", "folderLastItem");
+  // Tabs. Close tab has no default: Ctrl+W is Set as wallpaper.
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+T", "newTab");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+Tab", "nextTab");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+" +
+                                     InputMap::keyNameShift() + "+Tab",
+                                 "previousTab");
 }
 //------------------------------------------------------------------------------
 void ActionManager::initShortcuts() {

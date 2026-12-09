@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "components/navigation/tabmanager.h"
+
 bool MainWindowShell::folderViewActive() const {
     return mFolderViewActive;
 }
@@ -71,4 +73,41 @@ void MainWindowShell::dropUrls(const QList<QUrl> &urls, QObject *source) {
         return;
     }
     emit urlsDropped(urls, source);
+}
+
+void MainWindowShell::setTabManager(TabManager *tabs) {
+    mTabs = tabs;
+    if (!mTabs)
+        return;
+    connect(mTabs, &TabManager::changed, this, &MainWindowShell::tabsChanged);
+    connect(mTabs, &TabManager::activeIndexChanged, this,
+            &MainWindowShell::activeTabChanged);
+}
+
+QVariantList MainWindowShell::tabs() const {
+    return mTabs ? mTabs->tabs() : QVariantList();
+}
+
+int MainWindowShell::activeTab() const {
+    return mTabs ? mTabs->activeIndex() : 0;
+}
+
+void MainWindowShell::newTab() {
+    if (mTabs)
+        mTabs->addTabAfter();
+}
+
+void MainWindowShell::closeTab(int index) {
+    if (mTabs)
+        mTabs->close(index);
+}
+
+void MainWindowShell::activateTab(int index) {
+    if (mTabs)
+        mTabs->activate(index);
+}
+
+void MainWindowShell::moveTab(int from, int to) {
+    if (mTabs)
+        mTabs->move(from, to);
 }

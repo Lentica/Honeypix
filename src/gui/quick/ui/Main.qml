@@ -60,12 +60,25 @@ ApplicationWindow {
         color: root.windowBackground
     }
 
+    // The window's tab strip, above both the viewer and the folder view.
+    // Hidden in fullscreen, where the image owns every pixel.
+    TabBar {
+        id: tabBar
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        shell: root.windowShell
+        visible: !root.windowShell.fullscreen
+    }
+
     // Document mode: the image viewer and the thumbnail panel, which takes
     // its space from the viewer while pinned and floats over it otherwise.
     // The side panel takes its space from both while the crop mode is
     // active; the crop overlay covers the viewer then.
     Item {
         anchors.fill: parent
+        anchors.topMargin: tabBar.visible ? tabBar.height : 0
         anchors.rightMargin: sidePanel.visible ? sidePanel.width : 0
         visible: !root.windowShell.folderViewActive
 
@@ -101,6 +114,7 @@ ApplicationWindow {
         id: sidePanel
 
         anchors.top: parent.top
+        anchors.topMargin: tabBar.visible ? tabBar.height : 0
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         crop: root.crop
@@ -112,6 +126,7 @@ ApplicationWindow {
     // the action shortcuts working.
     FocusScope {
         anchors.fill: parent
+        anchors.topMargin: tabBar.visible ? tabBar.height : 0
         visible: root.windowShell.folderViewActive
         focus: visible && !root.overlays.keyboardOverlayOpen
         Keys.onPressed: event => event.accepted = Actions.handleKeyEvent(event)

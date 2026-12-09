@@ -1,0 +1,148 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import wynpix.bridges
+import wynpix.style
+
+// The window's tab strip, like the one of Windows Explorer: one tab per
+// navigation location, each with its own history. The Back and Forward
+// buttons run the folder actions, which act on the active tab's history. The
+// Quick UI host owns the tabs (MainWindowShell over TabManager); this file
+// lays the strip out and forwards the clicks.
+//
+// The strip is hidden in fullscreen (Main.qml decides).
+Item {
+    id: root
+
+    required property MainWindowShell shell
+
+    readonly property int barHeight: 32
+    readonly property int tabWidth: 190
+    readonly property int tabSpacing: 2
+    readonly property int edgeMargin: 4
+
+    implicitHeight: barHeight
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.tokens.surfaceChrome
+    }
+
+    OverlayHeaderButton {
+        id: backButton
+
+        glyph: FluentIcons.ArrowPrevious20
+        glyphColor: Theme.tokens.iconOnChrome
+        size: root.barHeight
+        anchors.left: parent.left
+        anchors.leftMargin: root.edgeMargin
+        anchors.verticalCenter: parent.verticalCenter
+        onClicked: Actions.invoke("folderBack")
+    }
+
+    OverlayHeaderButton {
+        id: forwardButton
+
+        glyph: FluentIcons.ArrowNext20
+        glyphColor: Theme.tokens.iconOnChrome
+        size: root.barHeight
+        anchors.left: backButton.right
+        anchors.verticalCenter: parent.verticalCenter
+        onClicked: Actions.invoke("folderForward")
+    }
+
+    OverlayHeaderButton {
+        id: newTabButton
+
+        glyph: FluentIcons.Add20
+        glyphColor: Theme.tokens.iconOnChrome
+        size: root.barHeight
+        anchors.right: parent.right
+        anchors.rightMargin: root.edgeMargin
+        anchors.verticalCenter: parent.verticalCenter
+        onClicked: root.shell.newTab()
+    }
+
+    // The tabs scroll sideways when they do not fit.
+    Flickable {
+        id: strip
+
+        anchors.left: forwardButton.right
+        anchors.right: newTabButton.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: root.edgeMargin
+        anchors.rightMargin: root.edgeMargin
+        contentWidth: tabsRow.implicitWidth
+        contentHeight: height
+        flickableDirection: Flickable.HorizontalFlick
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentWidth > width
+
+        Row {
+            id: tabsRow
+
+            height: strip.height
+            spacing: root.tabSpacing
+
+            Repeater {
+                model: root.shell.tabs
+
+                delegate: Item {
+                    id: tabItem
+
+                    required property var modelData
+                    required property int index
+
+                    readonly property bool selected: modelData.active
+
+                    width: Math.min(root.tabWidth, Math.max(90, strip.width / Math.max(1, root.shell.tabs.length)))
+                    height: tabsRow.height
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: StyleConstants.controlRadius
+                        color: tabItem.selected ? Theme.tokens.surfaceViewRaised
+                             : tabMouse.containsMouse ? Theme.tokens.fillHover
+                             : "transparent"
+                    }
+
+                    Label {
+                        anchors.left: parent.left
+                        anchors.right: closeButton.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 4
+                        text: tabItem.modelData.title.length > 0 ? tabItem.modelData.title : qsTr("New tab")
+                        color: Theme.tokens.textOnChrome
+                        elide: Text.ElideMiddle
+                    }
+
+                    MouseArea {
+                        id: tabMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.shell.activateTab(tabItem.index)
+                    }
+
+                    OverlayHeaderButton {
+                        id: closeButton
+
+                        glyph: FluentIcons.Dismiss16
+                        glyphColor: Theme.tokens.iconOnChrome
+                        size: root.barHeight - 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: tabMouse.containsMouse || tabItem.selected
+                        onClicked: root.shell.closeTab(tabItem.index)
+                    }
+                }
+            }
+        }
+    }
+}

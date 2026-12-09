@@ -215,4 +215,8 @@ void Actions::init() {
   addSelectionMove(u"folderPageDown"_s, QT_TRANSLATE_NOOP("Actions", "Move selection a page down"));
   addSelectionMove(u"folderFirstItem"_s, QT_TRANSLATE_NOOP("Actions", "First item"));
   addSelectionMove(u"folderLastItem"_s, QT_TRANSLATE_NOOP("Actions", "Last item"));
+  add(u"newTab"_s, QT_TRANSLATE_NOOP("Actions", "New tab"), ActionCategory::Common, ActionGroup::Navigation);
+  add(u"closeTab"_s, QT_TRANSLATE_NOOP("Actions", "Close tab"), ActionCategory::Common, ActionGroup::Navigation);
+  add(u"nextTab"_s, QT_TRANSLATE_NOOP("Actions", "Next tab"), ActionCategory::Common, ActionGroup::Navigation);
+  add(u"previousTab"_s, QT_TRANSLATE_NOOP("Actions", "Previous tab"), ActionCategory::Common, ActionGroup::Navigation);
 }
