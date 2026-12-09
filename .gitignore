@@ -12,6 +12,8 @@
 build/
 build-sse2/
 out/
+artifacts/
+release-assets/
 .vs/
 *.user
 ui_*.h

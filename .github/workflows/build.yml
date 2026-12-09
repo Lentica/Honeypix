@@ -3,12 +3,15 @@ name: Build Wynpix (Windows x64)
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
@@ -24,6 +27,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Determine app version
+        run: |
+          $raw = Get-Content -LiteralPath "CMakeLists.txt" -Raw
+          $m = [regex]::Match($raw, '(?s)\bproject\s*\(\s*wynpix\s+VERSION\s+(\d+(?:\.\d+){2,3})\b')
+          if (-not $m.Success) { throw "Could not determine the version from CMakeLists.txt" }
+          $version = $m.Groups[1].Value
+          $releaseVersion = $version
+          if ($version -match '^(\d+\.\d+\.\d+)\.0$') { $releaseVersion = $matches[1] }
+          "WYNPIX_APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "WYNPIX_RELEASE_VERSION=$releaseVersion" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Wynpix version $version (release $releaseVersion)"
 
       - name: Setup MSVC x64 developer environment
         uses: ilammy/msvc-dev-cmd@v1
@@ -295,6 +310,52 @@ jobs:
             Pop-Location
           }
 
+      # The Inno Setup installer is produced by src/wynpix.iss (the same script
+      # upstream's build-release.ps1 uses); it reads the already-deployed
+      # ..\release tree and writes ..\INSTALL. Only Inno Setup is missing in CI.
+      - name: Install Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = @(
+            Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue
+          ) | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup" }
+          Write-Host "Installed Inno Setup at $($iscc.FullName)"
+
+      - name: Build installer (Inno Setup)
+        run: |
+          $iscc = $null
+          $candidates = @()
+          foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+            if ($base -and (Test-Path -LiteralPath $base)) {
+              $candidates += Get-ChildItem -LiteralPath $base -Directory -Filter "Inno Setup*" -ErrorAction SilentlyContinue |
+                ForEach-Object { Join-Path $_.FullName "ISCC.exe" }
+            }
+          }
+          $registered = Get-ItemProperty -Path @(
+            "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+            "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
+          ) -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like "Inno Setup*" -and $_.InstallLocation }
+          foreach ($entry in $registered) { $candidates += Join-Path $entry.InstallLocation "ISCC.exe" }
+          $onPath = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if ($onPath) { $candidates += $onPath.Source }
+          $iscc = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+
+          & $iscc "/DIsa=AVX2" "/DMyAppVersion=$env:WYNPIX_APP_VERSION" "/DReleaseVersion=$env:WYNPIX_RELEASE_VERSION" "src\wynpix.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to compile the installer" }
+
+          $setup = Join-Path $PWD "INSTALL\wynpix-setup_v$($env:WYNPIX_RELEASE_VERSION).exe"
+          if (-not (Test-Path -LiteralPath $setup)) { throw "Installer not produced: $setup" }
+          Write-Host "Installer created: $setup"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wynpix-installer-x64
+          path: INSTALL/wynpix-setup_v*.exe
+          retention-days: 30
+
       - name: Save format dependencies and upscayl-ncnn cache
         if: steps.cache-deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -310,3 +371,25 @@ jobs:
           name: wynpix-portable-x64
           path: artifacts/wynpix-portable.7z
           retention-days: 30
+
+      # Publishing is tag-driven: push a tag like v1.7.0 to create the release
+      # with the installer and the portable archive (upstream's asset names).
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $rv = $env:WYNPIX_RELEASE_VERSION
+          $stage = Join-Path $PWD "release-assets"
+          if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item (Join-Path $PWD "artifacts\wynpix-portable.7z") (Join-Path $stage "wynpix-portable_v$rv.7z") -Force
+          Copy-Item (Join-Path $PWD "INSTALL\wynpix-setup_v$rv.exe") (Join-Path $stage "wynpix-setup_v$rv.exe") -Force
+          $assets = Get-ChildItem -LiteralPath $stage | ForEach-Object { $_.FullName }
+          $assets | ForEach-Object { Write-Host "Asset: $_" }
+          gh release create "${{ github.ref_name }}" `
+            --repo "${{ github.repository }}" `
+            --title "Wynpix $rv (Honeypix fork)" `
+            --generate-notes `
+            @assets
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

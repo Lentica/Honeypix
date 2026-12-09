@@ -5,7 +5,7 @@
 <h1 align="center">Wynpix</h1>
 
 <p align="center">
-  <a href="https://github.com/hadoooooouken/wynpix/releases/latest"><img src="https://img.shields.io/github/v/release/hadoooooouken/wynpix?color=blue&label=Version" alt="Version" /></a>
+  <a href="https://github.com/Lentica/Honeypix/releases/latest"><img src="https://img.shields.io/github/v/release/Lentica/Honeypix?color=blue&label=Version" alt="Version" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows-0078D4?logo=windows&logoColor=white" alt="Platform" />
   <img src="https://img.shields.io/badge/C%2B%2B-26-00599C?logo=c%2B%2B&logoColor=white" alt="C++" />
   <img src="https://img.shields.io/badge/Qt-6.12-41CD52?logo=qt&logoColor=white" alt="Qt" />
@@ -23,12 +23,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hadoooooouken/wynpix/releases/latest"><b>Download Latest Release</b></a>
+  <a href="https://github.com/Lentica/Honeypix/releases/latest"><b>Download Latest Release</b></a>
 </p>
 
 <p align="center">
   <img src="screenshots/01_main_viewer.webp" alt="Wynpix Main Viewer" width="100%" />
 </p>
+
+## This fork — Honeypix
+
+This repository is a fork of **[Wynpix](https://github.com/hadoooooouken/wynpix)** by hadooooooouken. It keeps the upstream application and behaviour intact and adds **Honeyview-style archive browsing plus a few workflow improvements**. All credit for Wynpix itself belongs to the upstream author; the application and its installer are still named *Wynpix*.
+
+What this fork adds on top of upstream Wynpix:
+
+* **Archive browsing (`.cbz`, `.cbr`, `.cb7`)** — open images directly inside comic/manga archives, Honeyview-style, without extracting them first.
+* **Virtual archive paths & a shared reader pool** — an entry inside an archive is addressed as `<archive>|<entry>` (`|` is illegal in Windows paths, so it cannot collide with a real file), and a thread-safe pool keeps archives open and indexed for the whole session instead of re-indexing on every page.
+* **Batch upscaling of archive pages** — the batch converter expands selected archives into their internal entries, so AI upscaling (Upscayl) and export can run across an entire archive in one queue.
+* **Read-only safety for archive sources** — destructive actions (delete, trash, rename, cut, new folder, in-place save) are disabled while browsing inside an archive; save / AI resize / crop route to *Save As*.
+* **Live settings reload** — settings changes are applied without restarting the application.
+* **Automated CI** — this fork builds and packages on GitHub Actions (portable archive + Inno Setup installer) and publishes releases from tags.
+
+This fork currently ships the **AVX2** build only — portable archive (`wynpix-portable_v<version>.7z`) and installer (`wynpix-setup_v<version>.exe`). Users on pre-2013 CPUs without AVX2 should use upstream Wynpix's `-sse2` build.
+
+Download this fork's builds from its [releases page](https://github.com/Lentica/Honeypix/releases); upstream Wynpix lives at [hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix).
 
 ## Key features
 
@@ -347,9 +364,9 @@ Wynpix is optimized exclusively for **Windows (64-bit)** to deliver maximum perf
 
 * **Installer (.exe)**: Run the installer to automatically set up the application, configure file associations, create shortcuts, and optionally register the Windows Explorer thumbnail extension.
 * **Portable Version**: Download the portable ZIP archive to run the application from any folder (all configuration is stored in the app folder).
-* **SSE2 Version for Older PCs**: The standard build requires a processor with AVX2 (Intel Haswell / AMD Excavator, 2013–2015 or newer), and its installer refuses to run without it. For older processors, download the files with the `-sse2` suffix (for example, `wynpix-setup-sse2.exe`) from the same release. The SSE2 build needs at least an Intel Core 2 or an AMD FX (SSSE3); earlier AMD processors such as Athlon 64 and Phenom are not supported.
+* **SSE2 Version for Older PCs**: The standard build requires a processor with AVX2 (Intel Haswell / AMD Excavator, 2013–2015 or newer), and its installer refuses to run without it. For older processors, upstream Wynpix ships the files with the `-sse2` suffix (for example, `wynpix-setup-sse2.exe`) from the same release. The SSE2 build needs at least an Intel Core 2 or an AMD FX (SSSE3); earlier AMD processors such as Athlon 64 and Phenom are not supported. **The Honeypix fork ships the AVX2 build only** — use [upstream Wynpix](https://github.com/hadoooooouken/wynpix/releases) if you need the SSE2 build.
 
-Grab the latest version from the [latest release](https://github.com/hadoooooouken/wynpix/releases/latest) or browse the [releases page](https://github.com/hadoooooouken/wynpix/releases).
+Grab the latest version from this fork's [latest release](https://github.com/Lentica/Honeypix/releases/latest) or browse its [releases page](https://github.com/Lentica/Honeypix/releases).
 
 ## Building from Source
 
