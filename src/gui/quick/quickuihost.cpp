@@ -494,6 +494,7 @@ std::optional<UiPorts> QuickUiHost::ports() {
       *mWindowController,
       *mWindowController,
       mViewMode,
+      mTabs,
       mEvents,
       mThumbnailPanelView,
       mFolderGridView,

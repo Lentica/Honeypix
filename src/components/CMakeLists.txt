@@ -45,6 +45,7 @@ target_sources(wynpix PRIVATE
     viewmode/viewmodecontroller.cpp
 
     navigation/navigationhistory.cpp
+    navigation/tabmanager.cpp
 
     shellinfo/windowtitle.cpp
     singleinstance/singleinstancechannel.cpp

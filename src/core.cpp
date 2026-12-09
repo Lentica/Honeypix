@@ -623,6 +623,9 @@ void Core::initComponents() {
 }
 
 void Core::connectComponents() {
+  connect(&ui.tabs, &TabManager::activeAboutToChange, this,
+          &Core::snapshotActiveSession);
+  connect(&ui.tabs, &TabManager::activeChanged, this, &Core::onActiveTabChanged);
   thumbPanelPresenter.setView(ui.thumbnailPanelView);
   connect(&thumbPanelPresenter, &DirectoryPresenter::fileActivated, this,
           &Core::onDirectoryViewFileActivated);
@@ -966,6 +969,67 @@ bool Core::opensArchiveInFolderView(const QString &path) const {
       && ArchiveVfs::hasReadableEntries(path);
 }
 
+NavigationHistory &Core::history() {
+  return ui.tabs.active().history;
+}
+
+void Core::snapshotActiveSession() {
+  TabSession &session = ui.tabs.active();
+  // A file list (SOURCE_LIST) has no directory of its own; keep the folder
+  // the tab was showing.
+  if (!model->directoryPath().isEmpty())
+    session.directoryPath = model->directoryPath();
+  session.currentFilePath = state.currentFilePath;
+  session.viewMode = ui.viewMode.currentViewMode();
+}
+
+void Core::onActiveTabChanged(int) {
+  const TabSession &session = ui.tabs.active();
+  if (session.directoryPath.isEmpty())
+    return;
+
+  blockHistory = true;
+  if (model->directoryPath() != session.directoryPath) {
+    // The other tab's folder: scanning is asynchronous, so the image is
+    // restored once the scan finishes (onModelLoaded()).
+    setDirectory(session.directoryPath);
+    if (session.viewMode == MODE_FOLDERVIEW) {
+      ui.viewMode.enableFolderView();
+      if (!session.currentFilePath.isEmpty())
+        pendingFolderViewSelectPath = session.currentFilePath;
+    } else {
+      ui.viewMode.enableDocumentView();
+      m_pendingDocumentLoad = session.currentFilePath.isEmpty()
+          ? PendingDocumentLoad::FirstImage
+          : PendingDocumentLoad::SpecificPath;
+      m_pendingDocumentPath = session.currentFilePath;
+    }
+  } else {
+    // The model already holds this folder (the two tabs share it): restore
+    // the mode and the image now, without waiting for a scan.
+    if (session.viewMode == MODE_FOLDERVIEW) {
+      ui.viewMode.enableFolderView();
+      if (!session.currentFilePath.isEmpty())
+        folderViewPresenter.selectAndFocus(session.currentFilePath);
+    } else {
+      ui.viewMode.enableDocumentView();
+      if (session.currentFilePath.isEmpty()) {
+        m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
+        m_pendingDocumentPath.clear();
+      } else if (model->containsFile(session.currentFilePath)) {
+        loadFileIndex(model->indexOfFile(session.currentFilePath), false,
+                      settings->usePreloader());
+      } else {
+        m_pendingDocumentLoad = PendingDocumentLoad::SpecificPath;
+        m_pendingDocumentPath = session.currentFilePath;
+      }
+    }
+  }
+  if (settings->rememberLastFolder())
+    settings->setLastFolder(session.directoryPath);
+  blockHistory = false;
+}
+
 void Core::onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath) {
   ui.viewMode.enableDocumentView();
   loadFileList(filePaths, activePath);
@@ -978,7 +1042,7 @@ bool Core::loadFileList(const QList<QString> &filePaths, QString activePath) {
   stopSlideshow();
   
   if (!blockHistory)
-      navigationHistory.record(model->directoryPath());
+      history().record(model->directoryPath());
   
   if (!model->setFileList(filePaths))
       return false;
@@ -1146,7 +1210,7 @@ void Core::enableFolderView() {
   
   if (model && model->source() == SOURCE_LIST) {
       QString dirToLoad;
-      const std::optional<QString> previous = navigationHistory.consumeBack();
+      const std::optional<QString> previous = history().consumeBack();
       if (previous) {
           dirToLoad = *previous;
       } else if (model->fileCount() > 0) {
@@ -2414,7 +2478,7 @@ bool Core::loadPath(QString path) {
 bool Core::setDirectory(QString path) {
   if (model->directoryPath() != path) {
     if (!blockHistory)
-      navigationHistory.record(model->directoryPath());
+      history().record(model->directoryPath());
     this->reset();
     const bool isArchive = !path.isEmpty() && ArchiveVfs::isArchiveFile(path) && QFileInfo(path).isFile();
     const bool ok = isArchive ? model->setArchive(path) : model->setDirectory(path);
@@ -2484,7 +2548,7 @@ void Core::loadParentDir() {
     return;
   if (model->directoryPath().isEmpty()) {
       if (model->source() == SOURCE_LIST) {
-          if (navigationHistory.canGoBack()) {
+          if (history().canGoBack()) {
               historyBack();
           } else if (model->fileCount() > 0) {
               QString path = model->filePathAt(0);
@@ -2561,7 +2625,7 @@ void Core::prevDirectory(bool selectLast) {
 void Core::prevDirectory() { prevDirectory(false); }
 
 void Core::historyBack() {
-  const std::optional<QString> target = navigationHistory.goBack(model->directoryPath());
+  const std::optional<QString> target = history().goBack(model->directoryPath());
   if (target) {
     const QString childPath = model->directoryPath();
     const QString path = *target;
@@ -2591,7 +2655,7 @@ void Core::historyBack() {
 }
 
 void Core::historyForward() {
-  const std::optional<QString> target = navigationHistory.goForward(model->directoryPath());
+  const std::optional<QString> target = history().goForward(model->directoryPath());
   if (target) {
     const QString path = *target;
     blockHistory = true;

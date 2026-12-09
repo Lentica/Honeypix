@@ -1,0 +1,68 @@
+#pragma once
+
+#include <QList>
+#include <QObject>
+#include <QVariantList>
+
+#include "components/navigation/tabsession.h"
+
+// The tabs of one window: a list of TabSession with one active. Core works on
+// the active session (UiPorts::tabs); the tab strip reads tabs() and calls
+// the invokables. Switching tabs only moves the active index and emits
+// activeChanged(); Core then loads the new active session.
+//
+// Always holds at least one tab. GUI thread only.
+class TabManager : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(int count READ count NOTIFY changed FINAL)
+    Q_PROPERTY(int activeIndex READ activeIndex NOTIFY activeIndexChanged FINAL)
+    // One map per tab: {"title": QString (the folder or archive name, empty
+    // for a new tab), "active": bool}.
+    Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed FINAL)
+
+public:
+    explicit TabManager(QObject *parent = nullptr);
+
+    [[nodiscard]] int count() const;
+    [[nodiscard]] int activeIndex() const;
+    [[nodiscard]] const QVariantList &tabs() const;
+
+    [[nodiscard]] TabSession &active();
+    [[nodiscard]] const TabSession &active() const;
+    [[nodiscard]] TabSession &at(int index);
+    [[nodiscard]] const TabSession &at(int index) const;
+
+    // Adds a tab after index (-1: after the active one) and makes it active.
+    // The new tab starts at the active session's folder and view mode, without
+    // its image or history (a new tab shows the current folder). Returns its
+    // index.
+    int addTabAfter(int index = -1);
+    // Adds a copy of session after index (-1: after the active one) and makes
+    // it active. Returns its index.
+    int addSession(const TabSession &session, int index = -1);
+
+    // Makes index active (clamped to [0, count)). Loading the session is
+    // Core's job: it happens when activeChanged() arrives.
+    Q_INVOKABLE void activate(int index);
+    // Removes index. The last tab cannot be closed; it is cleared instead.
+    // A remaining neighbour becomes active when the closed tab was active.
+    Q_INVOKABLE void close(int index);
+    Q_INVOKABLE void move(int from, int to);
+
+signals:
+    // The tab count, order or titles changed (the strip re-reads tabs()).
+    void changed();
+    void activeIndexChanged();
+    // The active session is about to change: Core snapshots the current one.
+    void activeAboutToChange();
+    // The active session changed: Core loads it.
+    void activeChanged(int index);
+
+private:
+    void rebuild();
+    void setActiveIndex(int index, bool loadTheSession);
+
+    QList<TabSession> mSessions;
+    QVariantList mTabs;
+    int mActive = 0;
+};

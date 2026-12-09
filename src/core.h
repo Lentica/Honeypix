@@ -119,6 +119,8 @@ private:
 
     void attachModel(DirectoryModel *_model);
     QString selectedPath();
+    // The active tab's navigation history (UiPorts::tabs).
+    [[nodiscard]] NavigationHistory &history();
     // Whether opening path takes the folder view: an archive container (not
     // an entry inside one) that holds readable images, while
     // Settings::openArchivesInFolderView() is on.
@@ -292,6 +294,11 @@ private slots:
     void print();
     void historyBack();
     void historyForward();
+    // The active tab changed: loads its folder, view mode and image.
+    void onActiveTabChanged(int index);
+    // Saves the live directory, image and view mode into the active session
+    // before the tab changes.
+    void snapshotActiveSession();
     void modelDelayLoad();
     void preloadNeighbors();
     void onFileOpProgress(FileOpProgress progress);
@@ -334,7 +341,6 @@ private:
     QTimer m_raiseWindowRevealTimer;
     QElapsedTimer m_lastRaiseRequestTimer;
 
-    NavigationHistory navigationHistory;
     bool blockHistory = false;
     // Directory scanning (DirectoryManager/DirectoryScanner) runs on a
     // background thread, so the folder view's model is not ready yet when

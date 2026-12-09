@@ -8,6 +8,7 @@
 #include "components/viewertoggles/appviewertogglestore.h"
 #include "components/viewertoggles/viewertoggles.h"
 #include "components/viewmode/viewmodecontroller.h"
+#include "components/navigation/tabmanager.h"
 #include "gui/ports/uievents.h"
 #include "gui/ports/uiports.h"
 #include "gui/quick/adapters/actionmanagerdispatcher.h"
@@ -105,6 +106,7 @@ private:
   const QuickGraphicsApi mGraphicsApi;
   UiEvents mEvents;
   ViewModeController mViewMode;
+  TabManager mTabs;
   std::shared_ptr<DirectoryViewAdapter> mThumbnailPanelView;
   std::shared_ptr<DirectoryViewAdapter> mFolderGridView;
   // The bridges, the viewport controller, the overlays, the thumbnail panel,
