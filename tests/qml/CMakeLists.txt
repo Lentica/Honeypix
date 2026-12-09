@@ -17,10 +17,6 @@ qt_add_executable(wynpix_qml_tests
     # tone mapped samples of an HDR image.
     "${WYNPIX_APP_SOURCE_DIR}/utils/autocoloradjustments.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/hdrtonemapper.cpp"
-    # MainWindowShell/TabManager are used by the UI (Main.qml → TabBar.qml →
-    # shell.tabs) and their symbols must be present in the qml test executable.
-    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/navigationhistory.cpp"
-    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/tabmanager.cpp"
 )
 
 qt_add_qml_module(wynpix_qml_tests

@@ -54,6 +54,8 @@ qt_add_qml_module(wynpix_ui
         mainwindowshell.h
         menus/contextmenumodel.cpp
         menus/contextmenumodel.h
+        navigation/navigationhistory.cpp
+        navigation/tabmanager.cpp
         overlays/adjustmentslidermodel.cpp
         overlays/adjustmentslidermodel.h
         overlays/animationplaybackcontroller.cpp
