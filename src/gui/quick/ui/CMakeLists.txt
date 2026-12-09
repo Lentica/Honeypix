@@ -166,8 +166,8 @@ qt_add_qml_module(wynpix_ui
 # The navigation helpers are plain C++ (no QML_ELEMENT); add them to the
 # library target, not the QML module sources.
 target_sources(wynpix_ui PRIVATE
-    navigation/navigationhistory.cpp
-    navigation/tabmanager.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/navigation/navigationhistory.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/navigation/tabmanager.cpp
 )
 
 # The generated QML type registrations include the headers by file name.
