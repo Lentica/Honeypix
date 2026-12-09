@@ -179,6 +179,7 @@ target_include_directories(wynpix_ui PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/overlays"
     "${CMAKE_CURRENT_SOURCE_DIR}/settings"
     "${CMAKE_CURRENT_SOURCE_DIR}/thumbnails"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../.."
 )
 target_compile_features(wynpix_ui PUBLIC cxx_std_23)
 if(MSVC)
