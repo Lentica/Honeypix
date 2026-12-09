@@ -63,7 +63,6 @@ public:
     Q_INVOKABLE void newTab();
     Q_INVOKABLE void closeTab(int index);
     Q_INVOKABLE void activateTab(int index);
-    Q_INVOKABLE void moveTab(int from, int to);
 
 signals:
     void folderViewActiveChanged();

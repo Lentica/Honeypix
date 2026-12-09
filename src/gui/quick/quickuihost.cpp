@@ -164,18 +164,23 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
   mWindowShell.setTranslucentWindow(presentsTranslucentWindows(mGraphicsApi));
   mWindowShell.setWindowedBackgroundOpacity(windowedBackgroundOpacity());
   mWindowShell.setTabManager(&mTabs);
-  connect(&mActionManager, &ActionManager::newTab, this,
-          [this]() { mTabs.addTabAfter(); });
-  connect(&mActionManager, &ActionManager::closeTab, this,
-          [this]() { mTabs.close(mTabs.activeIndex()); });
-  connect(&mActionManager, &ActionManager::nextTab, this, [this]() {
-    if (mTabs.count() > 1)
-      mTabs.activate((mTabs.activeIndex() + 1) % mTabs.count());
-  });
-  connect(&mActionManager, &ActionManager::previousTab, this, [this]() {
-    if (mTabs.count() > 1)
-      mTabs.activate((mTabs.activeIndex() + mTabs.count() - 1) % mTabs.count());
-  });
+  // The context is the shell (QuickUiHost is not a QObject); it outlives the
+  // connections with the host.
+  QObject::connect(&mActionManager, &ActionManager::newTab, &mWindowShell,
+                   [this]() { mTabs.addTabAfter(); });
+  QObject::connect(&mActionManager, &ActionManager::closeTab, &mWindowShell,
+                   [this]() { mTabs.close(mTabs.activeIndex()); });
+  QObject::connect(&mActionManager, &ActionManager::nextTab, &mWindowShell,
+                   [this]() {
+                     if (mTabs.count() > 1)
+                       mTabs.activate((mTabs.activeIndex() + 1) % mTabs.count());
+                   });
+  QObject::connect(&mActionManager, &ActionManager::previousTab, &mWindowShell,
+                   [this]() {
+                     if (mTabs.count() > 1)
+                       mTabs.activate((mTabs.activeIndex() + mTabs.count() - 1) %
+                                      mTabs.count());
+                   });
 }
 
 QuickUiHost::~QuickUiHost() = default;

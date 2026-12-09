@@ -106,8 +106,3 @@ void MainWindowShell::activateTab(int index) {
     if (mTabs)
         mTabs->activate(index);
 }
-
-void MainWindowShell::moveTab(int from, int to) {
-    if (mTabs)
-        mTabs->move(from, to);
-}

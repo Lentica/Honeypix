@@ -30,14 +30,6 @@ const TabSession &TabManager::active() const {
     return mSessions[mActive];
 }
 
-TabSession &TabManager::at(int index) {
-    return mSessions[index];
-}
-
-const TabSession &TabManager::at(int index) const {
-    return mSessions[index];
-}
-
 void TabManager::rebuild() {
     mTabs.clear();
     for (int i = 0; i < mSessions.size(); ++i) {
@@ -113,19 +105,4 @@ void TabManager::close(int index) {
     emit activeIndexChanged();
     if (closedActive)
         emit activeChanged(mActive);
-}
-
-void TabManager::move(int from, int to) {
-    if (from == to || from < 0 || from >= count() || to < 0 || to >= count())
-        return;
-    mSessions.move(from, to);
-    if (mActive == from)
-        mActive = to;
-    else if (from < mActive && to >= mActive)
-        --mActive;
-    else if (from > mActive && to <= mActive)
-        ++mActive;
-    rebuild();
-    emit changed();
-    emit activeIndexChanged();
 }

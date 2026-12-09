@@ -4,8 +4,8 @@
 #include "components/navigation/tabmanager.h"
 #include "testsuites.h"
 
-// The tabs of one window: adding, activating, closing and moving, and what a
-// new tab copies from the active one.
+// The tabs of one window: adding, activating and closing, and what a new tab
+// copies from the active one.
 class TabManagerTests : public QObject {
   Q_OBJECT
 
@@ -101,20 +101,6 @@ private slots:
     QCOMPARE(tabs.count(), 1);
     QVERIFY(tabs.active().directoryPath.isEmpty());
     QCOMPARE(activeChanged.count(), 1);
-  }
-
-  void movingATabKeepsTheSameSessionActive() {
-    TabManager tabs;
-    tabs.addTabAfter();
-    TabSession third;
-    third.directoryPath = QStringLiteral("C:/c");
-    tabs.addSession(third, -1);
-    QCOMPARE(tabs.activeIndex(), 2);
-
-    tabs.move(2, 0);
-    QCOMPARE(tabs.count(), 3);
-    QCOMPARE(tabs.activeIndex(), 0);
-    QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/c"));
   }
 
   void tabTitlesAreTheFolderNames() {

@@ -29,8 +29,6 @@ public:
 
     [[nodiscard]] TabSession &active();
     [[nodiscard]] const TabSession &active() const;
-    [[nodiscard]] TabSession &at(int index);
-    [[nodiscard]] const TabSession &at(int index) const;
 
     // Adds a tab after index (-1: after the active one) and makes it active.
     // The new tab starts at the active session's folder and view mode, without
@@ -47,7 +45,6 @@ public:
     // Removes index. The last tab cannot be closed; it is cleared instead.
     // A remaining neighbour becomes active when the closed tab was active.
     Q_INVOKABLE void close(int index);
-    Q_INVOKABLE void move(int from, int to);
 
 signals:
     // The tab count, order or titles changed (the strip re-reads tabs()).
