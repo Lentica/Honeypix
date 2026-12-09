@@ -57,6 +57,18 @@ SettingsPage {
             checked: root.editor.general.rememberLastFolder
             onToggled: root.editor.general.rememberLastFolder = checked
         }
+        CheckBox {
+            id: archivesAsFoldersBox
+
+            text: qsTranslate("SettingsDialog", "Open archives in folder view")
+            checked: root.editor.general.openArchivesInFolderView
+            onToggled: root.editor.general.openArchivesInFolderView = checked
+
+            ToolTip {
+                text: qsTranslate("SettingsDialog", "Show the images inside an archive as thumbnails first; turn this off to open an archive straight into the viewer.")
+                visible: archivesAsFoldersBox.hovered
+            }
+        }
     }
 
     SettingsSection {

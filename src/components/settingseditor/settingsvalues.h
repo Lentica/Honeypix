@@ -26,6 +26,7 @@ struct GeneralSettings {
     Q_PROPERTY(bool startInFolderView MEMBER startInFolderView FINAL)
     Q_PROPERTY(bool standbyMode MEMBER standbyMode FINAL)
     Q_PROPERTY(bool rememberLastFolder MEMBER rememberLastFolder FINAL)
+    Q_PROPERTY(bool openArchivesInFolderView MEMBER openArchivesInFolderView FINAL)
     Q_PROPERTY(bool smoothScroll MEMBER smoothScroll FINAL)
     Q_PROPERTY(bool autoResizeWindow MEMBER autoResizeWindow FINAL)
     Q_PROPERTY(int autoResizeLimitStep MEMBER autoResizeLimitStep FINAL)
@@ -42,6 +43,7 @@ public:
     bool startInFolderView = false;
     bool standbyMode = false;
     bool rememberLastFolder = false;
+    bool openArchivesInFolderView = false;
     bool smoothScroll = false;
     bool autoResizeWindow = false;
     int autoResizeLimitStep = 0; // SettingsScales::autoResizeLimit*

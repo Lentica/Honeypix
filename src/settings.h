@@ -350,6 +350,10 @@ public:
 
   bool rememberLastFolder();
   void setRememberLastFolder(bool mode);
+  // Opens an archive (a .cbz/.cbr/.cb7 file) in the folder view, showing its
+  // entries in the grid, instead of jumping straight into the viewer.
+  bool openArchivesInFolderView();
+  void setOpenArchivesInFolderView(bool mode);
   QString lastFolder();
   void setLastFolder(const QString &path);
 

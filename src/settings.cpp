@@ -1569,6 +1569,14 @@ void Settings::setRememberLastFolder(bool mode) {
   settings->settingsConf->setValue("rememberLastFolder", mode);
 }
 
+bool Settings::openArchivesInFolderView() {
+  return settings->settingsConf->value("openArchivesInFolderView", true).toBool();
+}
+
+void Settings::setOpenArchivesInFolderView(bool mode) {
+  settings->settingsConf->setValue("openArchivesInFolderView", mode);
+}
+
 QString Settings::lastFolder() {
   return settings->settingsConf->value("lastFolder", "").toString();
 }

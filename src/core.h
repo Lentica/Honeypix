@@ -118,6 +118,10 @@ private:
 
     void attachModel(DirectoryModel *_model);
     QString selectedPath();
+    // Whether opening path takes the folder view: an archive container (not
+    // an entry inside one) that holds readable images, while
+    // Settings::openArchivesInFolderView() is on.
+    [[nodiscard]] bool opensArchiveInFolderView(const QString &path) const;
     void guiSetImage(std::shared_ptr<Image> img);
     QTimer slideshowTimer;
     QTimer preloadTimer;

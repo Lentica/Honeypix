@@ -950,9 +950,20 @@ void Core::onThumbPanelDirActivated(QString dirPath) {
 }
 
 void Core::onDirectoryViewFileActivated(QString filePath) {
-  // we aren`t using async load so it won't flicker with empty view
-  ui.viewMode.enableDocumentView();
+  // An archive opens as a folder (Settings::openArchivesInFolderView()), so
+  // stay in the folder view and let loadPath navigate into it; switching to
+  // the document view first would activate and deactivate the folder view.
+  // Otherwise we aren`t using async load so it won't flicker with empty view
+  if (!opensArchiveInFolderView(filePath))
+    ui.viewMode.enableDocumentView();
   loadPath(filePath);
+}
+
+bool Core::opensArchiveInFolderView(const QString &path) const {
+  return settings->openArchivesInFolderView()
+      && !ArchiveVfs::isArchiveEntryPath(path)
+      && QFileInfo(path).isFile()
+      && ArchiveVfs::hasReadableEntries(path);
 }
 
 void Core::onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath) {
@@ -2304,6 +2315,19 @@ bool Core::loadPath(QString path) {
   if (fileInfo.isFile() && ArchiveVfs::hasReadableEntries(fileInfo.absoluteFilePath())) {
     const QString archivePath = QDir::cleanPath(QDir::fromNativeSeparators(fileInfo.absoluteFilePath()));
     state.directoryPath = archivePath;
+
+    // Opening an archive shows its entries as thumbnails (the folder view),
+    // like opening a folder; the viewer opens from there. The setting keeps
+    // the old behavior of jumping straight into the viewer.
+    if (settings->openArchivesInFolderView()) {
+      if (model->directoryPath() != archivePath && !setDirectory(archivePath))
+        return false;
+      ui.viewMode.enableFolderView();
+      if (settings->rememberLastFolder())
+        settings->setLastFolder(state.directoryPath);
+      return true;
+    }
+
     if (model->directoryPath() == archivePath) {
       ui.viewMode.enableDocumentView();
       const bool ok = model->fileCount() > 0

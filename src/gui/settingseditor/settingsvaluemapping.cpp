@@ -59,6 +59,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.startInFolderView = s.defaultViewMode() == MODE_FOLDERVIEW;
     general.standbyMode = s.standbyMode();
     general.rememberLastFolder = s.rememberLastFolder();
+    general.openArchivesInFolderView = s.openArchivesInFolderView();
     general.smoothScroll = s.enableSmoothScroll();
     general.autoResizeWindow = s.autoResizeWindow();
     general.autoResizeLimitStep = autoResizeLimitStep(s.autoResizeLimit());
@@ -168,6 +169,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setDefaultViewMode(general.startInFolderView ? MODE_FOLDERVIEW : MODE_DOCUMENT);
     s.setStandbyMode(general.standbyMode);
     s.setRememberLastFolder(general.rememberLastFolder);
+    s.setOpenArchivesInFolderView(general.openArchivesInFolderView);
     s.setEnableSmoothScroll(general.smoothScroll);
     s.setAutoResizeWindow(general.autoResizeWindow);
     s.setAutoResizeLimit(autoResizeLimitPercent(general.autoResizeLimitStep));
