@@ -310,17 +310,21 @@ jobs:
             Pop-Location
           }
 
-      # The Inno Setup installer is produced by src/wynpix.iss (the same script
-      # upstream's build-release.ps1 uses); it reads the already-deployed
-      # ..\release tree and writes ..\INSTALL. Only Inno Setup is missing in CI.
-      - name: Install Inno Setup
+      # src/wynpix.iss uses the HKEY type, which was introduced in Inno Setup 7
+      # (Inno Setup 6 rejects it with "Unknown type 'HKEY'"). The chocolatey
+      # 'innosetup' package is still 6.x, so fetch Inno Setup 7 from its
+      # official GitHub release and install it silently.
+      - name: Install Inno Setup 7
         run: |
-          choco install innosetup -y --no-progress
-          $iscc = @(
-            Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue
-          ) | Select-Object -First 1
-          if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup" }
-          Write-Host "Installed Inno Setup at $($iscc.FullName)"
+          $isUrl = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe"
+          $installer = "$env:TEMP\innosetup-7.1.1-x64.exe"
+          & curl.exe -fSL --retry 3 $isUrl -o $installer
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Inno Setup 7" }
+          Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-" -Wait
+          Remove-Item $installer -Force
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup 7\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup 7" }
+          Write-Host "Installed Inno Setup 7 at $($iscc.FullName)"
 
       - name: Build installer (Inno Setup)
         run: |
