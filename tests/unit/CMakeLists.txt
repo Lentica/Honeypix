@@ -49,9 +49,6 @@ qt_add_executable(wynpix_tests
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
-    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/navigationhistory.cpp"
-    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/tabmanager.cpp"
-    "${WYNPIX_APP_SOURCE_DIR}/components/navigation/tabmanager.h"
     "${WYNPIX_APP_SOURCE_DIR}/components/shellinfo/windowtitle.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/singleinstance/singleinstancechannel.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/upscaler/upscaledecision.cpp"
