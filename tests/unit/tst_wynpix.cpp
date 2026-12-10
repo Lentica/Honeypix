@@ -203,6 +203,12 @@ void WynpixTests::actionManager_removeRetiredDefaults_dropsEnterFullscreen() {
   ShortcutMap current = {{"Enter", "toggleFullscreen"}};
   QVERIFY(!ShortcutRules::removeRetiredDefaults(ActionManager::kCurrentShortcutsVersion, current));
   QVERIFY(current.contains("Enter", "toggleFullscreen"));
+
+  // Version 5 still bound Ctrl+W to Set as wallpaper; it now closes the tab.
+  ShortcutMap wallpapered = {{"Ctrl+W", "setWallpaper"}, {"T", "setWallpaper"}};
+  QVERIFY(ShortcutRules::removeRetiredDefaults(5, wallpapered));
+  QVERIFY(!wallpapered.contains("Ctrl+W"));
+  QVERIFY(wallpapered.contains("T", "setWallpaper"));
 }
 
 void WynpixTests::actionManager_actionFor_fallsBackFromANumpadKey() {

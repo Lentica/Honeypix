@@ -55,9 +55,16 @@ bool mergeMissingDefaults(const ShortcutMap &defaults, ShortcutMap &shortcuts) {
 bool removeRetiredDefaults(int version, ShortcutMap &shortcuts) {
   // Since then Enter opens the selected folder view item, not fullscreen.
   constexpr int kEnterOpensSelectionVersion = 3;
-  if (version >= kEnterOpensSelectionVersion)
-    return false;
-  return shortcuts.remove("Enter", "toggleFullscreen") > 0;
+  // Since then Ctrl+W closes the tab instead of setting the wallpaper.
+  constexpr int kCtrlWClosesTabVersion = 6;
+  bool changed = false;
+  if (version < kEnterOpensSelectionVersion)
+    changed = shortcuts.remove("Enter", "toggleFullscreen") > 0;
+  if (version < kCtrlWClosesTabVersion) {
+    // The user may have rebound it; only the old default is retired.
+    changed = shortcuts.remove("Ctrl+W", "setWallpaper") > 0 || changed;
+  }
+  return changed;
 }
 
 QString actionFor(const ShortcutMap &shortcuts, const QString &shortcut, bool folderView) {

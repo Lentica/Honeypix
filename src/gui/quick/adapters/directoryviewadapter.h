@@ -56,4 +56,5 @@ signals:
     void backRequested() override;
     void forwardRequested() override;
     void openSelectedRequested() override;
+    void openInNewTabRequested(int) override;
 };

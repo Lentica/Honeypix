@@ -647,6 +647,8 @@ void Core::connectComponents() {
           &Core::onDirectoryViewFilesActivated);
   connect(&folderViewPresenter, &DirectoryPresenter::dirActivated, this,
           &Core::loadPath);
+  connect(&folderViewPresenter, &DirectoryPresenter::dirActivatedInNewTab, this,
+          &Core::openDirectoryInNewTab);
   connect(&folderViewPresenter, &DirectoryPresenter::backRequested, this,
           &Core::historyBack);
   connect(&folderViewPresenter, &DirectoryPresenter::forwardRequested, this,
@@ -985,8 +987,15 @@ void Core::snapshotActiveSession() {
 
 void Core::onActiveTabChanged(int) {
   const TabSession &session = ui.tabs.active();
-  if (session.directoryPath.isEmpty())
+  if (session.directoryPath.isEmpty()) {
+    // The last tab was closed: it is emptied, so it falls back to the default
+    // folder instead of keeping the closed tab's picture.
+    blockHistory = true;
+    if (!loadDefaultPath())
+      ui.notifications.showError(tr("Could not load the default folder"));
+    blockHistory = false;
     return;
+  }
 
   blockHistory = true;
   if (model->directoryPath() != session.directoryPath) {
@@ -1030,6 +1039,12 @@ void Core::onActiveTabChanged(int) {
   blockHistory = false;
 }
 
+void Core::openDirectoryInNewTab(const QString &dirPath) {
+  if (dirPath.isEmpty())
+    return;
+  ui.tabs.addTabAt(QDir::cleanPath(QDir::fromNativeSeparators(dirPath)));
+}
+
 void Core::onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath) {
   ui.viewMode.enableDocumentView();
   loadFileList(filePaths, activePath);
@@ -1041,8 +1056,11 @@ bool Core::loadFileList(const QList<QString> &filePaths, QString activePath) {
 
   stopSlideshow();
   
-  if (!blockHistory)
+  if (!blockHistory) {
       history().record(model->directoryPath());
+      // Back becomes available (the strip re-reads that).
+      ui.tabs.sessionChanged();
+  }
   
   if (!model->setFileList(filePaths))
       return false;
@@ -2488,6 +2506,10 @@ bool Core::setDirectory(QString path) {
     }
     ui.shell.setDirectoryPath(path);
     state.directoryPath = path;
+    // The tab's title and its history availability follow the navigation
+    // (the strip re-reads them; no tab switch needed).
+    ui.tabs.active().directoryPath = path;
+    ui.tabs.sessionChanged();
   }
   return true;
 }
@@ -2649,8 +2671,13 @@ void Core::historyBack() {
       loadPath(path);
     }
     blockHistory = false;
-  } else {
+    ui.tabs.sessionChanged();
+  } else if (model->directoryPath().isEmpty()) {
+    // A file list has no directory of its own: Back returns to the folder the
+    // list was opened from. A real directory stops here (the Back button is
+    // disabled), so the history cannot walk up through the parents forever.
     loadParentDir();
+    ui.tabs.sessionChanged();
   }
 }
 
@@ -2669,6 +2696,7 @@ void Core::historyForward() {
       loadPath(path);
     }
     blockHistory = false;
+    ui.tabs.sessionChanged();
   }
 }
 

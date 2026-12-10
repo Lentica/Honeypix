@@ -19,6 +19,9 @@ class TabManager : public QObject {
     // One map per tab: {"title": QString (the folder or archive name, empty
     // for a new tab), "active": bool}.
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed FINAL)
+    // Whether the active tab's history has an entry to step to.
+    Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY navigationChanged FINAL)
+    Q_PROPERTY(bool canGoForward READ canGoForward NOTIFY navigationChanged FINAL)
 
 public:
     explicit TabManager(QObject *parent = nullptr);
@@ -26,6 +29,8 @@ public:
     [[nodiscard]] int count() const;
     [[nodiscard]] int activeIndex() const;
     [[nodiscard]] const QVariantList &tabs() const;
+    [[nodiscard]] bool canGoBack() const;
+    [[nodiscard]] bool canGoForward() const;
 
     [[nodiscard]] TabSession &active();
     [[nodiscard]] const TabSession &active() const;
@@ -38,6 +43,12 @@ public:
     // Adds a copy of session after index (-1: after the active one) and makes
     // it active. Returns its index.
     int addSession(const TabSession &session, int index = -1);
+    // Adds a background tab after the active one showing path, without
+    // activating it: it loads when the user switches to it. Returns its index.
+    int addTabAt(const QString &path);
+    // The active tab navigated or its history changed: the strip re-reads the
+    // titles and the navigation availability.
+    void sessionChanged();
 
     // Makes index active (clamped to [0, count)). Loading the session is
     // Core's job: it happens when activeChanged() arrives.
@@ -54,6 +65,8 @@ signals:
     void activeAboutToChange();
     // The active session changed: Core loads it.
     void activeChanged(int index);
+    // canGoBack()/canGoForward() may have changed.
+    void navigationChanged();
 
 private:
     void rebuild();

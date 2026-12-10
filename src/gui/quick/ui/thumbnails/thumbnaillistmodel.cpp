@@ -793,6 +793,11 @@ void ThumbnailListModel::activate(int index) {
         emit activated(index);
 }
 
+void ThumbnailListModel::activateInNewTab(int index) {
+    if (checkRange(index))
+        emit activatedInNewTab(index);
+}
+
 bool ThumbnailListModel::gestureActive() const {
     return mGestureActive;
 }

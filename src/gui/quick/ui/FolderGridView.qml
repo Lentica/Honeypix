@@ -224,12 +224,22 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.right: scrollBar.left
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton | Qt.ForwardButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
 
         onWidthChanged: root.controller.setViewWidth(width)
         onContainsMouseChanged: root.updateHoveredIndex()
         onPressed: mouse => {
             root.forceActiveFocus(Qt.MouseFocusReason);
+            // A middle click on a folder opens it in a tab without leaving
+            // this one; on the background it keeps toggling the folder view.
+            if (mouse.button === Qt.MiddleButton) {
+                const index = root.itemAt(mouse.x, mouse.y);
+                if (index >= 0)
+                    root.controller.openInNewTab(index);
+                else
+                    Actions.invoke("folderView");
+                return;
+            }
             // The back and forward buttons are action shortcuts here.
             if (mouse.button === Qt.BackButton || mouse.button === Qt.ForwardButton) {
                 Actions.handleMousePress(mouse);
@@ -242,8 +252,12 @@ FocusScope {
             root.updateHoveredIndex();
             root.controller.move(Qt.point(mouse.x, mouse.y), mouse.buttons, mouse.modifiers);
         }
-        onReleased: mouse => root.controller.release(root.itemAt(mouse.x, mouse.y), mouse.button,
-                                                     Qt.point(mouse.x, mouse.y))
+        onReleased: mouse => {
+            if (mouse.button === Qt.MiddleButton)
+                return;
+            root.controller.release(root.itemAt(mouse.x, mouse.y), mouse.button,
+                                    Qt.point(mouse.x, mouse.y));
+        }
         onDoubleClicked: mouse => root.controller.doubleClick(root.itemAt(mouse.x, mouse.y),
                                                               mouse.button)
         onWheel: wheel => {
@@ -333,6 +347,12 @@ FocusScope {
         popupType: T.Popup.Item
         width: Theme.metrics.contextMenuWidth
 
+        MenuRow {
+            text: qsTr("Open in new tab")
+            glyph: FluentIcons.Folder20
+            enabled: root.controller.directorySelected
+            onTriggered: Qt.callLater(root.controller.openSelectedInNewTab)
+        }
         MenuRow {
             text: qsTr("Open only selected")
             glyph: FluentIcons.OpenOnlySelected20

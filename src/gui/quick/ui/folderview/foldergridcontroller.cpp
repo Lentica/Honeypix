@@ -391,6 +391,12 @@ void FolderGridController::updateSelectedImageCount() {
     const QList<int> selection = mModel.selection();
     const int count = static_cast<int>(
         std::ranges::count_if(selection, [dirCount](int index) { return index >= dirCount; }));
+    const bool directorySelected =
+        selection.size() == 1 && selection.constFirst() >= 0 && selection.constFirst() < dirCount;
+    if (directorySelected != mDirectorySelected) {
+        mDirectorySelected = directorySelected;
+        emit directorySelectedChanged();
+    }
     if (count == mSelectedImageCount)
         return;
     mSelectedImageCount = count;
@@ -747,6 +753,19 @@ void FolderGridController::drop(const QList<QUrl> &urls, QObject *source, int in
 
 void FolderGridController::openSelected() {
     emit openSelectedRequested();
+}
+
+void FolderGridController::openInNewTab(int index) {
+    mModel.activateInNewTab(index);
+}
+
+void FolderGridController::openSelectedInNewTab() {
+    mModel.activateInNewTab(current());
+}
+
+bool FolderGridController::directorySelected() const {
+    const int selected = current();
+    return selected >= 0 && selected < mModel.dirCount();
 }
 
 void FolderGridController::requestBatchConversion() {

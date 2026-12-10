@@ -27,6 +27,8 @@ class MainWindowShell final : public QObject {
     // The window's tabs; the strip reads them and calls the invokables.
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY tabsChanged FINAL)
     Q_PROPERTY(int activeTab READ activeTab NOTIFY activeTabChanged FINAL)
+    Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY navigationChanged FINAL)
+    Q_PROPERTY(bool canGoForward READ canGoForward NOTIFY navigationChanged FINAL)
 
 public:
     using QObject::QObject;
@@ -58,11 +60,15 @@ public:
     void setTabManager(TabManager *tabs);
     [[nodiscard]] QVariantList tabs() const;
     [[nodiscard]] int activeTab() const;
+    [[nodiscard]] bool canGoBack() const;
+    [[nodiscard]] bool canGoForward() const;
     // The tab strip's intents; they go to the manager, whose signals come
     // back as tabsChanged()/activeTabChanged().
     Q_INVOKABLE void newTab();
     Q_INVOKABLE void closeTab(int index);
     Q_INVOKABLE void activateTab(int index);
+    // Opens path in a background tab, after the active one.
+    Q_INVOKABLE void openInNewTab(const QString &path);
 
 signals:
     void folderViewActiveChanged();
@@ -71,6 +77,7 @@ signals:
     void translucentWindowChanged();
     void tabsChanged();
     void activeTabChanged();
+    void navigationChanged();
     // Never emitted with an empty list.
     void urlsDropped(const QList<QUrl> &urls, QObject *source);
 

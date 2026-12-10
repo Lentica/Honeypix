@@ -92,7 +92,7 @@ constexpr EntrySpec kItems[] = {
     {.action = "renameFile", .text = QT_TRANSLATE_NOOP("ContextMenu", "Rename"),
      .icon = FluentIcon::Rename20, .requiresImage = true, .visibility = Visibility::InMore},
     {.action = "setWallpaper", .text = QT_TRANSLATE_NOOP("ContextMenu", "Set as wallpaper"),
-     .icon = FluentIcon::Wallpaper20, .requiresImage = true, .visibility = Visibility::InMore},
+     .icon = FluentIcon::Wallpaper20, .requiresImage = true},
     {.action = "print", .text = QT_TRANSLATE_NOOP("ContextMenu", "Print"),
      .icon = FluentIcon::Print20, .visibility = Visibility::InMore},
     {.kind = Kind::Separator, .visibility = Visibility::InMore},

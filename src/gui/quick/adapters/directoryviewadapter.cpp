@@ -6,6 +6,8 @@
 
 DirectoryViewAdapter::DirectoryViewAdapter(QObject *parent) : ThumbnailListModel(parent) {
     connect(this, &ThumbnailListModel::activated, this, &DirectoryViewAdapter::itemActivated);
+    connect(this, &ThumbnailListModel::activatedInNewTab, this,
+            &DirectoryViewAdapter::openInNewTabRequested);
     connect(this, &ThumbnailListModel::thumbnailsNeeded, this,
             &DirectoryViewAdapter::thumbnailsRequested);
     connect(this, &ThumbnailListModel::cachedThumbnailsNeeded, this,

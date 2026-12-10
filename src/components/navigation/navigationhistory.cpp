@@ -21,8 +21,11 @@ std::optional<QString> NavigationHistory::goBack(const QString &fromPath) {
     if (mBack.isEmpty())
         return std::nullopt;
     const QString target = mBack.takeLast();
-    if (!fromPath.isEmpty())
+    if (!fromPath.isEmpty()) {
         mForward.append(fromPath);
+        if (mForward.count() > kMaxEntries)
+            mForward.removeFirst();
+    }
     return target;
 }
 
@@ -30,8 +33,11 @@ std::optional<QString> NavigationHistory::goForward(const QString &fromPath) {
     if (mForward.isEmpty())
         return std::nullopt;
     const QString target = mForward.takeLast();
-    if (!fromPath.isEmpty())
+    if (!fromPath.isEmpty()) {
         mBack.append(fromPath);
+        if (mBack.count() > kMaxEntries)
+            mBack.removeFirst();
+    }
     return target;
 }
 

@@ -78,6 +78,9 @@ signals:
     void fileActivated(QString filePath);
     void filesActivated(QList<QString> filePaths, QString activePath);
     void dirActivated(QString dirPath);
+    // A directory was opened into a new tab (the middle button, the context
+    // menu). Files do not open in a new tab.
+    void dirActivatedInNewTab(QString dirPath);
     void draggedOut(QList<QString>);
     void droppedInto(QList<QString>, QString, Qt::DropAction);
     void backRequested();
@@ -104,6 +107,7 @@ private slots:
     void onFolderCoverResolved(FolderCoverResult result);
     void populateView();
     void onItemActivated(int absoluteIndex);
+    void onItemOpenedInNewTab(int absoluteIndex);
     void onOpenSelectedRequested();
     void onDraggedOut();
     void onDraggedOver(int index);

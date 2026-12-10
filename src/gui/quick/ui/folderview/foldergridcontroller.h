@@ -67,6 +67,8 @@ class FolderGridController : public QObject {
     Q_PROPERTY(MasonryTilesModel *tiles READ tiles CONSTANT FINAL)
     // Files wait in the batch converter (hidden by its "Add more" button).
     Q_PROPERTY(bool batchListPending READ batchListPending NOTIFY batchListPendingChanged FINAL)
+    // The current selection is a directory (enables "Open in new tab").
+    Q_PROPERTY(bool directorySelected READ directorySelected NOTIFY directorySelectedChanged FINAL)
 
 public:
     // Distance beyond the visible rows in which thumbnails are loaded
@@ -149,6 +151,13 @@ public:
     Q_INVOKABLE void drop(const QList<QUrl> &urls, QObject *source, int index, int action);
     // Context menu rows.
     Q_INVOKABLE void openSelected();
+    // The item under the pointer of a middle-button press, and the current
+    // selection from the context menu: a directory opens into a background
+    // tab (a file is ignored).
+    Q_INVOKABLE void openInNewTab(int index);
+    Q_INVOKABLE void openSelectedInNewTab();
+    // The current selection is a single directory (enables the menu row).
+    [[nodiscard]] bool directorySelected() const;
     Q_INVOKABLE void requestBatchConversion();
     Q_INVOKABLE void requestAddToBatch();
     // Black or white, whichever reads on background (unselected labels).
@@ -173,6 +182,7 @@ signals:
     void iconSizeChanged();
     void rubberBandChanged();
     void selectedImageCountChanged();
+    void directorySelectedChanged();
     void batchListPendingChanged();
     void masonryEnabledChanged();
     void masonryReadyChanged();
@@ -248,6 +258,7 @@ private:
     // Column of the item before Down moved into a shorter last row.
     int mShiftedColumn = -1;
     int mSelectedImageCount = 0;
+    bool mDirectorySelected = false;
     bool mBatchListPending = false;
     // Item under the pointer of the drag in progress, -1 for none.
     int mDragTarget = -1;

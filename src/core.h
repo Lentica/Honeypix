@@ -264,6 +264,9 @@ private slots:
     void createDirectory();
     void onDirectoryViewFileActivated(QString filePath);
     void onThumbPanelDirActivated(QString dirPath);
+    // A folder view folder opened into a background tab (middle click, the
+    // context menu): the tab loads when the user switches to it.
+    void openDirectoryInNewTab(const QString &dirPath);
     void onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath);
     // Opens the batch converter dialog once folderViewPresenter's background
     // scan (kicked off by showBatchConverter()) has expanded the current

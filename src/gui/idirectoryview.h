@@ -70,6 +70,8 @@ public:
     virtual void backRequested() = 0;
     virtual void forwardRequested() = 0;
     virtual void openSelectedRequested() {}
+    // An item was opened into a new tab (the middle button, the context menu).
+    virtual void openInNewTabRequested(int) {}
 };
 
 Q_DECLARE_INTERFACE(IDirectoryView, "IDirectoryView")

@@ -82,6 +82,8 @@ void MainWindowShell::setTabManager(TabManager *tabs) {
     connect(mTabs, &TabManager::changed, this, &MainWindowShell::tabsChanged);
     connect(mTabs, &TabManager::activeIndexChanged, this,
             &MainWindowShell::activeTabChanged);
+    connect(mTabs, &TabManager::navigationChanged, this,
+            &MainWindowShell::navigationChanged);
 }
 
 QVariantList MainWindowShell::tabs() const {
@@ -90,6 +92,14 @@ QVariantList MainWindowShell::tabs() const {
 
 int MainWindowShell::activeTab() const {
     return mTabs ? mTabs->activeIndex() : 0;
+}
+
+bool MainWindowShell::canGoBack() const {
+    return mTabs && mTabs->canGoBack();
+}
+
+bool MainWindowShell::canGoForward() const {
+    return mTabs && mTabs->canGoForward();
 }
 
 void MainWindowShell::newTab() {
@@ -105,4 +115,9 @@ void MainWindowShell::closeTab(int index) {
 void MainWindowShell::activateTab(int index) {
     if (mTabs)
         mTabs->activate(index);
+}
+
+void MainWindowShell::openInNewTab(const QString &path) {
+    if (mTabs && !path.isEmpty())
+        mTabs->addTabAt(path);
 }

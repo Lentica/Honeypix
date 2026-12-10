@@ -152,6 +152,8 @@ void DirectoryPresenter::setView(std::shared_ptr<IDirectoryView> _view) {
           SLOT(onDraggedOver(int)));
   connect(dynamic_cast<QObject *>(view.get()), SIGNAL(openSelectedRequested()), this,
           SLOT(onOpenSelectedRequested()));
+  connect(dynamic_cast<QObject *>(view.get()), SIGNAL(openInNewTabRequested(int)), this,
+          SLOT(onItemOpenedInNewTab(int)));
   connect(dynamic_cast<QObject *>(view.get()),
           SIGNAL(droppedInto(QList<QUrl>, QObject *, int, Qt::DropAction)), this,
           SLOT(onDroppedInto(QList<QUrl>, QObject *, int, Qt::DropAction)));
@@ -674,6 +676,15 @@ void DirectoryPresenter::onThumbnailCacheMissed(QString filePath, QSize targetSi
 
   view->clearThumbnailRequest(
       mShowDirs ? model->dirCount() + index : index, targetSize);
+}
+
+void DirectoryPresenter::onItemOpenedInNewTab(int absoluteIndex) {
+  if (!model || !mShowDirs)
+    return;
+  // Only directories have a tab of their own; an image already belongs to the
+  // folder the tab shows.
+  if (absoluteIndex >= 0 && absoluteIndex < model->dirCount())
+    emit dirActivatedInNewTab(model->dirPathAt(absoluteIndex));
 }
 
 void DirectoryPresenter::onItemActivated(int absoluteIndex) {

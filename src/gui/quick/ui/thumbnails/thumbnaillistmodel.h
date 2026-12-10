@@ -280,6 +280,9 @@ public:
     void restoreOffset(qreal offset);
     // Activates the item (Enter in the folder grid).
     void activate(int index);
+    // The item was opened into a new tab (the middle button, or the context
+    // menu): the presenter resolves it like activate().
+    void activateInNewTab(int index);
     // The right button moved far enough since its press to scroll to an end.
     [[nodiscard]] bool gestureActive() const;
 
@@ -320,6 +323,9 @@ signals:
     // Cancels pending requests for items that left the preload range.
     void thumbnailsCancelled(const QList<ThumbnailItemRequest> &requests);
     void activated(int index);
+    // An item was opened into a new tab (the middle button, or the context
+    // menu); carries the same index as activated().
+    void activatedInNewTab(int index);
     void dragOutRequested();
     void backNavigationRequested();
     void forwardNavigationRequested();

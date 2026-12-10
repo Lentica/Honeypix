@@ -112,6 +112,58 @@ private slots:
     QCOMPARE(tabs.tabs().at(1).toMap().value(QStringLiteral("title")).toString(),
              QStringLiteral("holiday"));
   }
+
+  void aBackgroundTabDoesNotBecomeActive() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/pics");
+
+    QSignalSpy aboutToChange(&tabs, &TabManager::activeAboutToChange);
+    QSignalSpy activeChanged(&tabs, &TabManager::activeChanged);
+    const int index = tabs.addTabAt(QStringLiteral("C:/pics/holiday"));
+
+    QCOMPARE(index, 1);
+    QCOMPARE(tabs.count(), 2);
+    QCOMPARE(tabs.activeIndex(), 0);
+    QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/pics"));
+    QCOMPARE(tabs.tabs().at(1).toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("holiday"));
+    QCOMPARE(tabs.tabs().at(1).toMap().value(QStringLiteral("active")).toBool(), false);
+    QCOMPARE(aboutToChange.count(), 0);
+    QCOMPARE(activeChanged.count(), 0);
+  }
+
+  // Navigating in the active tab updates its title without a tab switch.
+  void sessionChangedRefreshesTheTitle() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/pics");
+    QSignalSpy changed(&tabs, &TabManager::changed);
+
+    tabs.active().directoryPath = QStringLiteral("C:/pics/holiday/more");
+    tabs.sessionChanged();
+
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(tabs.tabs().at(0).toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("more"));
+  }
+
+  // The strip's Back/Forward buttons follow the active tab's history.
+  void navigationAvailabilityFollowsTheActiveHistory() {
+    TabManager tabs;
+    QSignalSpy availability(&tabs, &TabManager::navigationChanged);
+    QVERIFY(!tabs.canGoBack());
+    QVERIFY(!tabs.canGoForward());
+
+    tabs.active().history.record(QStringLiteral("C:/pics"));
+    tabs.sessionChanged();
+    QVERIFY(availability.count() >= 1);
+    QVERIFY(tabs.canGoBack());
+    QVERIFY(!tabs.canGoForward());
+
+    // Another tab has its own, empty, history.
+    tabs.addTabAfter();
+    QVERIFY(!tabs.canGoBack());
+    QVERIFY(!tabs.canGoForward());
+  }
 };
 
 int runTabManagerTests(int argc, char **argv) {

@@ -34,6 +34,8 @@ Item {
         glyph: FluentIcons.ArrowPrevious20
         glyphColor: Theme.tokens.iconOnChrome
         size: root.barHeight
+        enabled: root.shell.canGoBack
+        opacity: enabled ? 1 : 0.35
         anchors.left: parent.left
         anchors.leftMargin: root.edgeMargin
         anchors.verticalCenter: parent.verticalCenter
@@ -46,6 +48,8 @@ Item {
         glyph: FluentIcons.ArrowNext20
         glyphColor: Theme.tokens.iconOnChrome
         size: root.barHeight
+        enabled: root.shell.canGoForward
+        opacity: enabled ? 1 : 0.35
         anchors.left: backButton.right
         anchors.verticalCenter: parent.verticalCenter
         onClicked: Actions.invoke("folderForward")
@@ -125,7 +129,15 @@ Item {
 
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: root.shell.activateTab(tabItem.index)
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onClicked: mouse => {
+                            // Like Explorer and Edge: the left button selects,
+                            // the middle button closes.
+                            if (mouse.button === Qt.MiddleButton)
+                                root.shell.closeTab(tabItem.index);
+                            else
+                                root.shell.activateTab(tabItem.index);
+                        }
                     }
 
                     OverlayHeaderButton {

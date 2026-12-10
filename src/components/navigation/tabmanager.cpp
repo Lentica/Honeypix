@@ -22,6 +22,14 @@ const QVariantList &TabManager::tabs() const {
     return mTabs;
 }
 
+bool TabManager::canGoBack() const {
+    return mSessions.at(mActive).history.canGoBack();
+}
+
+bool TabManager::canGoForward() const {
+    return mSessions.at(mActive).history.canGoForward();
+}
+
 TabSession &TabManager::active() {
     return mSessions[mActive];
 }
@@ -53,6 +61,7 @@ void TabManager::setActiveIndex(int index, bool loadTheSession) {
     rebuild();
     emit activeIndexChanged();
     emit changed();
+    emit navigationChanged();
     if (loadTheSession)
         emit activeChanged(mActive);
 }
@@ -68,6 +77,24 @@ int TabManager::addTabAfter(int index) {
     return addSession(session, index);
 }
 
+int TabManager::addTabAt(const QString &path) {
+    TabSession session;
+    session.directoryPath = path;
+    session.viewMode = active().viewMode;
+    // Background tab: it becomes active only when the user picks it.
+    const int pos = mActive + 1;
+    mSessions.insert(pos, session);
+    rebuild();
+    emit changed();
+    return pos;
+}
+
+void TabManager::sessionChanged() {
+    rebuild();
+    emit changed();
+    emit navigationChanged();
+}
+
 int TabManager::addSession(const TabSession &session, int index) {
     const int pos = (index < 0 || index >= count()) ? mActive + 1 : index + 1;
     emit activeAboutToChange();
@@ -76,6 +103,7 @@ int TabManager::addSession(const TabSession &session, int index) {
     rebuild();
     emit changed();
     emit activeIndexChanged();
+    emit navigationChanged();
     emit activeChanged(mActive);
     return pos;
 }
@@ -89,6 +117,7 @@ void TabManager::close(int index) {
         mSessions[0] = TabSession{};
         rebuild();
         emit changed();
+        emit navigationChanged();
         emit activeChanged(0);
         return;
     }
@@ -103,6 +132,7 @@ void TabManager::close(int index) {
     rebuild();
     emit changed();
     emit activeIndexChanged();
+    emit navigationChanged();
     if (closedActive)
         emit activeChanged(mActive);
 }
