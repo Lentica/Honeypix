@@ -32,6 +32,32 @@ Item {
         y: root.height + StyleConstants.toolTipOffset
     }
 
+    // Keeps the active tab in view (Edge does the same): with more tabs than
+    // fit, activating one from the keyboard would otherwise leave it off
+    // screen.
+    function ensureActiveVisible() {
+        let index = -1;
+        for (let i = 0; i < root.shell.tabs.length; ++i) {
+            if (root.shell.tabs[i].active) {
+                index = i;
+                break;
+            }
+        }
+        const tab = index >= 0 ? tabsRow.children[index] : null;
+        if (!tab)
+            return;
+        if (tab.x < strip.contentX)
+            strip.contentX = tab.x;
+        else if (tab.x + tab.width > strip.contentX + strip.width)
+            strip.contentX = tab.x + tab.width - strip.width;
+    }
+
+    Connections {
+        target: root.shell
+
+        function onTabsChanged() { root.ensureActiveVisible(); }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Theme.tokens.surfaceChrome

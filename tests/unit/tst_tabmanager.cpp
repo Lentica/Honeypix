@@ -180,7 +180,7 @@ private slots:
     tabs.activate(1);
     QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/b"));
     QCOMPARE(tabs.active().currentFilePath, QStringLiteral("C:/b/pic.png"));
-    QCOMPARE(tabs.active().viewMode, MODE_DOCUMENT);
+    QCOMPARE(int(tabs.active().viewMode), int(MODE_DOCUMENT));
   }
 
   void aClosedTabReopensAtItsOldPosition() {
