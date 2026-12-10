@@ -989,6 +989,9 @@ void Core::snapshotActiveSession() {
 
 void Core::onActiveTabChanged(int) {
   const TabSession &session = ui.tabs.active();
+  // A slideshow belongs to the tab that started it; it must not keep
+  // navigating the images of the tab the user just switched to.
+  stopSlideshow();
   if (session.directoryPath.isEmpty()) {
     // The last tab was closed: it is emptied, so it falls back to the default
     // folder instead of keeping the closed tab's picture.
@@ -1033,8 +1036,12 @@ void Core::onActiveTabChanged(int) {
     } else {
       ui.viewMode.enableDocumentView();
       if (session.currentFilePath.isEmpty()) {
-        m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
+        // The folder is already scanned, so no onModelLoaded() will come to
+        // consume FirstImage: show the first image now.
+        m_pendingDocumentLoad = PendingDocumentLoad::None;
         m_pendingDocumentPath.clear();
+        if (model->fileCount() > 0)
+          loadFileIndex(0, false, settings->usePreloader());
       } else if (model->containsFile(session.currentFilePath)) {
         loadFileIndex(model->indexOfFile(session.currentFilePath), false,
                       settings->usePreloader());
