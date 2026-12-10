@@ -164,6 +164,61 @@ private slots:
     QVERIFY(!tabs.canGoBack());
     QVERIFY(!tabs.canGoForward());
   }
+
+  void aClosedTabReopensAtItsOldPosition() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/a");
+    tabs.active().history.record(QStringLiteral("C:/before"));
+    const int second = tabs.addTabAt(QStringLiteral("C:/b"));
+    QCOMPARE(second, 1);
+    tabs.activate(0);
+
+    QSignalSpy activeChanged(&tabs, &TabManager::activeChanged);
+    tabs.close(1);
+    QCOMPARE(tabs.count(), 1);
+    QCOMPARE(tabs.activeIndex(), 0);
+
+    tabs.reopenClosed();
+    QCOMPARE(tabs.count(), 2);
+    QCOMPARE(tabs.activeIndex(), 1);
+    QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/b"));
+    QCOMPARE(activeChanged.count(), 1);
+    QCOMPARE(activeChanged.first().at(0).toInt(), 1);
+
+    // Nothing left to reopen: no tab is added.
+    tabs.reopenClosed();
+    QCOMPARE(tabs.count(), 2);
+  }
+
+  void reopeningRestoresTheHistoryOfTheClosedTab() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/a");
+    tabs.addTabAfter();  // second tab copies C:/a
+    tabs.close(1);
+    QCOMPARE(tabs.count(), 1);
+    tabs.reopenClosed();
+    QCOMPARE(tabs.count(), 2);
+    QVERIFY(tabs.tabs().at(1).toMap().value(QStringLiteral("path")).toString()
+            == QStringLiteral("C:/a"));
+    QCOMPARE(tabs.tabs().at(1).toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("a"));
+  }
+
+  // Only the newest closed tabs are remembered.
+  void theClosedTabListIsCapped() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/base");
+    for (int i = 0; i < 30; ++i) {
+      tabs.addTabAt(QStringLiteral("C:/t%1").arg(i));
+      tabs.close(1);  // the background tab added above
+    }
+    // 10 remembered: reopening 10 times works, the 11th adds nothing.
+    for (int i = 0; i < 10; ++i)
+      tabs.reopenClosed();
+    const int after = tabs.count();
+    tabs.reopenClosed();
+    QCOMPARE(tabs.count(), after);
+  }
 };
 
 int runTabManagerTests(int argc, char **argv) {

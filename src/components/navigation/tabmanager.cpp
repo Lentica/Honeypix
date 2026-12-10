@@ -1,5 +1,6 @@
 #include "tabmanager.h"
 
+#include <QDir>
 #include <QFileInfo>
 #include <QVariantMap>
 
@@ -44,9 +45,16 @@ void TabManager::rebuild() {
         const QString &path = mSessions.at(i).directoryPath;
         QVariantMap entry;
         // The folder or archive name; the strip shows its own label for an
-        // empty title (a tab that has not been navigated).
-        entry.insert(QStringLiteral("title"),
-                     path.isEmpty() ? QString() : QFileInfo(path).fileName());
+        // empty title (a tab that has not been navigated). A drive root has
+        // no file name, so it shows the drive itself ("C:\").
+        QString title;
+        if (!path.isEmpty()) {
+            QDir dir(path);
+            title = dir.isRoot() ? QDir::toNativeSeparators(dir.absolutePath())
+                                 : QFileInfo(path).fileName();
+        }
+        entry.insert(QStringLiteral("title"), title);
+        entry.insert(QStringLiteral("path"), path);
         entry.insert(QStringLiteral("active"), i == mActive);
         mTabs.append(entry);
     }
@@ -95,6 +103,28 @@ void TabManager::sessionChanged() {
     emit navigationChanged();
 }
 
+void TabManager::rememberClosed(const TabSession &session, int index) {
+    mClosedTabs.append(ClosedTab{.session = session, .index = index});
+    while (mClosedTabs.size() > kMaxClosedTabs)
+        mClosedTabs.removeFirst();
+}
+
+void TabManager::reopenClosed() {
+    if (mClosedTabs.isEmpty())
+        return;
+    const ClosedTab closed = mClosedTabs.takeLast();
+    // The old position may no longer exist; append at the end then.
+    const int pos = std::clamp(closed.index, 0, count());
+    emit activeAboutToChange();
+    mSessions.insert(pos, closed.session);
+    mActive = pos;
+    rebuild();
+    emit changed();
+    emit activeIndexChanged();
+    emit navigationChanged();
+    emit activeChanged(mActive);
+}
+
 int TabManager::addSession(const TabSession &session, int index) {
     const int pos = (index < 0 || index >= count()) ? mActive + 1 : index + 1;
     emit activeAboutToChange();
@@ -113,6 +143,7 @@ void TabManager::close(int index) {
         return;
     if (count() == 1) {
         // The last tab cannot be closed; it is emptied instead.
+        rememberClosed(mSessions.at(0), 0);
         emit activeAboutToChange();
         mSessions[0] = TabSession{};
         rebuild();
@@ -122,6 +153,7 @@ void TabManager::close(int index) {
         return;
     }
     const bool closedActive = (index == mActive);
+    rememberClosed(mSessions.at(index), index);
     if (closedActive)
         emit activeAboutToChange();
     mSessions.removeAt(index);

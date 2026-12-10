@@ -2508,7 +2508,8 @@ bool Core::setDirectory(QString path) {
     state.directoryPath = path;
     // The tab's title and its history availability follow the navigation
     // (the strip re-reads them; no tab switch needed).
-    ui.tabs.active().directoryPath = path;
+    if (ui.tabs.active().directoryPath != path)
+      ui.tabs.active().directoryPath = path;
     ui.tabs.sessionChanged();
   }
   return true;
@@ -2823,6 +2824,10 @@ void Core::onModelItemReady(std::shared_ptr<Image> img, const QString &path) {
 void Core::modelDelayLoad() {
   model->setDirectory(state.directoryPath);
   ui.shell.setDirectoryPath(state.directoryPath);
+  // The deferred load still moved this tab to another folder: its title and
+  // history availability must follow (setDirectory() is what normally does it).
+  ui.tabs.active().directoryPath = state.directoryPath;
+  ui.tabs.sessionChanged();
   pendingModelImageSync = true;
 }
 

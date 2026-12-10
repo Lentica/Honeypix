@@ -67,8 +67,6 @@ public:
     Q_INVOKABLE void newTab();
     Q_INVOKABLE void closeTab(int index);
     Q_INVOKABLE void activateTab(int index);
-    // Opens path in a background tab, after the active one.
-    Q_INVOKABLE void openInNewTab(const QString &path);
 
 signals:
     void folderViewActiveChanged();

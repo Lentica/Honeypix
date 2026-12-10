@@ -116,8 +116,3 @@ void MainWindowShell::activateTab(int index) {
     if (mTabs)
         mTabs->activate(index);
 }
-
-void MainWindowShell::openInNewTab(const QString &path) {
-    if (mTabs && !path.isEmpty())
-        mTabs->addTabAt(path);
-}

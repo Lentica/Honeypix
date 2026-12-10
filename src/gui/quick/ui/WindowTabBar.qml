@@ -84,6 +84,14 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentWidth > width
 
+        // The wheel scrolls the tabs sideways when they do not fit.
+        WheelHandler {
+            onWheel: event => {
+                const maxX = Math.max(0, strip.contentWidth - strip.width);
+                strip.contentX = Math.max(0, Math.min(maxX, strip.contentX - event.angleDelta.y));
+            }
+        }
+
         Row {
             id: tabsRow
 
@@ -140,6 +148,14 @@ Item {
                         }
                     }
 
+                    // The full path, when the title is elided or is a folder
+                    // name that could be anywhere.
+                    ToolTip {
+                        visible: tabMouse.containsMouse && tabItem.modelData.path.length > 0
+                        text: tabItem.modelData.path
+                        y: tabItem.height + StyleConstants.toolTipOffset
+                    }
+
                     OverlayHeaderButton {
                         id: closeButton
 
@@ -149,7 +165,8 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: tabMouse.containsMouse || tabItem.selected
+                        visible: root.shell.tabs.length > 1
+                                 && (tabMouse.containsMouse || tabItem.selected)
                         onClicked: root.shell.closeTab(tabItem.index)
                     }
                 }

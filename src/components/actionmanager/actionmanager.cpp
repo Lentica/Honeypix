@@ -125,6 +125,9 @@ void ActionManager::initDefaults() {
   // context menu.
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+T", "newTab");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+W", "closeTab");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+" +
+                                     InputMap::keyNameShift() + "+T",
+                                 "reopenTab");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+Tab", "nextTab");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+" +
                                      InputMap::keyNameShift() + "+Tab",

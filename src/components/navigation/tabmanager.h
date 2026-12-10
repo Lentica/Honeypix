@@ -46,6 +46,9 @@ public:
     // Adds a background tab after the active one showing path, without
     // activating it: it loads when the user switches to it. Returns its index.
     int addTabAt(const QString &path);
+    // Reopens the last closed tab at its old position, and activates it.
+    // Nothing happens when no tab was closed yet.
+    void reopenClosed();
     // The active tab navigated or its history changed: the strip re-reads the
     // titles and the navigation availability.
     void sessionChanged();
@@ -71,8 +74,17 @@ signals:
 private:
     void rebuild();
     void setActiveIndex(int index, bool loadTheSession);
+    // Remembers a closed tab for reopenClosed(); keeps the newest entries.
+    void rememberClosed(const TabSession &session, int index);
+
+    struct ClosedTab {
+        TabSession session;
+        int index = 0;
+    };
+    static constexpr int kMaxClosedTabs = 10;
 
     QList<TabSession> mSessions;
+    QList<ClosedTab> mClosedTabs;
     QVariantList mTabs;
     int mActive = 0;
 };

@@ -170,6 +170,8 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
                    [this]() { mTabs.addTabAfter(); });
   QObject::connect(&mActionManager, &ActionManager::closeTab, &mWindowShell,
                    [this]() { mTabs.close(mTabs.activeIndex()); });
+  QObject::connect(&mActionManager, &ActionManager::reopenTab, &mWindowShell,
+                   [this]() { mTabs.reopenClosed(); });
   QObject::connect(&mActionManager, &ActionManager::nextTab, &mWindowShell,
                    [this]() {
                      if (mTabs.count() > 1)

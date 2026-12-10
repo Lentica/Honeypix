@@ -156,6 +156,7 @@ signals:
     void folderLastItem();
     void newTab();
     void closeTab();
+    void reopenTab();
     void nextTab();
     void previousTab();
 };
