@@ -55,8 +55,12 @@ Item {
     Connections {
         target: root.shell
 
-        function onTabsChanged() { root.ensureActiveVisible(); }
+        // Only a tab change scrolls it into view: navigating inside the active
+        // tab must not undo a manual scroll of the strip.
+        function onActiveTabChanged() { root.ensureActiveVisible(); }
     }
+
+    Component.onCompleted: root.ensureActiveVisible()
 
     Rectangle {
         anchors.fill: parent
@@ -118,6 +122,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentWidth > width
+        // A narrower window may hide the active tab.
+        onWidthChanged: root.ensureActiveVisible()
 
         // The wheel scrolls the tabs sideways when they do not fit.
         WheelHandler {
