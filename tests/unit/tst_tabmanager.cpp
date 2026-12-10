@@ -189,6 +189,9 @@ private slots:
     tabs.active().history.record(QStringLiteral("C:/before"));
     const int second = tabs.addTabAt(QStringLiteral("C:/b"));
     QCOMPARE(second, 1);
+    // Give the second tab a history of its own, to see it come back too.
+    tabs.activate(1);
+    tabs.active().history.record(QStringLiteral("C:/b-origin"));
     tabs.activate(0);
 
     QSignalSpy activeChanged(&tabs, &TabManager::activeChanged);
@@ -200,6 +203,7 @@ private slots:
     QCOMPARE(tabs.count(), 2);
     QCOMPARE(tabs.activeIndex(), 1);
     QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/b"));
+    QVERIFY(tabs.canGoBack());
     QCOMPARE(activeChanged.count(), 1);
     QCOMPARE(activeChanged.first().at(0).toInt(), 1);
 

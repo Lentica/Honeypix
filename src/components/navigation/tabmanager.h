@@ -17,7 +17,8 @@ class TabManager : public QObject {
     Q_PROPERTY(int count READ count NOTIFY changed FINAL)
     Q_PROPERTY(int activeIndex READ activeIndex NOTIFY activeIndexChanged FINAL)
     // One map per tab: {"title": QString (the folder or archive name, empty
-    // for a new tab), "active": bool}.
+    // for a new tab), "path": QString (its full path, for the tooltip),
+    // "active": bool}.
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY changed FINAL)
     // Whether the active tab's history has an entry to step to.
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY navigationChanged FINAL)
