@@ -1003,6 +1003,13 @@ void Core::onActiveTabChanged(int) {
   }
 
   blockHistory = true;
+  // An archive tab follows the "open archives in folder view" setting, as
+  // loadPath() does; otherwise the tab's own mode decides.
+  const bool archiveAsDocument =
+      !settings->openArchivesInFolderView()
+      && QFileInfo(session.directoryPath).isFile()
+      && ArchiveVfs::isArchiveFile(session.directoryPath);
+  const bool folderMode = session.viewMode == MODE_FOLDERVIEW && !archiveAsDocument;
   if (model->directoryPath() != session.directoryPath) {
     // The other tab's folder: scanning is asynchronous, so the image is
     // restored once the scan finishes (onModelLoaded()).
@@ -1015,7 +1022,7 @@ void Core::onActiveTabChanged(int) {
       loadDefaultPath();
       return;
     }
-    if (session.viewMode == MODE_FOLDERVIEW) {
+    if (folderMode) {
       ui.viewMode.enableFolderView();
       if (!session.currentFilePath.isEmpty())
         pendingFolderViewSelectPath = session.currentFilePath;
@@ -1029,7 +1036,7 @@ void Core::onActiveTabChanged(int) {
   } else {
     // The model already holds this folder (the two tabs share it): restore
     // the mode and the image now, without waiting for a scan.
-    if (session.viewMode == MODE_FOLDERVIEW) {
+    if (folderMode) {
       ui.viewMode.enableFolderView();
       if (!session.currentFilePath.isEmpty())
         folderViewPresenter.selectAndFocus(session.currentFilePath);

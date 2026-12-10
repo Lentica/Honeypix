@@ -175,11 +175,14 @@ Item {
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         onClicked: mouse => {
                             // Like Explorer and Edge: the left button selects,
-                            // the middle button closes.
-                            if (mouse.button === Qt.MiddleButton)
-                                root.shell.closeTab(tabItem.index);
-                            else
+                            // the middle button closes (the last tab has no
+                            // close button and is not closed this way either).
+                            if (mouse.button === Qt.MiddleButton) {
+                                if (root.shell.tabs.length > 1)
+                                    root.shell.closeTab(tabItem.index);
+                            } else {
                                 root.shell.activateTab(tabItem.index);
+                            }
                         }
                         onContainsMouseChanged: {
                             if (containsMouse)
