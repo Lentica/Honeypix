@@ -79,8 +79,9 @@ signals:
     void filesActivated(QList<QString> filePaths, QString activePath);
     void dirActivated(QString dirPath);
     // A directory was opened into a new tab (the middle button, the context
-    // menu). Files do not open in a new tab.
+    // menu). A file opens into a new tab showing that image.
     void dirActivatedInNewTab(QString dirPath);
+    void fileActivatedInNewTab(QString dirPath, QString filePath);
     void draggedOut(QList<QString>);
     void droppedInto(QList<QString>, QString, Qt::DropAction);
     void backRequested();

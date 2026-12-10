@@ -85,10 +85,16 @@ int TabManager::addTabAfter(int index) {
     return addSession(session, index);
 }
 
-int TabManager::addTabAt(const QString &path) {
+int TabManager::addTabAt(const QString &path, const QString &filePath) {
     TabSession session;
     session.directoryPath = path;
-    session.viewMode = active().viewMode;
+    if (filePath.isEmpty()) {
+        session.viewMode = active().viewMode;
+    } else {
+        // An image of that folder: the new tab opens it in the document view.
+        session.currentFilePath = filePath;
+        session.viewMode = MODE_DOCUMENT;
+    }
     // Background tab: it becomes active only when the user picks it.
     const int pos = mActive + 1;
     mSessions.insert(pos, session);

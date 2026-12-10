@@ -230,8 +230,9 @@ FocusScope {
         onContainsMouseChanged: root.updateHoveredIndex()
         onPressed: mouse => {
             root.forceActiveFocus(Qt.MouseFocusReason);
-            // A middle click on a folder opens it in a tab without leaving
-            // this one; on the background it keeps toggling the folder view.
+            // A middle click on a folder or an image opens it in a tab without
+            // leaving this one; on the background it keeps toggling the folder
+            // view.
             if (mouse.button === Qt.MiddleButton) {
                 const index = root.itemAt(mouse.x, mouse.y);
                 if (index >= 0)
@@ -350,7 +351,10 @@ FocusScope {
         MenuRow {
             text: qsTr("Open in new tab")
             glyph: FluentIcons.Folder20
+            // One folder opens a tab of its own; one image opens a tab showing
+            // that image.
             enabled: root.controller.directorySelected
+                     || root.controller.selectedImageCount === 1
             onTriggered: Qt.callLater(root.controller.openSelectedInNewTab)
         }
         MenuRow {

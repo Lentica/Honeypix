@@ -45,7 +45,9 @@ public:
     int addSession(const TabSession &session, int index = -1);
     // Adds a background tab after the active one showing path, without
     // activating it: it loads when the user switches to it. Returns its index.
-    int addTabAt(const QString &path);
+    // With a filePath the tab shows that image of the folder in the document
+    // view; without one it copies the active tab's view mode.
+    int addTabAt(const QString &path, const QString &filePath = QString());
     // Reopens the last closed tab at its old position, and activates it.
     // Nothing happens when no tab was closed yet.
     void reopenClosed();

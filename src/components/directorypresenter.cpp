@@ -681,10 +681,13 @@ void DirectoryPresenter::onThumbnailCacheMissed(QString filePath, QSize targetSi
 void DirectoryPresenter::onItemOpenedInNewTab(int absoluteIndex) {
   if (!model || !mShowDirs)
     return;
-  // Only directories have a tab of their own; an image already belongs to the
-  // folder the tab shows.
-  if (absoluteIndex >= 0 && absoluteIndex < model->dirCount())
+  if (absoluteIndex < 0)
+    return;
+  if (absoluteIndex < model->dirCount())
     emit dirActivatedInNewTab(model->dirPathAt(absoluteIndex));
+  else
+    emit fileActivatedInNewTab(model->directoryPath(),
+                               model->filePathAt(absoluteIndex - model->dirCount()));
 }
 
 void DirectoryPresenter::onItemActivated(int absoluteIndex) {

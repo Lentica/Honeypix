@@ -649,6 +649,8 @@ void Core::connectComponents() {
           &Core::loadPath);
   connect(&folderViewPresenter, &DirectoryPresenter::dirActivatedInNewTab, this,
           &Core::openDirectoryInNewTab);
+  connect(&folderViewPresenter, &DirectoryPresenter::fileActivatedInNewTab, this,
+          &Core::openFileInNewTab);
   connect(&folderViewPresenter, &DirectoryPresenter::backRequested, this,
           &Core::historyBack);
   connect(&folderViewPresenter, &DirectoryPresenter::forwardRequested, this,
@@ -1001,7 +1003,15 @@ void Core::onActiveTabChanged(int) {
   if (model->directoryPath() != session.directoryPath) {
     // The other tab's folder: scanning is asynchronous, so the image is
     // restored once the scan finishes (onModelLoaded()).
-    setDirectory(session.directoryPath);
+    if (!setDirectory(session.directoryPath)) {
+      // The folder is gone (deleted, or an unmounted drive): fall back to the
+      // default folder instead of leaving the tab pointing nowhere.
+      ui.tabs.active().directoryPath.clear();
+      ui.tabs.sessionChanged();
+      blockHistory = false;
+      loadDefaultPath();
+      return;
+    }
     if (session.viewMode == MODE_FOLDERVIEW) {
       ui.viewMode.enableFolderView();
       if (!session.currentFilePath.isEmpty())
@@ -1043,6 +1053,15 @@ void Core::openDirectoryInNewTab(const QString &dirPath) {
   if (dirPath.isEmpty())
     return;
   ui.tabs.addTabAt(QDir::cleanPath(QDir::fromNativeSeparators(dirPath)));
+}
+
+void Core::openFileInNewTab(const QString &dirPath, const QString &filePath) {
+  if (dirPath.isEmpty() || filePath.isEmpty())
+    return;
+  // The tab shows that image of the folder, in the document view, and is
+  // loaded when the user switches to it.
+  ui.tabs.addTabAt(QDir::cleanPath(QDir::fromNativeSeparators(dirPath)),
+                   filePath);
 }
 
 void Core::onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath) {
@@ -2495,8 +2514,7 @@ bool Core::loadPath(QString path) {
 
 bool Core::setDirectory(QString path) {
   if (model->directoryPath() != path) {
-    if (!blockHistory)
-      history().record(model->directoryPath());
+    const QString previous = model->directoryPath();
     this->reset();
     const bool isArchive = !path.isEmpty() && ArchiveVfs::isArchiveFile(path) && QFileInfo(path).isFile();
     const bool ok = isArchive ? model->setArchive(path) : model->setDirectory(path);
@@ -2504,6 +2522,10 @@ bool Core::setDirectory(QString path) {
       ui.notifications.showError(tr("Could not load folder: ") + path);
       return false;
     }
+    // Only a folder that actually loaded enters the history, so Back never
+    // lands on the folder that just failed.
+    if (!blockHistory)
+      history().record(previous);
     ui.shell.setDirectoryPath(path);
     state.directoryPath = path;
     // The tab's title and its history availability follow the navigation

@@ -165,6 +165,24 @@ private slots:
     QVERIFY(!tabs.canGoForward());
   }
 
+  void anImageOpensInItsOwnTabShowingThatImage() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/a");
+    tabs.active().viewMode = MODE_FOLDERVIEW;
+
+    const int index = tabs.addTabAt(QStringLiteral("C:/b"),
+                                   QStringLiteral("C:/b/pic.png"));
+    QCOMPARE(index, 1);
+    QCOMPARE(tabs.activeIndex(), 0);  // background tab
+    QCOMPARE(tabs.tabs().at(1).toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("b"));
+
+    tabs.activate(1);
+    QCOMPARE(tabs.active().directoryPath, QStringLiteral("C:/b"));
+    QCOMPARE(tabs.active().currentFilePath, QStringLiteral("C:/b/pic.png"));
+    QCOMPARE(tabs.active().viewMode, MODE_DOCUMENT);
+  }
+
   void aClosedTabReopensAtItsOldPosition() {
     TabManager tabs;
     tabs.active().directoryPath = QStringLiteral("C:/a");
