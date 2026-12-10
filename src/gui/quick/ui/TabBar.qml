@@ -14,8 +14,7 @@ import wynpix.style
 // The strip is hidden in fullscreen (Main.qml decides).
 Item {
     id: root
-
-    required property MainWindowShell shell
+    property MainWindowShell shell
 
     readonly property int barHeight: 32
     readonly property int tabWidth: 190
