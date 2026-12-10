@@ -62,7 +62,7 @@ ApplicationWindow {
 
     // The window's tab strip, above both the viewer and the folder view.
     // Hidden in fullscreen, where the image owns every pixel.
-    TabBar {
+    WindowTabBar {
         id: tabBar
 
         anchors.top: parent.top

@@ -54,7 +54,7 @@ Item {
     OverlayHeaderButton {
         id: newTabButton
 
-        glyph: FluentIcons.Add20
+        glyph: FluentIcons.Add16
         glyphColor: Theme.tokens.iconOnChrome
         size: root.barHeight
         anchors.right: parent.right

@@ -156,7 +156,7 @@ qt_add_qml_module(wynpix_ui
         ShortcutCaptureField.qml
         ShortcutCreatorDialog.qml
         SidePanel.qml
-        TabBar.qml
+        WindowTabBar.qml
         TextInputDialog.qml
         ThumbnailStrip.qml
         ThumbnailWidget.qml
