@@ -20,8 +20,17 @@ Item {
     readonly property int tabWidth: 190
     readonly property int tabSpacing: 2
     readonly property int edgeMargin: 4
+    // The path of the tab under the mouse, for the tooltip below the strip
+    // (a tooltip inside a tab would be clipped by the strip's Flickable).
+    property string hoveredPath
 
     implicitHeight: barHeight
+
+    ToolTip {
+        visible: root.hoveredPath.length > 0
+        text: root.hoveredPath
+        y: root.height + StyleConstants.toolTipOffset
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -146,14 +155,12 @@ Item {
                             else
                                 root.shell.activateTab(tabItem.index);
                         }
-                    }
-
-                    // The full path, when the title is elided or is a folder
-                    // name that could be anywhere.
-                    ToolTip {
-                        visible: tabMouse.containsMouse && tabItem.modelData.path.length > 0
-                        text: tabItem.modelData.path
-                        y: tabItem.height + StyleConstants.toolTipOffset
+                        onContainsMouseChanged: {
+                            if (containsMouse)
+                                root.hoveredPath = tabItem.modelData.path;
+                            else if (root.hoveredPath === tabItem.modelData.path)
+                                root.hoveredPath = "";
+                        }
                     }
 
                     OverlayHeaderButton {
