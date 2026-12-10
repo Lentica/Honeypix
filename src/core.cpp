@@ -2533,6 +2533,9 @@ bool Core::setDirectory(QString path) {
     const bool isArchive = !path.isEmpty() && ArchiveVfs::isArchiveFile(path) && QFileInfo(path).isFile();
     const bool ok = isArchive ? model->setArchive(path) : model->setDirectory(path);
     if (!ok) {
+      // state.directoryPath was already moved to path by the caller; put it
+      // back with the folder that is still shown.
+      state.directoryPath = previous;
       ui.notifications.showError(tr("Could not load folder: ") + path);
       return false;
     }
