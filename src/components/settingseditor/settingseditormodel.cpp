@@ -292,13 +292,19 @@ QString SettingsEditorModel::aboutText() {
         "SettingsDialog",
         "This is a fast and easy to use image viewer\n"
         "\n"
-        "**Github page:** [https://github.com/hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix)\n"
+        "Honeypix is a fork of [Wynpix](https://github.com/hadooooouken/wynpix) "
+        "by [hadooooouken](https://github.com/hadooooouken), which continues "
+        "[qimgv](https://github.com/easymodo/qimgv) by "
+        "[easymodo](https://github.com/easymodo). All credit for the application "
+        "itself goes to them.\n"
         "\n"
-        "**Developer:** [hadooooouken](https://github.com/hadoooooouken)\n"
+        "**Fork page:** [https://github.com/Lentica/Honeypix](https://github.com/Lentica/Honeypix)\n"
         "\n"
-        "Wynpix is licensed under [GNU GPL Version 3](https://www.gnu.org/licenses/gpl-3.0.en.html)\n"
+        "**Fork maintainer:** [Lentica](https://github.com/Lentica)\n"
         "\n"
-        "Report any issues / request features [here](https://github.com/hadoooooouken/wynpix/issues)\n")));
+        "Licensed under [GNU GPL Version 3](https://www.gnu.org/licenses/gpl-3.0.en.html)\n"
+        "\n"
+        "Report any issues / request features [here](https://github.com/Lentica/Honeypix/issues)\n")));
 }
 
 QString SettingsEditorModel::applicationVersion() {
