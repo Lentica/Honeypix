@@ -8,7 +8,7 @@ SettingsPage {
 
     required property SettingsEditorModel editor
 
-    title: qsTranslate("SettingsDialog", "About Wynpix")
+    title: qsTranslate("SettingsDialog", "About Honeypix")
 
     Label {
         Layout.fillWidth: true

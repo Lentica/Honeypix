@@ -1,4 +1,4 @@
-LIBRARY "wynpixshellex"
+LIBRARY "honeypixshellex"
 EXPORTS
     DllGetClassObject   PRIVATE
     DllCanUnloadNow     PRIVATE

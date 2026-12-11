@@ -5,6 +5,7 @@
 #include "utils/decodebudget.h"
 #include "utils/formatregistry.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QTimer>
 #include <algorithm>
@@ -75,9 +76,15 @@ Settings::Settings(QObject *parent) : QObject(parent) {
   mConfDir = std::make_unique<QDir>(configDirPath());
   mConfDir->mkpath(mConfDir->absolutePath());
 
-  settingsConf = std::make_unique<QSettings>(mConfDir->absolutePath() + "/" +
-                                    qApp->applicationName() + ".ini",
-                               QSettings::IniFormat);
+  // The fork renamed the application: an installation of Wynpix keeps its
+  // settings in Wynpix.ini, so start from a copy of them (once).
+  const QString freshIniPath = mConfDir->absolutePath() + "/" +
+                               qApp->applicationName() + ".ini";
+  const QString legacyIniPath = mConfDir->absolutePath() + "/Wynpix.ini";
+  if (!QFileInfo::exists(freshIniPath) && QFileInfo::exists(legacyIniPath))
+    QFile::copy(legacyIniPath, freshIniPath);
+
+  settingsConf = std::make_unique<QSettings>(freshIniPath, QSettings::IniFormat);
   stateConf = std::make_unique<QSettings>(mConfDir->absolutePath() + "/savedState.ini",
                             QSettings::IniFormat);
   themeConf = std::make_unique<QSettings>(mConfDir->absolutePath() + "/theme.ini",

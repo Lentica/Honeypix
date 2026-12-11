@@ -105,10 +105,10 @@ int runCore(QGuiApplication &app, const UiPorts &ports,
 }
 //------------------------------------------------------------------------------
 int main(int argc, char *argv[]) {
-  // Held until the process exits: the uninstaller offers to close Wynpix while
-  // it exists (AppRunningMutex in wynpix.iss) instead of leaving the loaded
-  // DLLs behind.
-  CreateMutexW(nullptr, FALSE, L"WynpixRunning");
+  // Held until the process exits: the uninstaller offers to close Honeypix
+  // while it exists (AppRunningMutex in honeypix.iss) instead of leaving the
+  // loaded DLLs behind.
+  CreateMutexW(nullptr, FALSE, L"HoneypixRunning");
 
   // force some env variables
   qputenv("QT_PLUGIN_PATH", "");
@@ -125,10 +125,10 @@ int main(int argc, char *argv[]) {
     services.emplace(scope);
   };
 
-  QCoreApplication::setOrganizationName("Wynpix");
+  QCoreApplication::setOrganizationName("Honeypix");
   QCoreApplication::setOrganizationDomain(
-      "github.com/hadoooooouken/wynpix");
-  QCoreApplication::setApplicationName("Wynpix");
+      "github.com/Lentica/Honeypix");
+  QCoreApplication::setApplicationName("Honeypix");
   QCoreApplication::setApplicationVersion(appVersion.toString());
 
   // use custom types in signals

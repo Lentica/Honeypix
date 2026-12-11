@@ -35,7 +35,7 @@ Window {
     readonly property size qtLogoSize: Qt.size(22, 16)
     readonly property int versionBadgeSpacing: 4
     readonly property int versionBadgeGap: 7
-    readonly property url appLogoSource: "qrc:/res/icons/common/logo/app/wynpix.svg"
+    readonly property url appLogoSource: "qrc:/res/icons/common/logo/app/honeypix.svg"
     readonly property url qtLogoSource: "qrc:/res/icons/common/logo/3rdparty/qt.svg"
 
     // The pages in SettingsEditorModel.Page order, with the sidebar texts

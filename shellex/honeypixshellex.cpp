@@ -1,5 +1,5 @@
-// shellex/wynpixshellex.cpp
-#include "wynpixshellex.h"
+// shellex/honeypixshellex.cpp
+#include "honeypixshellex.h"
 #include "djvu.h"
 #include <memory>
 #include <shlwapi.h>

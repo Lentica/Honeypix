@@ -1,7 +1,7 @@
 # shellex/CMakeLists.txt
 cmake_minimum_required(VERSION 3.25)
 
-project(wynpixshellex LANGUAGES C CXX)
+project(honeypixshellex LANGUAGES C CXX)
 
 set(CMAKE_AUTOMOC ON)
 
@@ -11,54 +11,54 @@ include(WynpixMsvcPolicy)
 # Find Qt
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Svg)
 
-add_library(wynpixshellex SHARED
-    wynpixshellex.h
-    wynpixshellex.cpp
-    wynpixshellex.def
+add_library(honeypixshellex SHARED
+    honeypixshellex.h
+    honeypixshellex.cpp
+    honeypixshellex.def
     "${CMAKE_CURRENT_SOURCE_DIR}/../src/3rdparty/djvudec/djvu.c"
 )
 
 # Standard C++ features
-target_compile_features(wynpixshellex PRIVATE cxx_std_23)
+target_compile_features(honeypixshellex PRIVATE cxx_std_23)
 
 if(MSVC)
     # djvu.c is part of this target, so the C++ switch is restricted to CXX.
-    target_compile_options(wynpixshellex PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/std:c++latest>")
+    target_compile_options(honeypixshellex PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/std:c++latest>")
 endif()
 
-wynpix_apply_msvc_profile(wynpixshellex)
-wynpix_suppress_crt_deprecation(wynpixshellex)
+wynpix_apply_msvc_profile(honeypixshellex)
+wynpix_suppress_crt_deprecation(honeypixshellex)
 
 # Disable Qt version tagging to allow delay-loading (prevents data symbol imports)
-target_compile_definitions(wynpixshellex PRIVATE QT_NO_VERSION_TAGGING)
+target_compile_definitions(honeypixshellex PRIVATE QT_NO_VERSION_TAGGING)
 
 # Target properties
-set_target_properties(wynpixshellex PROPERTIES
+set_target_properties(honeypixshellex PROPERTIES
     CXX_EXTENSIONS OFF
-    PREFIX "" # No "lib" prefix on Windows (output as wynpixshellex.dll directly)
+    PREFIX "" # No "lib" prefix on Windows (output as honeypixshellex.dll directly)
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${WYNPIX_RELEASE_DIR}"
 )
 
 # Link Qt, LibRaw, and standard Win32 libraries
-target_include_directories(wynpixshellex PRIVATE
+target_include_directories(honeypixshellex PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../formats/LibRaw"
     "${CMAKE_CURRENT_SOURCE_DIR}/../src/3rdparty/djvudec"
 )
-target_link_libraries(wynpixshellex PRIVATE
+target_link_libraries(honeypixshellex PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Svg
     shlwapi
     "${CMAKE_CURRENT_SOURCE_DIR}/../formats/LibRaw/buildfiles/release-x86_64${WYNPIX_DEPS_SUFFIX}/libraw_static.lib"
 )
-target_compile_definitions(wynpixshellex PRIVATE LIBRAW_NODLL)
+target_compile_definitions(honeypixshellex PRIVATE LIBRAW_NODLL)
 
 # Delay-loading for MSVC (the .def source already makes CMake pass /DEF)
 if(MSVC)
-    target_link_options(wynpixshellex PRIVATE
+    target_link_options(honeypixshellex PRIVATE
         "/DELAYLOAD:Qt6Core.dll"
         "/DELAYLOAD:Qt6Gui.dll"
         "/DELAYLOAD:Qt6Svg.dll"
     )
-    target_link_libraries(wynpixshellex PRIVATE delayimp)
+    target_link_libraries(honeypixshellex PRIVATE delayimp)
 endif()

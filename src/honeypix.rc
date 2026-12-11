@@ -1,7 +1,7 @@
 #include <winres.h>
 #include "wynpix_version.h"
 
-IDI_ICON1               ICON    DISCARDABLE     "res/icons/common/logo/app/wynpix.ico"
+IDI_ICON1               ICON    DISCARDABLE     "res/icons/common/logo/app/honeypix.ico"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION WYNPIX_VERSION_MAJOR,WYNPIX_VERSION_MINOR,WYNPIX_VERSION_PATCH,WYNPIX_VERSION_TWEAK
@@ -20,13 +20,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "hadoooooouken"
-            VALUE "FileDescription", "Wynpix"
+            VALUE "CompanyName", "Lentica"
+            VALUE "FileDescription", "Honeypix"
             VALUE "FileVersion", WYNPIX_VERSION_STRING
-            VALUE "InternalName", "wynpix.exe"
-            VALUE "LegalCopyright", "Copyright (C) 2026 hadooooouken"
-            VALUE "OriginalFilename", "wynpix.exe"
-            VALUE "ProductName", "Wynpix"
+            VALUE "InternalName", "honeypix.exe"
+            VALUE "LegalCopyright", "Copyright (C) 2026 hadooooouken and Lentica"
+            VALUE "OriginalFilename", "honeypix.exe"
+            VALUE "ProductName", "Honeypix"
             VALUE "ProductVersion", WYNPIX_VERSION_STRING
         END
     END

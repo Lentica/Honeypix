@@ -147,7 +147,7 @@ add_executable(wynpix
     themestore.cpp
     shortcutbuilder.cpp
     resources.qrc
-    wynpix.rc
+    honeypix.rc
     ${QM_FILES}
 )
 target_include_directories(wynpix PRIVATE "${PROJECT_BINARY_DIR}/generated")
@@ -275,6 +275,7 @@ wynpix_suppress_crt_deprecation(wynpix)
 
 set_target_properties(wynpix PROPERTIES
     CXX_EXTENSIONS OFF
+    OUTPUT_NAME "honeypix"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${WYNPIX_RELEASE_DIR}"
 )
 

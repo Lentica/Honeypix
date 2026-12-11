@@ -44,7 +44,7 @@ cd build_scripts
 .\build_qtiff_jpeg.ps1          # zlib-ng -> libjpeg-turbo -> libtiff -> qtiff.dll
 .\build_qpng_spng.ps1           # libspng
 .\build_qjpeg_jpeg.ps1          # qjpeg.dll
-.\build_exiv2.ps1               # exiv2 (static, linked into wynpix.exe)
+.\build_exiv2.ps1               # exiv2 (static, linked into honeypix.exe)
 .\rebuild-all.ps1               # zstd, Imath, OpenEXR, libavif, libjxl, jxrlib, libdeflate, LibRaw
 python build_ffmpeg_msvc.py     # FFmpeg HEVC decoder (optional, requires MSYS2)
 cd ..
@@ -190,7 +190,7 @@ wynpix/
 
 | Library | Version | Upstream | Patched | Output |
 |---------|---------|----------|:---:|--------|
-| exiv2 | v0.28.9 | [Exiv2/exiv2](https://github.com/Exiv2/exiv2) | No | Static lib (Release + Debug), linked into `wynpix.exe` |
+| exiv2 | v0.28.9 | [Exiv2/exiv2](https://github.com/Exiv2/exiv2) | No | Static lib (Release + Debug), linked into `honeypix.exe` |
 
 ### Built as part of main CMake tree
 
@@ -449,7 +449,7 @@ Validate runtime execution under the Intel Software Development Emulator (SDE) u
 Or run directly:
 ```powershell
 $env:QSG_RHI_PREFER_SOFTWARE_RENDERER = '1'
-sde -mrm -- release-sse2\wynpix.exe
+sde -mrm -- release-sse2\honeypix.exe
 ```
 The `-mrm` flag emulates a Core 2 Merom (SSE3/SSSE3, no SSE4.1), the minimum CPU of the SSE2 build. Any executed instruction newer than SSSE3, including unguarded AVX/AVX2, triggers an illegal instruction exception. This also covers runtime-dispatched dependencies, which the static scan allowlists.
 

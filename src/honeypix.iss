@@ -1,23 +1,23 @@
-#define MyAppName "Wynpix"
+#define MyAppName "Honeypix"
 #ifndef MyAppVersion
   #error MyAppVersion must be supplied by the release build script.
 #endif
 #ifndef ReleaseVersion
   #error ReleaseVersion must be supplied by the release build script.
 #endif
-#define MyAppPublisher "hadoooooouken"
-#define MyAppURL "https://github.com/hadoooooouken/wynpix"
-#define MyAppExeName "wynpix.exe"
-#define MyAppIconName "wynpix.ico"
-#define MyAppCLSID "{{9E9681D4-2454-445F-8C28-79AAF86F9F15}"
+#define MyAppPublisher "Lentica"
+#define MyAppURL "https://github.com/Lentica/Honeypix"
+#define MyAppExeName "honeypix.exe"
+#define MyAppIconName "honeypix.ico"
+#define MyAppCLSID "{{9E9681D4-2454-445F-8C28-79AAF86F9F15}}"
 ; Release scripts provide MyAppVersion and ReleaseVersion from the root CMake project.
 ; For manual builds, also provide /DIsa=SSE2 to build the SSE2 package.
 #ifndef Isa
   #define Isa "AVX2"
 #endif
 
-#define MyAvx2OutputBaseFilename "wynpix-setup_v" + ReleaseVersion
-#define MySse2OutputBaseFilename "wynpix-setup-sse2_v" + ReleaseVersion
+#define MyAvx2OutputBaseFilename "honeypix-setup_v" + ReleaseVersion
+#define MySse2OutputBaseFilename "honeypix-setup-sse2_v" + ReleaseVersion
 
 #if Isa == "AVX2"
   #define MyReleaseDir "..\release"
@@ -205,7 +205,7 @@ Source: "{#MyReleaseDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversio
 Source: "{#MyReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs uninsrestartdelete; Excludes: "{#MyAppExeName},cache\*,conf\*,thumbnails\*"
 Source: "res\icons\common\logo\app\{#MyAppIconName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "res\filetypes\*"; DestDir: "{app}\res\filetypes"; Flags: ignoreversion
-Source: "{#MyReleaseDir}\wynpixshellex.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete
+Source: "{#MyReleaseDir}\honeypixshellex.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppIconName}"
@@ -217,16 +217,16 @@ Filename: "compact.exe"; Parameters: "/u /f /s:""{app}\models"" /i"; WorkingDir:
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Registry]
-Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Wynpix"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Honeypix"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-; Explorer folder context menu ("View with Wynpix")
-Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
-Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
-Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithWynpix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
-Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
-Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
-Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithWynpix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
+; Explorer folder context menu ("View with Honeypix")
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithHoneypix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithHoneypix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\shell\ViewWithHoneypix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithHoneypix"; ValueType: string; ValueName: ""; ValueData: "View with {#MyAppName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithHoneypix"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey; Tasks: foldercontextmenu
+Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\ViewWithHoneypix\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey; Tasks: foldercontextmenu
 
 ; SupportedTypes for Applications
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes"; ValueType: string; ValueName: ".jpg"; ValueData: ""; Flags: uninsdeletekey; Tasks: associate
@@ -394,140 +394,140 @@ Root: HKA; Subkey: "Software\Classes\.jph"; ValueType: string; ValueName: ""; Va
 Root: HKA; Subkey: "Software\Classes\.jph\OpenWithProgids"; ValueType: string; ValueName: "wynpix.AssocFile.jph"; ValueData: ""; Flags: uninsdeletevalue; Tasks: associate
 
 ; Associate ProgID details
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile"; ValueType: string; ValueName: ""; ValueData: "Image File (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile"; ValueType: string; ValueName: ""; ValueData: "Image File (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppIconName}"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
 ; Specific ProgIDs for each file type with its own icon
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ai"; ValueType: string; ValueName: ""; ValueData: "Adobe Illustrator Artwork (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ai"; ValueType: string; ValueName: ""; ValueData: "Adobe Illustrator Artwork (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ai\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\ai.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ai\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.bmp"; ValueType: string; ValueName: ""; ValueData: "BMP Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.bmp"; ValueType: string; ValueName: ""; ValueData: "BMP Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.bmp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\bmp.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.bmp\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.exr"; ValueType: string; ValueName: ""; ValueData: "OpenEXR Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.exr"; ValueType: string; ValueName: ""; ValueData: "OpenEXR Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.exr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\exr.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.exr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.gif"; ValueType: string; ValueName: ""; ValueData: "GIF Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.gif"; ValueType: string; ValueName: ""; ValueData: "GIF Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.gif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\gif.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.gif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.hdr"; ValueType: string; ValueName: ""; ValueData: "Radiance HDR Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.hdr"; ValueType: string; ValueName: ""; ValueData: "Radiance HDR Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.hdr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\hdr.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.hdr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.qoi"; ValueType: string; ValueName: ""; ValueData: "QOI Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.qoi"; ValueType: string; ValueName: ""; ValueData: "QOI Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.qoi\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\qoi.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.qoi\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.dds"; ValueType: string; ValueName: ""; ValueData: "DirectDraw Surface Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.dds"; ValueType: string; ValueName: ""; ValueData: "DirectDraw Surface Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.dds\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\dds.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.dds\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heic"; ValueType: string; ValueName: ""; ValueData: "HEIC Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heic"; ValueType: string; ValueName: ""; ValueData: "HEIC Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heic\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\heic.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heic\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heif"; ValueType: string; ValueName: ""; ValueData: "HEIF Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heif"; ValueType: string; ValueName: ""; ValueData: "HEIF Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\heif.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.heif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpeg"; ValueType: string; ValueName: ""; ValueData: "JPEG Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpeg"; ValueType: string; ValueName: ""; ValueData: "JPEG Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpeg\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jpeg.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpeg\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpg"; ValueType: string; ValueName: ""; ValueData: "JPEG Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpg"; ValueType: string; ValueName: ""; ValueData: "JPEG Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpg\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jpg.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jpg\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxr"; ValueType: string; ValueName: ""; ValueData: "JPEG XR Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxr"; ValueType: string; ValueName: ""; ValueData: "JPEG XR Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jxr.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.pdf"; ValueType: string; ValueName: ""; ValueData: "PDF Document (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.pdf"; ValueType: string; ValueName: ""; ValueData: "PDF Document (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.pdf\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\pdf.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.pdf\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.djvu"; ValueType: string; ValueName: ""; ValueData: "DjVu Document (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.djvu"; ValueType: string; ValueName: ""; ValueData: "DjVu Document (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.djvu\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\djvu.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.djvu\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.png"; ValueType: string; ValueName: ""; ValueData: "PNG Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.png"; ValueType: string; ValueName: ""; ValueData: "PNG Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.png\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\png.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.png\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psb"; ValueType: string; ValueName: ""; ValueData: "Photoshop Large Document (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psb"; ValueType: string; ValueName: ""; ValueData: "Photoshop Large Document (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psb\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\psb.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psb\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psd"; ValueType: string; ValueName: ""; ValueData: "Photoshop Document (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psd"; ValueType: string; ValueName: ""; ValueData: "Photoshop Document (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psd\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\psd.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.psd\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.raw"; ValueType: string; ValueName: ""; ValueData: "RAW Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.raw"; ValueType: string; ValueName: ""; ValueData: "RAW Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.raw\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\raw.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.raw\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.svg"; ValueType: string; ValueName: ""; ValueData: "SVG Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.svg"; ValueType: string; ValueName: ""; ValueData: "SVG Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.svg\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\svg.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.svg\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tif"; ValueType: string; ValueName: ""; ValueData: "TIFF Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tif"; ValueType: string; ValueName: ""; ValueData: "TIFF Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\tif.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tiff"; ValueType: string; ValueName: ""; ValueData: "TIFF Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tiff"; ValueType: string; ValueName: ""; ValueData: "TIFF Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tiff\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\tiff.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tiff\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.webp"; ValueType: string; ValueName: ""; ValueData: "WebP Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.webp"; ValueType: string; ValueName: ""; ValueData: "WebP Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.webp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\webp.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.webp\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tga"; ValueType: string; ValueName: ""; ValueData: "TGA Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tga"; ValueType: string; ValueName: ""; ValueData: "TGA Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tga\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\tga.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.tga\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.kra"; ValueType: string; ValueName: ""; ValueData: "Krita Document (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.kra"; ValueType: string; ValueName: ""; ValueData: "Krita Document (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.kra\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\kra.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.kra\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ora"; ValueType: string; ValueName: ""; ValueData: "OpenRaster Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ora"; ValueType: string; ValueName: ""; ValueData: "OpenRaster Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ora\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\ora.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ora\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbz"; ValueType: string; ValueName: ""; ValueData: "Comic Book ZIP (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbz"; ValueType: string; ValueName: ""; ValueData: "Comic Book ZIP (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbz\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\cbz.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbz\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbr"; ValueType: string; ValueName: ""; ValueData: "Comic Book RAR (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbr"; ValueType: string; ValueName: ""; ValueData: "Comic Book RAR (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\cbr.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cbr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cb7"; ValueType: string; ValueName: ""; ValueData: "Comic Book 7z (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cb7"; ValueType: string; ValueName: ""; ValueData: "Comic Book 7z (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cb7\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\cb7.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.cb7\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.avif"; ValueType: string; ValueName: ""; ValueData: "AVIF Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.avif"; ValueType: string; ValueName: ""; ValueData: "AVIF Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.avif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\avif.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.avif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxl"; ValueType: string; ValueName: ""; ValueData: "JPEG XL Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxl"; ValueType: string; ValueName: ""; ValueData: "JPEG XL Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxl\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jxl.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jxl\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ico"; ValueType: string; ValueName: ""; ValueData: "Icon File (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ico"; ValueType: string; ValueName: ""; ValueData: "Icon File (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ico\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\ico.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.ico\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jp2"; ValueType: string; ValueName: ""; ValueData: "JPEG 2000 Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jp2"; ValueType: string; ValueName: ""; ValueData: "JPEG 2000 Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jp2\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jp2.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jp2\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
-Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jph"; ValueType: string; ValueName: ""; ValueData: "High-Throughput JPEG 2000 Image (Wynpix)"; Flags: uninsdeletekey; Tasks: associate
+Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jph"; ValueType: string; ValueName: ""; ValueData: "High-Throughput JPEG 2000 Image (Honeypix)"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jph\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\res\filetypes\jph.ico"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\wynpix.AssocFile.jph\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associate
 
@@ -590,8 +590,8 @@ Root: HKA; Subkey: "Software\{#MyAppName}\Capabilities\FileAssociations"; ValueT
 Root: HKA; Subkey: "Software\{#MyAppName}\Capabilities\FileAssociations"; ValueType: string; ValueName: ".jph"; ValueData: "wynpix.AssocFile.jph"; Flags: uninsdeletekey; Tasks: associate
 
 ; --- COM / Shell Extension Declarative Registration ---
-Root: HKA; Subkey: "Software\Classes\CLSID\{#MyAppCLSID}"; ValueType: string; ValueName: ""; ValueData: "Wynpix Shell Extension"; Flags: uninsdeletekey; Tasks: thumbnails
-Root: HKA; Subkey: "Software\Classes\CLSID\{#MyAppCLSID}\InprocServer32"; ValueType: string; ValueName: ""; ValueData: "{app}\wynpixshellex.dll"; Flags: uninsdeletekey; Tasks: thumbnails
+Root: HKA; Subkey: "Software\Classes\CLSID\{#MyAppCLSID}"; ValueType: string; ValueName: ""; ValueData: "Honeypix Shell Extension"; Flags: uninsdeletekey; Tasks: thumbnails
+Root: HKA; Subkey: "Software\Classes\CLSID\{#MyAppCLSID}\InprocServer32"; ValueType: string; ValueName: ""; ValueData: "{app}\honeypixshellex.dll"; Flags: uninsdeletekey; Tasks: thumbnails
 Root: HKA; Subkey: "Software\Classes\CLSID\{#MyAppCLSID}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Apartment"; Flags: uninsdeletekey; Tasks: thumbnails
 
 ; System File Associations (IThumbnailProvider GUID: {E357FCCD-A995-4576-B01F-234630154E96})
@@ -646,7 +646,7 @@ const
   PF_AVX2_INSTRUCTIONS_AVAILABLE = 40;
 #endif
   ThumbnailProviderClassId = '{9E9681D4-2454-445F-8C28-79AAF86F9F15}';
-  ThumbnailProviderDllName = 'wynpixshellex.dll';
+  ThumbnailProviderDllName = 'honeypixshellex.dll';
   ThumbnailHandlerCategory = '{E357FCCD-A995-4576-B01F-234630154E96}';
   SystemFileAssociationsPath =
     'Software\Classes\SystemFileAssociations\';
@@ -677,7 +677,7 @@ const
     'wynpix.AssocFile.svg';
   { Created by wynpix.exe (main.cpp); the uninstaller cannot delete the DLLs a
     running instance has loaded. }
-  AppRunningMutex = 'WynpixRunning';
+  AppRunningMutex = 'HoneypixRunning';
   CCH_RM_SESSION_KEY = 32;
   RmForceShutdown = 1;
 
@@ -721,7 +721,7 @@ begin
 
     if not RegDeleteValue(RootKey, HandlerPath, '') then
     begin
-      Log(Format('Failed to remove Wynpix thumbnail handler: %s', [HandlerPath]));
+      Log(Format('Failed to remove Honeypix thumbnail handler: %s', [HandlerPath]));
       Result := False;
       exit;
     end;
@@ -949,7 +949,7 @@ begin
   if not RegDeleteKeyIncludingSubkeys(RootKey,
     ThumbnailProviderClassPath) then
   begin
-    Log(Format('Failed to remove Wynpix thumbnail provider class: %s', [ThumbnailProviderClassPath]));
+    Log(Format('Failed to remove Honeypix thumbnail provider class: %s', [ThumbnailProviderClassPath]));
     Result := False;
   end;
 end;
@@ -987,15 +987,15 @@ end;
 procedure RaiseThumbnailCleanupFailure;
 begin
   RaiseException(
-    'Wynpix could not safely update its thumbnail handler registrations. ' +
+    'Honeypix could not safely update its thumbnail handler registrations. ' +
     'See the setup log for details.');
 end;
 
 procedure WarnAboutMachineThumbnailProvider;
 begin
-  Log('A machine-wide Wynpix thumbnail provider registration remains.');
+  Log('A machine-wide Honeypix thumbnail provider registration remains.');
   SuppressibleMsgBox(
-    'A machine-wide Wynpix thumbnail provider is still registered. ' +
+    'A machine-wide Honeypix thumbnail provider is still registered. ' +
     'Run Setup as administrator to update or remove it.',
     mbError, MB_OK, IDOK);
 end;

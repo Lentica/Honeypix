@@ -584,7 +584,7 @@ foreach ($target in $targets) {
             $passedCount++
         } else {
             # In an AVX2 build, first-party binaries should have AVX2
-            $isFirstParty = ($result.FileName -in @("wynpix.exe", "wynpixshellex.dll", "kimg_hdr.dll"))
+            $isFirstParty = ($result.FileName -in @("honeypix.exe", "honeypixshellex.dll", "kimg_hdr.dll"))
             if ($isFirstParty) {
                 Write-Host "  [WARN]       $relPath (No AVX/VEX detected, expected AVX2)" -ForegroundColor Yellow
             } else {
@@ -647,7 +647,7 @@ if ($Sde) {
     $exePath = if ($isSingleFile) {
         $resolvedPath
     } else {
-        Join-Path $resolvedPath "wynpix.exe"
+        Join-Path $resolvedPath "honeypix.exe"
     }
 
     if (-not (Test-Path $exePath)) {

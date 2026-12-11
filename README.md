@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src/res/icons/common/logo/app/wynpix.svg" width="96" alt="Wynpix logo" />
+  <img src="docs/logo.png" width="112" alt="Honeypix logo" />
 </p>
 
-<h1 align="center">Wynpix</h1>
+<h1 align="center">Honeypix</h1>
 
 <p align="center">
   <a href="https://github.com/Lentica/Honeypix/releases/latest"><img src="https://img.shields.io/github/v/release/Lentica/Honeypix?color=blue&label=Version" alt="Version" /></a>
@@ -27,25 +27,34 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/01_main_viewer.webp" alt="Wynpix Main Viewer" width="100%" />
+  <img src="screenshots/01_main_viewer.webp" alt="Honeypix main viewer" width="100%" />
 </p>
 
-## This fork — Honeypix
+## Honeypix — a fork of Wynpix
 
-This repository is a fork of **[Wynpix](https://github.com/hadoooooouken/wynpix)** by hadooooooouken. It keeps the upstream application and behaviour intact and adds **Honeyview-style archive browsing plus a few workflow improvements**. All credit for Wynpix itself belongs to the upstream author; the application and its installer are still named *Wynpix*.
+Honeypix is a fork of **[Wynpix](https://github.com/hadooooouken/wynpix)** by **[hadoooooouken](https://github.com/hadooooouken)**, maintained by **[Lentica](https://github.com/Lentica)**. Nearly everything here — the viewer, the GPU scaling pipeline, AI upscaling, the color adjustments, panorama mode, HDR tone-mapping, the batch converter, the Explorer thumbnail extension, the UI — is the upstream author's work, and all credit for it belongs to hadooooouken. Wynpix in turn continues **[qimgv](https://github.com/easymodo/qimgv)** by **[easymodo](https://github.com/easymodo)**.
 
-What this fork adds on top of upstream Wynpix:
+This fork keeps that application, adds **Honeyview-style archive browsing, Explorer-style tabs, and a few workflow improvements**, and ships under its own name:
 
 * **Archive browsing (`.cbz`, `.cbr`, `.cb7`)** — open images directly inside comic/manga archives, Honeyview-style, without extracting them first.
 * **Virtual archive paths & a shared reader pool** — an entry inside an archive is addressed as `<archive>|<entry>` (`|` is illegal in Windows paths, so it cannot collide with a real file), and a thread-safe pool keeps archives open and indexed for the whole session instead of re-indexing on every page.
 * **Batch upscaling of archive pages** — the batch converter expands selected archives into their internal entries, so AI upscaling (Upscayl) and export can run across an entire archive in one queue.
 * **Read-only safety for archive sources** — destructive actions (delete, trash, rename, cut, new folder, in-place save) are disabled while browsing inside an archive; save / AI resize / crop route to *Save As*.
+* **Tabs that behave like Edge and Explorer** — each tab keeps its own folder, image and Back/Forward history. Middle-click a folder *or an image* in the folder view to open it in a background tab; middle-click a tab to close it; `Ctrl+T`, `Ctrl+W`, `Ctrl+Shift+T` (reopen), `Ctrl+Tab`. Tab titles follow navigation, the full path shows in a tooltip, the strip scrolls with the wheel, and the active tab is kept in view.
 * **Live settings reload** — settings changes are applied without restarting the application.
-* **Automated CI** — this fork builds and packages on GitHub Actions (portable archive + Inno Setup installer) and publishes releases from tags.
+* **Automated CI** — builds and packages on GitHub Actions (portable archive + Inno Setup installer) and publishes releases from tags.
 
-This fork currently ships the **AVX2** build only — portable archive (`wynpix-portable_v<version>.7z`) and installer (`wynpix-setup_v<version>.exe`). Users on pre-2013 CPUs without AVX2 should use upstream Wynpix's `-sse2` build.
+### What the rename means
 
-Download this fork's builds from its [releases page](https://github.com/Lentica/Honeypix/releases); upstream Wynpix lives at [hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix).
+The fork ships as **Honeypix**: `honeypix.exe`, its own logo, installer, file-association descriptions and release assets (`honeypix-portable_v<version>.7z`, `honeypix-setup_v<version>.exe`).
+
+* The installer keeps the upstream application identity, so it **upgrades an existing Wynpix installation in place** (same program folder; `conf/`, `cache/` and `thumbnails/` are preserved).
+* On first start, settings are copied from `conf/Wynpix.ini` to `conf/Honeypix.ini`, so an existing configuration keeps working.
+* Internal Windows registrations (the shell extension's COM class, the `wynpix.*` file-association ProgIDs) keep their old names on purpose: they are registered system-wide, and renaming them buys nothing visible while risking broken associations.
+
+Downloads live on this fork's [releases page](https://github.com/Lentica/Honeypix/releases). Upstream Wynpix — different application name, its own SSE2 build, its own releases — is at **[hadooooouken/wynpix](https://github.com/hadooooouken/wynpix)**.
+
+This fork currently ships the **AVX2** build only. Users on pre-2013 CPUs without AVX2 should use upstream Wynpix's `-sse2` build.
 
 ## Key features
 
@@ -61,11 +70,11 @@ Download this fork's builds from its [releases page](https://github.com/Lentica/
 
 * **Native Support for Modern Formats**: Out-of-the-box support for AVIF/AVIFS, HEIF/HEIC, JPEG XL (JXL), JPEG XR, JPEG 2000 (.jp2, .j2k, .jpf, .jpx, .jpc), HTJ2K (.jph), PSD, XCF, DDS, RAW, KRA, ORA, QOI, DjVu, Blender (.blend) previews, font previews (.ttf, .otf, .ttc), and images inside ZIP/CBZ, 7z/CB7, and RAR/CBR archives.
 
-* **Modern CPU Optimization**: Compiled with AVX2 support for high-speed image processing on modern processors. A separate SSE2 build is available for older PCs (see [Installation](#installation)).
+* **Modern CPU Optimization**: Compiled with AVX2 support for high-speed image processing on modern processors.
 
 * **Batch Image Converter**: Multi-threaded background queue to convert, resize (by percentage, resolution, or megapixels), rotate/flip, rename, adjust colors, and AI-upscale multiple images.
 
-* **Windows Explorer Thumbnail Extension**: 64-bit shell extension (`wynpixshellex.dll`, `IThumbnailProvider`) providing Explorer thumbnails for formats Windows does not support natively (AVIF, HEIC, JPEG XL, PSD, camera RAW, OpenEXR, Radiance HDR, DDS, QOI, KRA, comic archives, etc.).
+* **Windows Explorer Thumbnail Extension**: 64-bit shell extension (`honeypixshellex.dll`, `IThumbnailProvider`) providing Explorer thumbnails for formats Windows does not support natively (AVIF, HEIC, JPEG XL, PSD, camera RAW, OpenEXR, Radiance HDR, DDS, QOI, KRA, comic archives, etc.).
 
 * **Image Info Panel**: Displays EXIF/metadata for the current image (with `Ctrl+C` copy support for selected text). For PNG files generated by **ComfyUI**, automatically parses embedded KSampler workflow data and presents generation parameters (model, CLIP, VAE, sampler, scheduler, steps, CFG scale, seed, denoise, LoRAs, and positive prompt) in a structured view.
 
@@ -126,17 +135,22 @@ Download this fork's builds from its [releases page](https://github.com/Lentica/
 | Copy viewport to clipboard                   | Shift+C                                     |
 | Copy path to clipboard                       | Ctrl+Shift+C                                |
 | Paste file from clipboard                    | Ctrl+V                                      |
-| Set as wallpaper                             | Ctrl+W                                      |
+| Set as wallpaper                             | Viewer context menu (no default key)        |
 | Rename file                                  | F2                                          |
 | Reload image                                 | F5                                          |
 | Next directory                               | Shift+Right                                 |
 | Previous directory                           | Shift+Left                                  |
 | Return to folder view                         | Backspace / Esc / MiddleClick               |
+| New tab                                      | Ctrl+T / `+` in the tab strip               |
+| Close tab                                    | Ctrl+W / middle-click the tab / `×`         |
+| Reopen closed tab                            | Ctrl+Shift+T                                |
+| Next / previous tab                          | Ctrl+Tab / Ctrl+Shift+Tab                   |
+| Open folder or image in a background tab     | Middle-click it in the folder view          |
 | Folder view: Open selected                   | Enter                                       |
 | Folder view: Select all                      | Ctrl+A                                      |
 | Folder view: Name filter                     | Ctrl+F                                      |
 | Folder view: Parent folder                   | Backspace                                   |
-| Folder view: History Back / Forward          | Mouse back / forward button                 |
+| Folder view: History Back / Forward          | Tab strip `←`/`→` / Mouse back / forward button |
 | Folder view: Scroll to end / start (gesture) | Hold right mouse button & move up / down    |
 | Thumbnail panel: Scroll to end / start (gesture) | Hold right mouse button & move along strip (left / right or up / down) |
 | Print / Export PDF                           | Ctrl+P                                      |
@@ -156,6 +170,8 @@ Download this fork's builds from its [releases page](https://github.com/Lentica/
 | Last page                                    | Ctrl+. (Ctrl+>)                             |
 | ... and more.                                |                                             |
 
+Upgrading from a Wynpix build: `Ctrl+W` used to set the wallpaper; it now closes the tab, and the wallpaper action moved out of the context menu's *More* section. Existing configurations are migrated automatically (shortcuts version 6).
+
 Note: you can configure every shortcut by going to **Settings > Controls**.
 
 # User interface
@@ -164,11 +180,11 @@ The idea is to have an uncluttered, simple and easy to use UI. You can see UI el
 
 There is a pull-down panel with thumbnails (supporting both uniform strips and **Masonry** layout, `+`/`-` preview sizing up to 512 px, and page scroll buttons), as well as **Folder View** with classic **Grid** and **Masonry** modes. You can also bring up a context menu via right click. In both the thumbnail panel and **Folder View**, holding the right mouse button and dragging along the scroll direction (up/down vertically, or left/right on a horizontal strip) smoothly scrolls to the end or start.
 
-![Wynpix Folder View with Folder Thumbnails](screenshots/02_folder_view.webp)
+![Honeypix folder view with folder thumbnails](screenshots/02_folder_view.webp)
 
-![Wynpix Folder View in Masonry Mode](screenshots/08_masonry_view.webp)
+![Honeypix folder view in masonry mode](screenshots/08_masonry_view.webp)
 
-![Wynpix Thumbnail Panel](screenshots/09_thumbnail_panel.webp)
+![Honeypix thumbnail panel](screenshots/09_thumbnail_panel.webp)
 
 ## Using quick copy / quick move panels
 
@@ -201,7 +217,7 @@ When you've created your script go to **Settings > Controls > Add**, then select
 
 ## Theme & UI Customization
 
-Wynpix offers modern options to personalize your image viewing experience:
+Honeypix offers modern options to personalize your image viewing experience:
 
 * **Theme Mode Selector**: Under **Settings > Theme**, switch between:
 
@@ -229,7 +245,7 @@ The batch converter and the resize dialog scale on the CPU (Nearest, Bilinear, S
 
 ## Real-Time AI Upscaling
 
-Wynpix integrates **[upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn)** (NCNN/Vulkan & RealESRGAN) for real-time AI image upscaling:
+Honeypix integrates **[upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn)** (NCNN/Vulkan & RealESRGAN) for real-time AI image upscaling:
 
 * **Viewport Crop Upscaling**: Conserves GPU resources and VRAM by upscaling only the currently visible region of the image.
 
@@ -248,17 +264,17 @@ Wynpix integrates **[upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn)** (N
 
 * **Settings & Hotkeys**: Configure everything under **Settings > AI Upscale**. Press **`Alt + I`** to instantly toggle AI upscaling and **`Alt + Shift + I`** to cycle through the installed models.
 
-![Real-Time AI Upscaling](screenshots/05_upscaling.webp)
+![Real-time AI upscaling](screenshots/05_upscaling.webp)
 
 ## Real-Time Color Adjustments
 
-Wynpix provides instant, lag-free adjustments calculated directly on the graphics card using GPU shaders:
+Honeypix provides instant, lag-free adjustments calculated directly on the graphics card using GPU shaders:
 
 * **Interactive HUD Overlay**: Adjust **Smart Enhance** (auto white balance, shadow/highlight recovery, and midtone clarity), **Exposure**, **Contrast**, **Brightness**, **Temperature**, **Tint**, **Hue**, **Vibrance**, and **Saturation** on the fly.
 * **Instant A/B Comparison**: Press and hold the **Compare** button to instantly see the original unadjusted image.
 * **Fast Reset, Apply & Copy**: Apply adjustments directly to your viewing session, double-click any slider to reset it to default (or use the mouse wheel for fine steps), or click **Copy** to paste your adjustments directly into the Batch Converter.
 
-![Real-Time Shader Color Adjustments](screenshots/03_color_adjustments.webp)
+![Real-time shader color adjustments](screenshots/03_color_adjustments.webp)
 
 ## 360-Degree Spherical Panorama View
 
@@ -268,7 +284,7 @@ Interactive drag-and-look viewer for equirectangular 360° panoramic photographs
 * **GPU-Accelerated**: Fluid real-time projection rendering, fully compatible with shader-based color adjustments.
 * **Hotkeys**: Press **`Shift + P`** to instantly enter or exit panorama mode.
 
-![360-Degree Spherical Panorama View](screenshots/04_panorama_360.webp)
+![360-degree spherical panorama view](screenshots/04_panorama_360.webp)
 
 ## Batch Image Converter
 
@@ -286,16 +302,16 @@ Multi-threaded background queue processor:
 
 * **Color Correction**: Applies Smart Enhance, Exposure, Contrast, Brightness, Temperature, Tint, Hue, Vibrance, and Saturation adjustments. Includes a **Paste** button to import adjustments copied from the viewer overlay and a one-click reset button to clear all sliders.
 
-![Batch Image Converter](screenshots/06_batch_converter.webp)
+![Batch image converter](screenshots/06_batch_converter.webp)
 
 ## Image Info & ComfyUI Workflow Inspector
 
 Press **`I`** to open the comprehensive image information panel (select any value and press **`Ctrl+C`** to copy it):
 
 * **Metadata & EXIF**: Inspect image dimensions, format, bit depth, color profile, and full camera EXIF attributes (lens, focal length, ISO, exposure time, aperture).
-* **ComfyUI Generation Data**: For PNG images generated with **ComfyUI**, Wynpix automatically detects embedded KSampler workflow metadata and displays model checkpoints, CLIP/VAE models, samplers, schedulers, seeds, steps, CFG scale, denoise settings, LoRAs (including Power Lora Loader chains), and prompt text in a clean structured view.
+* **ComfyUI Generation Data**: For PNG images generated with **ComfyUI**, Honeypix automatically detects embedded KSampler workflow metadata and displays model checkpoints, CLIP/VAE models, samplers, schedulers, seeds, steps, CFG scale, denoise settings, LoRAs (including Power Lora Loader chains), and prompt text in a clean structured view.
 
-![Image Info and ComfyUI Workflow Inspector](screenshots/07_image_info.webp)
+![Image info and ComfyUI workflow inspector](screenshots/07_image_info.webp)
 
 ## Display Color Management
 
@@ -337,7 +353,7 @@ Advanced tone-mapping pipeline to accurately view High Dynamic Range (HDR) conte
 
 ## Windows Explorer Thumbnail Extension
 
-Wynpix includes a 64-bit Windows Shell extension (`wynpixshellex.dll`, implementing COM `IThumbnailProvider`):
+Honeypix includes a 64-bit Windows Shell extension (`honeypixshellex.dll`, implementing COM `IThumbnailProvider`):
 
 * **System Integration**: Displays thumbnails at system-requested sizes in Windows Explorer folders and File Open/Save dialogs without requiring third-party codec packs.
 * **Format Support**: Handles formats not supported natively by Windows, including **AVIF**, **HEIC / HEIF**, **JPEG XL (JXL)**, **PSD / PSB**, **Camera RAW** (CR2, CR3, NEF, ARW, DNG, ORF, etc.), **OpenEXR (EXR)**, **Radiance HDR**, **QOI**, **DDS**, **KRA (Krita)**, **ORA (OpenRaster)**, **DjVu**, and comic book archives (**CBZ**, **CBR**, **CB7**).
@@ -346,7 +362,7 @@ Wynpix includes a 64-bit Windows Shell extension (`wynpixshellex.dll`, implement
 
 # Supported Image Formats
 
-Wynpix natively supports standard formats as well as modern and professional image files out of the box without requiring external plugin installations:
+Honeypix natively supports standard formats as well as modern and professional image files out of the box without requiring external plugin installations:
 
 * **Modern formats**: JPEG XL (JXL), AVIF / AVIFS, HEIF / HEIC, JPEG XR (JXR / HDP), JPEG 2000 (.jp2, .j2k, .jpf, .jpx, .jpc), HTJ2K (.jph).
 * **Game Textures & Formats**: DDS (DirectDraw Surface), TGA (Targa), QOI (Quite OK Image Format).
@@ -360,24 +376,35 @@ Wynpix natively supports standard formats as well as modern and professional ima
 
 # Installation
 
-Wynpix is optimized exclusively for **Windows (64-bit)** to deliver maximum performance.
+Honeypix is optimized exclusively for **Windows (64-bit)** to deliver maximum performance.
 
-* **Installer (.exe)**: Run the installer to automatically set up the application, configure file associations, create shortcuts, and optionally register the Windows Explorer thumbnail extension.
-* **Portable Version**: Download the portable ZIP archive to run the application from any folder (all configuration is stored in the app folder).
-* **SSE2 Version for Older PCs**: The standard build requires a processor with AVX2 (Intel Haswell / AMD Excavator, 2013–2015 or newer), and its installer refuses to run without it. For older processors, upstream Wynpix ships the files with the `-sse2` suffix (for example, `wynpix-setup-sse2.exe`) from the same release. The SSE2 build needs at least an Intel Core 2 or an AMD FX (SSSE3); earlier AMD processors such as Athlon 64 and Phenom are not supported. **The Honeypix fork ships the AVX2 build only** — use [upstream Wynpix](https://github.com/hadoooooouken/wynpix/releases) if you need the SSE2 build.
+* **Installer (.exe)**: Run `honeypix-setup_v<version>.exe` to set up the application, configure file associations, create shortcuts, and optionally register the Windows Explorer thumbnail extension. Running it over an existing Wynpix installation upgrades that installation in place and keeps its `conf/`, `cache/` and `thumbnails/` folders.
+* **Portable Version**: Download `honeypix-portable_v<version>.7z` and run the application from any folder (all configuration is stored in the app folder).
+* **SSE2 Version for Older PCs**: The standard build requires a processor with AVX2 (Intel Haswell / AMD Excavator, 2013–2015 or newer), and its installer refuses to run without it. **The Honeypix fork ships the AVX2 build only** — use [upstream Wynpix](https://github.com/hadooooouken/wynpix/releases) if you need the SSE2 build.
 
-Grab the latest version from this fork's [latest release](https://github.com/Lentica/Honeypix/releases/latest) or browse its [releases page](https://github.com/Lentica/Honeypix/releases).
+Grab the latest version from the [latest release](https://github.com/Lentica/Honeypix/releases/latest) or browse the [releases page](https://github.com/Lentica/Honeypix/releases).
 
 ## Building from Source
 
-If you want to compile Wynpix yourself, see the **[Building from Source](BUILDING.md)** guide for full instructions, including dependency setup, build order, and path configuration.
+If you want to compile Honeypix yourself, see the **[Building from Source](BUILDING.md)** guide for full instructions, including dependency setup, build order, and path configuration. The CI workflow (`.github/workflows/build.yml`) shows the exact command line used for the release builds.
+
+# Credits
+
+Honeypix exists because of other people's work:
+
+* **[Wynpix](https://github.com/hadooooouken/wynpix)** by **[hadoooooouken](https://github.com/hadooooouken)** — the application this fork is built on. The GPU renderer, AI upscaling, color pipeline, panorama mode, HDR tone-mapping, batch converter, thumbnail extension and UI are all upstream work; this fork would not exist without them.
+* **[qimgv](https://github.com/easymodo/qimgv)** by **[easymodo](https://github.com/easymodo)** — the image viewer that Wynpix continues.
+* **[upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn)** by the [Upscayl](https://github.com/upscayl) project — the NCNN/Vulkan upscaling engine.
+* **[LibRaw](https://www.libraw.org/)**, **[libjxl](https://github.com/libjxl/libjxl)**, **[libavif](https://github.com/AOMediaCodec/libavif)**, **[libheif](https://github.com/strukturag/libheif)**, **[OpenEXR](https://github.com/AcademySoftwareFoundation/openexr)**, Qt and the other libraries listed in `BUILDING.md`.
+
+Fork-specific work — archive browsing, tabs, CI, packaging, the Honeypix name and logo — is by **[Lentica](https://github.com/Lentica)**.
 
 # Donate
 
-If you wish to give me a few bucks, please consider donating to the Ukrainian Army instead:
+The upstream author asks that donations go to the Ukrainian Army instead:
 
 https://savelife.in.ua/en/donate-en/#donate-army-card-once
 
 https://u24.gov.ua/
 
-This directly increases the chances of me being able to work on this in future.
+This directly increases the chances of this work continuing.

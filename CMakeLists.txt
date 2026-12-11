@@ -141,7 +141,7 @@ add_subdirectory(src)
 # The shell extension links LibRaw, a Release-only static C++ library that a
 # Debug (/MDd) DLL cannot link (LNK2038; see src/3rdparty/kimageformats).
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    message(STATUS "Debug build: skipping wynpixshellex (Release-only LibRaw)")
+    message(STATUS "Debug build: skipping honeypixshellex (Release-only LibRaw)")
 else()
     add_subdirectory(shellex)
 endif()

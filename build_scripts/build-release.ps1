@@ -325,7 +325,7 @@ try {
         Invoke-External -Executable $cmake -Arguments @("--fresh", "--preset", $target.Preset)
         Invoke-External -Executable $cmake -Arguments @("--build", "--preset", $target.Preset)
 
-        $appPath = Join-Path $target.ReleaseDir "wynpix.exe"
+        $appPath = Join-Path $target.ReleaseDir "honeypix.exe"
         if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) {
             throw "Build did not produce the expected executable: $appPath"
         }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Honeypix</title>
+  <defs>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7B037"/>
+      <stop offset="1" stop-color="#E0820A"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect x="16" y="18" width="32" height="28" rx="6" ry="6"/>
+    </clipPath>
+  </defs>
+  <!-- Honeycomb cell -->
+  <path d="M32 2 L58 17 L58 47 L32 62 L6 47 L6 17 Z" fill="url(#amber)"/>
+  <!-- Photo aperture -->
+  <rect x="16" y="18" width="32" height="28" rx="6" ry="6" fill="#14141A"/>
+  <g clip-path="url(#frame)">
+    <circle cx="40.5" cy="26" r="4" fill="#FFD98A"/>
+    <path d="M16 46 L24 34 L30 39.5 L37 30.5 L48 46 Z" fill="#FFD98A"/>
+  </g>
+</svg>

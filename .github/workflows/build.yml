@@ -279,7 +279,7 @@ jobs:
             -Dexiv2_DIR="$PWD/formats/exiv2/install/lib/cmake/exiv2"
           if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
 
-      - name: Build Wynpix and tests
+      - name: Build Honeypix and tests
         run: |
           $env:PATH = "$PWD\formats\ninja;$PWD\formats\nasm;$env:PATH"
           cmake --build out/build/ci-release --parallel
@@ -304,13 +304,13 @@ jobs:
           New-Item -ItemType Directory -Path $outDir -Force | Out-Null
           Push-Location (Join-Path $PWD "release")
           try {
-            & "C:\Program Files\7-Zip\7z.exe" a -t7z -mx=9 -y (Join-Path $outDir "wynpix-portable.7z") .\* -r
+            & "C:\Program Files\7-Zip\7z.exe" a -t7z -mx=9 -y (Join-Path $outDir "honeypix-portable.7z") .\* -r
             if ($LASTEXITCODE -ne 0) { throw "7z packaging failed" }
           } finally {
             Pop-Location
           }
 
-      # src/wynpix.iss uses the HKEY type, which was introduced in Inno Setup 7
+      # src/honeypix.iss uses the HKEY type, which was introduced in Inno Setup 7
       # (Inno Setup 6 rejects it with "Unknown type 'HKEY'"). The chocolatey
       # 'innosetup' package is still 6.x, so fetch Inno Setup 7 from its
       # official GitHub release and install it silently.
@@ -346,18 +346,18 @@ jobs:
           $iscc = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
           if (-not $iscc) { throw "ISCC.exe not found" }
 
-          & $iscc "/DIsa=AVX2" "/DMyAppVersion=$env:WYNPIX_APP_VERSION" "/DReleaseVersion=$env:WYNPIX_RELEASE_VERSION" "src\wynpix.iss"
+          & $iscc "/DIsa=AVX2" "/DMyAppVersion=$env:WYNPIX_APP_VERSION" "/DReleaseVersion=$env:WYNPIX_RELEASE_VERSION" "src\honeypix.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to compile the installer" }
 
-          $setup = Join-Path $PWD "INSTALL\wynpix-setup_v$($env:WYNPIX_RELEASE_VERSION).exe"
+          $setup = Join-Path $PWD "INSTALL\honeypix-setup_v$($env:WYNPIX_RELEASE_VERSION).exe"
           if (-not (Test-Path -LiteralPath $setup)) { throw "Installer not produced: $setup" }
           Write-Host "Installer created: $setup"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wynpix-installer-x64
-          path: INSTALL/wynpix-setup_v*.exe
+          name: honeypix-installer-x64
+          path: INSTALL/honeypix-setup_v*.exe
           retention-days: 30
 
       - name: Save format dependencies and upscayl-ncnn cache
@@ -369,11 +369,11 @@ jobs:
             upscayl-ncnn
           key: wynpix-deps-v3-${{ hashFiles('build_scripts/**', 'patches/**') }}
 
-      - name: Upload portable Wynpix artifact
+      - name: Upload portable Honeypix artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wynpix-portable-x64
-          path: artifacts/wynpix-portable.7z
+          name: honeypix-portable-x64
+          path: artifacts/honeypix-portable.7z
           retention-days: 30
 
       # Publishing is tag-driven: push a tag like v1.7.0 to create the release
@@ -387,13 +387,13 @@ jobs:
           $stage = Join-Path $PWD "release-assets"
           if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item (Join-Path $PWD "artifacts\wynpix-portable.7z") (Join-Path $stage "wynpix-portable_v$rv.7z") -Force
-          Copy-Item (Join-Path $PWD "INSTALL\wynpix-setup_v$rv.exe") (Join-Path $stage "wynpix-setup_v$rv.exe") -Force
+          Copy-Item (Join-Path $PWD "artifacts\honeypix-portable.7z") (Join-Path $stage "honeypix-portable_v$rv.7z") -Force
+          Copy-Item (Join-Path $PWD "INSTALL\honeypix-setup_v$rv.exe") (Join-Path $stage "honeypix-setup_v$rv.exe") -Force
           $assets = Get-ChildItem -LiteralPath $stage | ForEach-Object { $_.FullName }
           $assets | ForEach-Object { Write-Host "Asset: $_" }
           gh release create "${{ github.ref_name }}" `
             --repo "${{ github.repository }}" `
-            --title "Wynpix $rv (Honeypix fork)" `
+            --title "Honeypix $rv" `
             --generate-notes `
             @assets
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
