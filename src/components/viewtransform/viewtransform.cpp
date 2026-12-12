@@ -149,6 +149,14 @@ void ViewTransform::clear() {
     centerOnImagePoint(QPointF(0, 0));
 }
 
+// The document is closed: the fit mode a hotkey left behind belongs to that
+// document, and does not carry into the next one. keepFitMode() is about
+// switching images inside a session and is untouched by this.
+void ViewTransform::resetFitMode() {
+    if (mLock == ViewLock::None)
+        mFitMode = mConfig.defaultFitMode;
+}
+
 void ViewTransform::showImage(QSize newImageSize, QPointF pointer) {
     mImageSize = newImageSize;
     updateScaleLimits();

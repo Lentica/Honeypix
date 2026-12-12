@@ -501,7 +501,14 @@ void ImageViewportController::setLoopPlayback(bool loop) {
 void ImageViewportController::closeImage() {
     const bool hadImage = hasImage();
     reset();
+    // The document ended: the next one starts in the configured fit mode, so
+    // reopening the viewer does not show whatever a hotkey last picked.
+    mTransform.transform().resetFitMode();
     finishImageRemoval(hadImage);
+}
+
+void ImageViewportController::resetFitMode() {
+    mTransform.transform().resetFitMode();
 }
 
 void ImageViewportController::finishImageRemoval(bool hadImage) {

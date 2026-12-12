@@ -18,6 +18,7 @@ public:
     void showAnimation(const QString &filePath, const QString &format, QSize size) override;
     void showAnimationData(const QByteArray &data, const QString &filePath, const QString &format, QSize size) override;
     void closeImage() override;
+    void resetFitMode() override;
     void showPreview(const QImage &thumbnail, QSize sourceSize) override;
     void setLoopPlayback(bool loop) override;
     void showUpscaledCrop(const QImage &crop, const QRect &originalRect) override;

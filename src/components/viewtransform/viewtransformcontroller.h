@@ -29,6 +29,7 @@ public:
     explicit ViewTransformController(const IViewSurface &surface, QObject *parent = nullptr);
 
     [[nodiscard]] const ViewTransform &transform() const;
+    [[nodiscard]] ViewTransform &transform();
     [[nodiscard]] const PanoramaView &panorama() const;
 
     // Configuration and environment.

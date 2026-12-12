@@ -105,6 +105,10 @@ public:
     // Drops the image; the scale returns to 1 and the (empty) image origin
     // moves to the viewport centre.
     void clear();
+    // Returns the fit mode to config().defaultFitMode, except under a lock,
+    // which owns the scale. Called when a document is closed, so a fit mode
+    // chosen with a hotkey does not leak into the next document.
+    void resetFitMode();
     // Presents a new image: applies the default or kept fit mode, or the
     // locked scale/position.
     void showImage(QSize newImageSize, QPointF pointer);

@@ -132,6 +132,8 @@ public:
     [[nodiscard]] AnimationPlayer &animationPlayer() { return mPlayer; }
     [[nodiscard]] const AnimationPlayer &animationPlayer() const { return mPlayer; }
     void closeImage();
+    // Drops the fit mode a hotkey picked (see ViewTransform::resetFitMode).
+    void resetFitMode();
     [[nodiscard]] bool hasImage() const;
     // A thumbnail shown in place of the image, fitted to the viewport, while
     // the next document loads (IViewerPort::showPreview()); the image and its

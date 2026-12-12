@@ -8,6 +8,10 @@ ViewTransformController::ViewTransformController(const IViewSurface &surface, QO
     viewTransform.setViewportSize(surface.viewportSize());
 }
 
+ViewTransform &ViewTransformController::transform() {
+    return viewTransform;
+}
+
 const ViewTransform &ViewTransformController::transform() const {
     return viewTransform;
 }

@@ -29,6 +29,10 @@ void QuickViewerPort::closeImage() {
     viewport.closeImage();
 }
 
+void QuickViewerPort::resetFitMode() {
+    viewport.resetFitMode();
+}
+
 void QuickViewerPort::showPreview(const QImage &thumbnail, QSize sourceSize) {
     viewport.showPreview(thumbnail, sourceSize);
 }

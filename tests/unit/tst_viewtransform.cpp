@@ -143,6 +143,8 @@ private slots:
   void transformedImage_keepsScaleAndPosition();
   void keepFitMode_data();
   void keepFitMode();
+  void resetFitModeReturnsToTheSetting_data() { addDprColumn(); }
+  void resetFitModeReturnsToTheSetting();
 
   void refitToViewport_fitAndFreeModes_data() { addDprColumn(); }
   void refitToViewport_fitAndFreeModes();
@@ -161,6 +163,38 @@ private slots:
 };
 
 // --- fit modes ----------------------------------------------------------------
+
+// A fit mode picked for one document must not survive the viewer closing:
+// keepFitMode() only concerns switching images inside a session, and a lock
+// owns the scale, so resetFitMode() leaves it alone.
+void ViewTransformTests::resetFitModeReturnsToTheSetting() {
+  QFETCH(qreal, dpr);
+  ViewTransformConfig config;
+  config.defaultFitMode = FIT_HEIGHT;
+  config.keepFitMode = true;
+  ViewTransform t = showing(QSize(4000, 3000), dpr, config);
+  QCOMPARE(t.fitMode(), FIT_HEIGHT);
+
+  // As pressing Up or double-clicking does: 1:1 for this document.
+  t.setFitMode(FIT_ORIGINAL);
+  QCOMPARE(t.fitMode(), FIT_ORIGINAL);
+
+  // keepFitMode keeps it across the images of the same document.
+  t.showImage(QSize(4000, 3000), QPointF());
+  QCOMPARE(t.fitMode(), FIT_ORIGINAL);
+
+  // Closing the document drops it: the next one starts at the setting.
+  t.resetFitMode();
+  t.showImage(QSize(4000, 3000), QPointF());
+  QCOMPARE(t.fitMode(), FIT_HEIGHT);
+
+  // Under a lock the mode belongs to the lock, not to the setting.
+  t.setFitMode(FIT_ORIGINAL);
+  t.toggleLockZoom();
+  QCOMPARE(t.fitMode(), FIT_FREE);
+  t.resetFitMode();
+  QCOMPARE(t.fitMode(), FIT_FREE);
+}
 
 void ViewTransformTests::fitWindow_downscalesLargeImage() {
   QFETCH(qreal, dpr);

@@ -1272,6 +1272,10 @@ void Core::enableFolderView() {
   if (ui.viewMode.currentViewMode() == MODE_FOLDERVIEW)
     return;
   stopSlideshow();
+  // Closing the viewer ends the document session: a fit mode chosen here with
+  // a hotkey does not survive into the next one (keepFitMode is about
+  // switching images inside a session).
+  ui.viewer.resetFitMode();
   
   if (model && model->source() == SOURCE_LIST) {
       QString dirToLoad;

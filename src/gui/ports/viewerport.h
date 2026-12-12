@@ -22,6 +22,10 @@ public:
         showAnimation(filePath, format, size);
     }
     virtual void closeImage() = 0;
+    // The viewer is being closed (the image may stay loaded for the folder
+    // view): the fit mode a hotkey picked for this document is forgotten, so
+    // reopening the viewer starts at the configured fit again.
+    virtual void resetFitMode() {}
     // Shows a thumbnail (made from an image of sourceSize) in place of the
     // displayed document, fitted to the viewer, while the next document
     // loads; the next showImage(), showAnimation() or closeImage() removes
