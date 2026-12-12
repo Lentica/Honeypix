@@ -483,6 +483,32 @@ SortingMode Settings::sortingMode() {
     mode = 0;
   return static_cast<SortingMode>(mode);
 }
+
+std::optional<SortingMode> Settings::sortingModeForPath(const QString &path) const {
+  const QVariantMap map = stateConf->value(QStringLiteral("directorySorting")).toMap();
+  const auto it = map.find(path);
+  if (it == map.end())
+    return std::nullopt;
+  return static_cast<SortingMode>(it->toInt());
+}
+
+void Settings::setSortingModeForPath(const QString &path, SortingMode mode) {
+  QVariantMap map = stateConf->value(QStringLiteral("directorySorting")).toMap();
+  map.insert(path, static_cast<int>(mode));
+  constexpr int kMaxSavedSortModes = 500;
+  if (map.size() > kMaxSavedSortModes) {
+    // Ponytail: keep the persisted map bounded. keys() is alphabetical, so
+    // this drops the alphabetically-first paths — good enough as a ceiling.
+    QStringList keys = map.keys();
+    keys.erase(keys.begin(), keys.begin() + (map.size() - kMaxSavedSortModes));
+    QVariantMap trimmed;
+    for (const QString &key : keys)
+      trimmed.insert(key, map.value(key));
+    map = std::move(trimmed);
+  }
+  stateConf->setValue(QStringLiteral("directorySorting"), map);
+  stateConf->sync();
+}
 //------------------------------------------------------------------------------
 void Settings::setFolderIconSortingMode(SortingMode mode) {
   if (mode < 0 || mode > SortingMode::SORT_TIME_DESC)

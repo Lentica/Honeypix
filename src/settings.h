@@ -153,6 +153,11 @@ public:
   void setBackgroundOpacity(qreal value);
   void setSortingMode(SortingMode mode);
   SortingMode sortingMode();
+  // Per-directory sort mode (folder view): the mode a directory was last
+  // sorted with, so navigating back restores it. Persisted in savedState.ini;
+  // directories without an entry fall back to sortingMode().
+  [[nodiscard]] std::optional<SortingMode> sortingModeForPath(const QString &path) const;
+  void setSortingModeForPath(const QString &path, SortingMode mode);
   void readScripts(QMap<QString, Script> &scripts);
   void saveScripts(const QMap<QString, Script> &scripts);
   int folderViewIconSize();

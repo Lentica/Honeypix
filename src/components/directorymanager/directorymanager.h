@@ -214,6 +214,9 @@ private:
     bool date_entry_compare(const FSEntry &e1, const FSEntry &e2) const;
     bool date_entry_compare_reverse(const FSEntry &e1, const FSEntry &e2) const;
     CompareFunction compareFunction() const;
+    // Restores this directory's last sort mode before its scan runs (see
+    // Settings::sortingModeForPath); falls back to the global default.
+    void applySortingModeForPath(const QString &path);
     auto comparator() const { auto fn = compareFunction(); return [this, fn](const FSEntry& a, const FSEntry& b) { return (this->*fn)(a, b); }; }
     auto pathComparator() const { return [this](const FSEntry& a, const FSEntry& b) { return path_entry_compare(a, b); }; }
     bool size_entry_compare(const FSEntry &e1, const FSEntry &e2) const;

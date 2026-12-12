@@ -458,6 +458,9 @@ bool DirectoryManager::setDirectory(QString dirPath) {
     }
     mListSource = SOURCE_DIRECTORY;
     mDirectoryPath = dirPath;
+    // Restore this directory's last sort mode (or fall back to the global
+    // default) so the scan sorts by it as soon as it finishes.
+    applySortingModeForPath(dirPath);
 
     clearPendingRemovalStates();
     clearTransientSettleStates();
@@ -498,6 +501,7 @@ bool DirectoryManager::setArchive(QString archivePath) {
     stopFileWatcher();
     mListSource = SOURCE_ARCHIVE;
     mDirectoryPath = cleanPath;
+    applySortingModeForPath(cleanPath);
 
     clearPendingRemovalStates();
     clearTransientSettleStates();
@@ -539,6 +543,7 @@ bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
     stopFileWatcher();
     mListSource = SOURCE_DIRECTORY_RECURSIVE;
     mDirectoryPath = dirPath;
+    applySortingModeForPath(dirPath);
 
     clearPendingRemovalStates();
     clearTransientSettleStates();
@@ -882,13 +887,31 @@ void DirectoryManager::sortEntryLists() {
     rebuildDirLookupMap();
 }
 
+// Restores this directory's last sort mode (or falls back to the global
+// default) so the scanner sorts by it as soon as it finishes. Directories
+// the user never sorted use sortingMode(); explicitly sorted ones keep their
+// own choice across navigation and restarts.
+void DirectoryManager::applySortingModeForPath(const QString &path) {
+    const SortingMode effective =
+        settings->sortingModeForPath(path).value_or(settings->sortingMode());
+    if (effective != mSortingMode) {
+        mSortingMode = effective;
+        // The sort menu checkmark follows the effective mode.
+        emit sortingChanged();
+    }
+}
+
 void DirectoryManager::setSortingMode(SortingMode mode) {
-    if(mode != mSortingMode) {
+    if (mode != mSortingMode) {
         mSortingMode = mode;
-        if(fileEntryVec.size() > 1 || dirEntryVec.size() > 1) {
+        // Remember per-directory mode so navigating back restores it.
+        if (!mDirectoryPath.isEmpty() &&
+            (mListSource == SOURCE_DIRECTORY || mListSource == SOURCE_ARCHIVE ||
+             mListSource == SOURCE_DIRECTORY_RECURSIVE))
+            settings->setSortingModeForPath(mDirectoryPath, mode);
+        if (fileEntryVec.size() > 1 || dirEntryVec.size() > 1)
             sortEntryLists();
-            emit sortingChanged();
-        }
+        emit sortingChanged();
     }
 }
 
