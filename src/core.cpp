@@ -2903,7 +2903,11 @@ void Core::onModelItemUpdated(QString filePath) {
 }
 
 void Core::onModelSortingChanged(SortingMode mode) {
-  settings->setSortingMode(mode);
+  // NOTE: deliberately does NOT write settings->setSortingMode(mode).
+  // The per-directory mode is already persisted by DirectoryManager into
+  // savedState.ini (directorySorting). Overwriting the global sortingMode
+  // here would make unsorted parent directories inherit whatever mode the
+  // user last picked in a subdirectory.
   ui.shell.notifySortingChanged(mode);
   thumbPanelPresenter.reloadModel();
   thumbPanelPresenter.selectAndFocus(state.currentFilePath);
