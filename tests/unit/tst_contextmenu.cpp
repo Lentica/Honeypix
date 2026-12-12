@@ -101,13 +101,13 @@ private slots:
              QStringList({u"colorAdjustments"_s, u"togglePanorama"_s, u"toggleUpscayl"_s,
                           u"casSettings"_s, QString(), u"copyFile"_s, u"moveFile"_s,
                           u"folderView"_s, u"showInDirectory"_s, u"toggleImageInfo"_s,
-                          u"openSettings"_s, QString(), QString(), QString(),
+                          u"toggleFullscreen"_s, u"openSettings"_s, QString(), QString(), QString(),
                           u"renameFile"_s, u"setWallpaper"_s, u"print"_s, QString(),
                           u"moveToTrash"_s, u"removeFile"_s}));
     const std::vector<ContextMenuEntry> &items = menu.itemEntries();
     QCOMPARE(items.at(4).kind, static_cast<int>(Kind::Separator));
-    QCOMPARE(items.at(12).kind, static_cast<int>(Kind::Expander));
-    QCOMPARE(items.at(13).kind, static_cast<int>(Kind::Submenu));
+    QCOMPARE(items.at(13).kind, static_cast<int>(Kind::Expander));
+    QCOMPARE(items.at(14).kind, static_cast<int>(Kind::Submenu));
     QCOMPARE(entryFor(items, u"moveToTrash"_s).tone, static_cast<int>(Tone::Trash));
     QCOMPARE(entryFor(items, u"removeFile"_s).tone, static_cast<int>(Tone::Danger));
     QCOMPARE(entryFor(items, u"copyFile"_s).tone, static_cast<int>(Tone::Normal));
