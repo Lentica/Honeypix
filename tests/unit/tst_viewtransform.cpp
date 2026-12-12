@@ -176,7 +176,7 @@ void ViewTransformTests::resetFitModeReturnsToTheSetting() {
   QCOMPARE(t.fitMode(), FIT_HEIGHT);
 
   // As pressing Up or double-clicking does: 1:1 for this document.
-  t.setFitMode(FIT_ORIGINAL);
+  t.setFitMode(FIT_ORIGINAL, QPointF());
   QCOMPARE(t.fitMode(), FIT_ORIGINAL);
 
   // keepFitMode keeps it across the images of the same document.
@@ -189,7 +189,7 @@ void ViewTransformTests::resetFitModeReturnsToTheSetting() {
   QCOMPARE(t.fitMode(), FIT_HEIGHT);
 
   // Under a lock the mode belongs to the lock, not to the setting.
-  t.setFitMode(FIT_ORIGINAL);
+  t.setFitMode(FIT_ORIGINAL, QPointF());
   t.toggleLockZoom();
   QCOMPARE(t.fitMode(), FIT_FREE);
   t.resetFitMode();
