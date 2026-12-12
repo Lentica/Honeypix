@@ -16,6 +16,8 @@ public:
     ~DirectoryModel();
 
     void load(QString filePath, bool asyncHint);
+    // True while a directory or archive scan is filling the lists.
+    [[nodiscard]] bool isLoading() const;
     // Loads the uncached paths in the background within the preload memory
     // budget.
     void preload(const QStringList &filePaths);
@@ -90,6 +92,8 @@ signals:
     void dirRenamed(QString dirPath, int indexFrom, QString toPath, int indexTo);
     void dirAdded(QString dirPath);
     void loaded(QString filePath);
+    // A directory or archive scan started: the lists are empty until loaded().
+    void scanStarted();
     void loadFailed(const QString &path);
     void sortingChanged(SortingMode);
     void imageReady(std::shared_ptr<Image> img, const QString&);

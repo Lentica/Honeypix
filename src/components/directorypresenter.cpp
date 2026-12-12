@@ -194,6 +194,16 @@ void DirectoryPresenter::setModel(std::shared_ptr<DirectoryModel> newModel) {
           &DirectoryPresenter::onDirAdded);
   connect(model.get(), &DirectoryModel::dirRenamed, this,
           &DirectoryPresenter::onDirRenamed);
+  // Loading feedback: a scan empties the lists first, so the view shows its
+  // indicator from scanStarted() until loaded() brings the entries.
+  connect(model.get(), &DirectoryModel::scanStarted, this, [this] {
+    if (view)
+      view->setScanState(true);
+  });
+  connect(model.get(), &DirectoryModel::loaded, this, [this] {
+    if (view)
+      view->setScanState(false);
+  });
 }
 
 void DirectoryPresenter::reloadModel() { populateView(); }

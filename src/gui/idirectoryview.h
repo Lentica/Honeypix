@@ -41,6 +41,9 @@ public:
     virtual void reloadItem(int index) = 0;
     virtual void setDragHover(int index) = 0;
     virtual void setDirCount(int count) { Q_UNUSED(count) }
+    // Whether a scan of the shown directory is running; the view shows a
+    // loading indicator instead of an empty grid until it ends.
+    virtual void setScanState(bool scanning) { Q_UNUSED(scanning) }
     // The size of the image at pos, read from its file. A view that lays
     // images out by their proportions uses it.
     virtual void setImageSize(int pos, QSize size) {

@@ -94,6 +94,10 @@ void DirectoryViewAdapter::setDragHover(int index) {
     ThumbnailListModel::setDragHover(index);
 }
 
+void DirectoryViewAdapter::setScanState(bool scanning) {
+    setScanning(scanning);
+}
+
 void DirectoryViewAdapter::setDirCount(int count) {
     ThumbnailListModel::setDirCount(count);
 }

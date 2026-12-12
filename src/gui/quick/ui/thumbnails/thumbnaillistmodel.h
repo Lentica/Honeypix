@@ -144,6 +144,8 @@ class ThumbnailListModel : public QAbstractListModel {
     // The view is not at its start / end: scrollPage() would move it.
     Q_PROPERTY(bool canScrollBackward READ canScrollBackward NOTIFY scrollEdgesChanged FINAL)
     Q_PROPERTY(bool canScrollForward READ canScrollForward NOTIFY scrollEdgesChanged FINAL)
+    // A directory or archive scan is running: the grid is empty until it ends.
+    Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged FINAL)
 
 public:
     enum Role {
@@ -216,6 +218,10 @@ public:
     [[nodiscard]] qreal viewExtent() const;
     [[nodiscard]] bool canScrollBackward() const;
     [[nodiscard]] bool canScrollForward() const;
+    [[nodiscard]] bool scanning() const;
+    // Set by the presenter through IDirectoryView::setScanState(); the folder
+    // view shows its loading indicator while this is true and the grid empty.
+    void setScanning(bool scanning);
 
     // --- directory view (IDirectoryView) ---------------------------------
     void populate(int count, int dirCount = 0, const QList<QSize> &knownSizes = {});
@@ -333,6 +339,7 @@ signals:
     // The view scrolls to offset, animated over durationMs (0: at once).
     void scrollRequested(qreal offset, int durationMs);
     void scrollEdgesChanged();
+    void scanningChanged();
 
 private:
     enum class ScrollDirection { Forwards, Backwards };
@@ -425,6 +432,8 @@ private:
     qreal mAnimationTarget = 0.0;
     bool mCanScrollBackward = false;
     bool mCanScrollForward = false;
+    // A scan is running for the shown directory (IDirectoryView::setScanState).
+    bool mScanning = false;
     QElapsedTimer mAnimationClock;
     QElapsedTimer mLastTouchpadScroll;
 

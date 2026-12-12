@@ -411,4 +411,77 @@ FocusScope {
         hasGlyph: true
         shortcutText: ""
     }
+
+    // A directory or archive scan empties the lists before it fills them, so an
+    // empty grid means either "no images" or "still scanning". This says which.
+    // It only appears while the grid is empty, and only after a short delay, so
+    // a folder that scans instantly never flashes it.
+    readonly property bool scanPending: controller.model.scanning && thumbnails.count === 0
+
+    Timer {
+        id: scanDelay
+
+        property bool triggered: false
+
+        interval: 200
+        repeat: false
+        running: root.scanPending
+        onRunningChanged: if (!running) triggered = false
+        onTriggered: triggered = true
+    }
+
+    Rectangle {
+        id: scanIndicator
+
+        anchors.fill: parent
+        z: 100
+        visible: root.scanPending && scanDelay.triggered
+        color: Theme.tokens.surfaceView
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 12
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Loading…")
+                color: Theme.tokens.textSecondary
+            }
+
+            // Indeterminate: a track with a sliding accent segment, so no
+            // percentage is implied.
+            Rectangle {
+                id: scanTrack
+
+                width: 220
+                height: 4
+                radius: height / 2
+                color: Theme.tokens.fillRest
+
+                Rectangle {
+                    id: scanSegment
+
+                    width: scanTrack.width * 0.3
+                    height: scanTrack.height
+                    radius: height / 2
+                    color: Theme.tokens.accent
+
+                    SequentialAnimation on x {
+                        running: scanIndicator.visible
+                        loops: Animation.Infinite
+                        NumberAnimation {
+                            to: scanTrack.width - scanSegment.width
+                            duration: 900
+                            easing.type: Easing.InOutQuad
+                        }
+                        NumberAnimation {
+                            to: 0
+                            duration: 900
+                            easing.type: Easing.InOutQuad
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -224,6 +224,12 @@ private:
     bool checkFileRange(int index) const;
     bool checkDirRange(int index) const;
 
+public:
+    // A scan is running: the file and directory lists are being filled and
+    // loaded() has not been emitted yet.
+    [[nodiscard]] bool scanning() const { return isScanning; }
+
+private:
     std::shared_ptr<std::atomic<bool>> currentScanCancelled;
     bool isScanning = false;
     std::expected<std::vector<FSEntry>, std::error_code> siblingDirs(const QString &dirPath) const;
@@ -237,6 +243,8 @@ private slots:
 
 signals:
     void loaded(const QString &path);
+    // A scan of path started; the lists are empty until loaded() arrives.
+    void scanStarted(const QString &path);
     void sortingChanged();
     void fileRemoved(QString filePath, int);
     void fileModified(QString filePath);

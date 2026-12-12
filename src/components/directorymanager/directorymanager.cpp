@@ -460,6 +460,9 @@ bool DirectoryManager::setDirectory(QString dirPath) {
 
     currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
     isScanning = true;
+    // The lists are empty from here until the scanner reports: the views show
+    // a loading indicator instead of an empty folder.
+    emit scanStarted(mDirectoryPath);
 
     DirectoryScanRequest scanRequest{dirPath, false, settings->showHiddenFiles(), regex,
                                      mNameFilter};
@@ -497,6 +500,9 @@ bool DirectoryManager::setArchive(QString archivePath) {
 
     currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
     isScanning = true;
+    // The lists are empty from here until the scanner reports: the views show
+    // a loading indicator instead of an empty folder.
+    emit scanStarted(mDirectoryPath);
 
     DirectoryScanRequest scanRequest{cleanPath, false, settings->showHiddenFiles(), regex, mNameFilter};
     auto scanner = new ArchiveScanner(scanRequest, this, currentScanCancelled);
@@ -535,6 +541,9 @@ bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
 
     currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
     isScanning = true;
+    // The lists are empty from here until the scanner reports: the views show
+    // a loading indicator instead of an empty folder.
+    emit scanStarted(mDirectoryPath);
 
     DirectoryScanRequest scanRequest{dirPath, true, settings->showHiddenFiles(), regex,
                                      mNameFilter};

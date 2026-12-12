@@ -89,6 +89,27 @@ class FolderViewTests : public QObject {
 
 private slots:
   //--- layout ---------------------------------------------------------------
+  // New API: the presenter reports a scan through IDirectoryView::setScanState(),
+  // the model exposes it to QML as `scanning`. The folder view only shows its
+  // loading indicator while this is true and the grid is empty.
+  void scanStateFollowsThePresenterAndNotifiesOnce() {
+    ThumbnailListModel model;
+    QSignalSpy spy(&model, &ThumbnailListModel::scanningChanged);
+    QVERIFY(!model.scanning());
+
+    model.setScanning(true);
+    QVERIFY(model.scanning());
+    QCOMPARE(spy.count(), 1);
+
+    // Setting the same value again is not a change.
+    model.setScanning(true);
+    QCOMPARE(spy.count(), 1);
+
+    model.setScanning(false);
+    QVERIFY(!model.scanning());
+    QCOMPARE(spy.count(), 2);
+  }
+
   void gridLayoutFollowsTheWidgetGrid() {
     const FolderGridLayout layout = folderGridLayoutFor(
         {.viewWidth = 1000, .iconSize = kIconSize, .itemCount = 20, .textHeight = kTextHeight});

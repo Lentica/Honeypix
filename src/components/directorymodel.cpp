@@ -38,6 +38,7 @@ DirectoryModel::DirectoryModel(QObject *parent) :
     connect(&dirManager, &DirectoryManager::dirRenamed,  this, &DirectoryModel::dirRenamed);
 
     connect(&dirManager, &DirectoryManager::loaded, this, &DirectoryModel::loaded);
+    connect(&dirManager, &DirectoryManager::scanStarted, this, &DirectoryModel::scanStarted);
     connect(&dirManager, &DirectoryManager::sortingChanged, this, &DirectoryModel::onSortingChanged);
     connect(&loader, &Loader::loadFinished, this, &DirectoryModel::onImageReady);
     connect(&loader, &Loader::loadFailed, this, &DirectoryModel::loadFailed);
@@ -49,6 +50,10 @@ DirectoryModel::~DirectoryModel() {
 
 int DirectoryModel::totalCount() const {
     return dirManager.totalCount();
+}
+
+bool DirectoryModel::isLoading() const {
+    return dirManager.scanning();
 }
 
 int DirectoryModel::fileCount() const {

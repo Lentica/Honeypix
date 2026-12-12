@@ -123,6 +123,17 @@ bool ThumbnailListModel::canScrollBackward() const {
     return mCanScrollBackward;
 }
 
+bool ThumbnailListModel::scanning() const {
+    return mScanning;
+}
+
+void ThumbnailListModel::setScanning(bool scanning) {
+    if (mScanning == scanning)
+        return;
+    mScanning = scanning;
+    emit scanningChanged();
+}
+
 bool ThumbnailListModel::canScrollForward() const {
     return mCanScrollForward;
 }
