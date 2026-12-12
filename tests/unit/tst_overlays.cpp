@@ -366,7 +366,7 @@ private slots:
     QVERIFY(chrome.isInfoBarActive());
     QVERIFY(chrome.isInfoBarShown());
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
-    chrome.pointerMoved();
+    chrome.pointerMoved(0);
     QVERIFY(chrome.isInfoBarShown());
     chrome.setFileInfo(documentInfo());
     QCOMPARE(chrome.nameText(), u"photo.png"_s);
