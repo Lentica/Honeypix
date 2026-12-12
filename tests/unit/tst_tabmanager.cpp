@@ -183,6 +183,34 @@ private slots:
     QCOMPARE(int(tabs.active().viewMode), int(MODE_DOCUMENT));
   }
 
+  void anArchiveTabOpensAsItsFolderViewAndKeepsABackEntry() {
+    TabManager tabs;
+    tabs.active().directoryPath = QStringLiteral("C:/comics");
+
+    const int index = tabs.addTabAt(QStringLiteral("C:/comics/vol1.cbz"),
+                                    QString(), MODE_FOLDERVIEW);
+    QCOMPARE(index, 1);
+    QCOMPARE(tabs.activeIndex(), 0);  // background tab: loads when picked
+    TabSession *session = tabs.sessionAt(index);
+    QVERIFY(session != nullptr);
+    QCOMPARE(session->directoryPath, QStringLiteral("C:/comics/vol1.cbz"));
+    QVERIFY(session->currentFilePath.isEmpty());
+    // The tab starts inside the archive and remembers the folder it came from.
+    session->history.record(QStringLiteral("C:/comics"));
+
+    tabs.activate(1);
+    QCOMPARE(int(tabs.active().viewMode), int(MODE_FOLDERVIEW));
+    QVERIFY(tabs.canGoBack());
+    QVERIFY(!tabs.canGoForward());
+  }
+
+  void sessionAtIsNullOutsideTheTabRange() {
+    TabManager tabs;
+    QVERIFY(tabs.sessionAt(-1) == nullptr);
+    QVERIFY(tabs.sessionAt(tabs.count()) == nullptr);
+    QVERIFY(tabs.sessionAt(0) != nullptr);
+  }
+
   void aClosedTabReopensAtItsOldPosition() {
     TabManager tabs;
     tabs.active().directoryPath = QStringLiteral("C:/a");

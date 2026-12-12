@@ -1072,6 +1072,20 @@ void Core::openDirectoryInNewTab(const QString &dirPath) {
 void Core::openFileInNewTab(const QString &dirPath, const QString &filePath) {
   if (dirPath.isEmpty() || filePath.isEmpty())
     return;
+  // An archive opens in a new tab the way it opens in the current one
+  // (Settings::openArchivesInFolderView()): as its own folder. Loading it as
+  // a document instead would leave the *parent* folder in the model, so the
+  // viewer's arrows would walk the sibling archives and closing the viewer
+  // would show that folder rather than the archive's entries.
+  if (opensArchiveInFolderView(filePath)) {
+    const QString archivePath = QDir::cleanPath(QDir::fromNativeSeparators(filePath));
+    const int pos = ui.tabs.addTabAt(archivePath, QString(), MODE_FOLDERVIEW);
+    // The new tab starts inside the archive, so Back returns to the folder the
+    // archive was opened from.
+    if (TabSession *session = ui.tabs.sessionAt(pos))
+      session->history.record(QDir::cleanPath(QDir::fromNativeSeparators(dirPath)));
+    return;
+  }
   // The tab shows that image of the folder, in the document view, and is
   // loaded when the user switches to it.
   ui.tabs.addTabAt(QDir::cleanPath(QDir::fromNativeSeparators(dirPath)),

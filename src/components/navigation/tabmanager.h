@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QVariantList>
 
+#include <optional>
+
 #include "components/navigation/tabsession.h"
 
 // The tabs of one window: a list of TabSession with one active. Core works on
@@ -36,6 +38,9 @@ public:
     [[nodiscard]] TabSession &active();
     [[nodiscard]] const TabSession &active() const;
 
+    // The session at index, or nullptr when index is out of range.
+    [[nodiscard]] TabSession *sessionAt(int index);
+
     // Adds a tab after index (-1: after the active one) and makes it active.
     // The new tab starts at the active session's folder and view mode, without
     // its image or history (a new tab shows the current folder). Returns its
@@ -47,8 +52,11 @@ public:
     // Adds a background tab after the active one showing path, without
     // activating it: it loads when the user switches to it. Returns its index.
     // With a filePath the tab shows that image of the folder in the document
-    // view; without one it copies the active tab's view mode.
-    int addTabAt(const QString &path, const QString &filePath = QString());
+    // view; without one it copies the active tab's view mode. An explicit
+    // viewMode wins over both, for a tab that shows a folder or an archive
+    // as a grid.
+    int addTabAt(const QString &path, const QString &filePath = QString(),
+                 std::optional<ViewMode> viewMode = std::nullopt);
     // Reopens the last closed tab at its old position, and activates it.
     // Nothing happens when no tab was closed yet.
     void reopenClosed();

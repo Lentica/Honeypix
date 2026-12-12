@@ -85,10 +85,22 @@ int TabManager::addTabAfter(int index) {
     return addSession(session, index);
 }
 
-int TabManager::addTabAt(const QString &path, const QString &filePath) {
+TabSession *TabManager::sessionAt(int index) {
+    if (index < 0 || index >= mSessions.size())
+        return nullptr;
+    return &mSessions[index];
+}
+
+int TabManager::addTabAt(const QString &path, const QString &filePath,
+                         std::optional<ViewMode> viewMode) {
     TabSession session;
     session.directoryPath = path;
-    if (filePath.isEmpty()) {
+    if (viewMode) {
+        // The caller knows what the tab shows (a folder or an archive as a
+        // grid); a filePath only adds the image to select there.
+        session.viewMode = *viewMode;
+        session.currentFilePath = filePath;
+    } else if (filePath.isEmpty()) {
         session.viewMode = active().viewMode;
     } else {
         // An image of that folder: the new tab opens it in the document view.
