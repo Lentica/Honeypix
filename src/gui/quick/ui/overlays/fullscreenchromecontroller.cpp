@@ -17,6 +17,9 @@ FullscreenChromeController::FullscreenChromeController(QObject *parent) : QObjec
     mControlsTimer.setInterval(kHideTimeoutMs);
     connect(&mInfoBarTimer, &QTimer::timeout, this, [this]() { setInfoBarShown(false); });
     connect(&mControlsTimer, &QTimer::timeout, this, &FullscreenChromeController::onControlsTimeout);
+    mTabStripTimer.setSingleShot(true);
+    mTabStripTimer.setInterval(kHideTimeoutMs);
+    connect(&mTabStripTimer, &QTimer::timeout, this, &FullscreenChromeController::onTabStripTimeout);
     updateTexts();
 }
 
@@ -36,6 +39,10 @@ bool FullscreenChromeController::areControlsShown() const {
     return mControlsShown;
 }
 
+bool FullscreenChromeController::isTabStripShown() const {
+    return mTabStripShown;
+}
+
 QString FullscreenChromeController::positionText() const {
     return mText.position;
 }
@@ -52,6 +59,16 @@ void FullscreenChromeController::setFullscreen(bool fullscreen) {
     if (mFullscreen == fullscreen)
         return;
     mFullscreen = fullscreen;
+    // Leaving fullscreen shows the strip again through the window's own
+    // binding; the reveal state belongs to fullscreen only.
+    if (!mFullscreen) {
+        mTabStripTimer.stop();
+        mTabStripHovered = false;
+        if (mTabStripShown) {
+            mTabStripShown = false;
+            emit tabStripShownChanged();
+        }
+    }
     updateActive();
 }
 
@@ -90,7 +107,7 @@ void FullscreenChromeController::toggleInfoBar() {
     updateActive();
 }
 
-void FullscreenChromeController::pointerMoved() {
+void FullscreenChromeController::pointerMoved(qreal yFromTop) {
     if (mInfoBarActive)
         showInfoBar();
     if (mControlsActive) {
@@ -100,6 +117,38 @@ void FullscreenChromeController::pointerMoved() {
         else
             mControlsTimer.start();
     }
+    // Reaching the top edge brings the tab strip back: in fullscreen it is
+    // otherwise hidden, and a tab created there would be invisible.
+    if (mFullscreen && yFromTop <= kTabStripRevealEdge)
+        showTabStripTemporarily();
+}
+
+void FullscreenChromeController::showTabStripTemporarily() {
+    if (!mFullscreen)
+        return;
+    if (!mTabStripShown) {
+        mTabStripShown = true;
+        emit tabStripShownChanged();
+    }
+    if (!mTabStripHovered)
+        mTabStripTimer.start();
+}
+
+void FullscreenChromeController::setTabStripHovered(bool hovered) {
+    mTabStripHovered = hovered;
+    if (!mTabStripShown)
+        return;
+    if (hovered)
+        mTabStripTimer.stop();
+    else
+        mTabStripTimer.start();
+}
+
+void FullscreenChromeController::onTabStripTimeout() {
+    if (mTabStripHovered || !mTabStripShown)
+        return;
+    mTabStripShown = false;
+    emit tabStripShownChanged();
 }
 
 void FullscreenChromeController::setControlsHovered(bool hovered) {

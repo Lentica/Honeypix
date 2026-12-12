@@ -403,6 +403,44 @@ private slots:
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
   }
 
+  // The tab strip is hidden in fullscreen. It comes back when the pointer
+  // reaches the top edge, stays while hovered, and hides again after the
+  // chrome timeout; creating or switching a tab reveals it explicitly.
+  void theTabStripRevealsOnTheTopEdgeAndHidesAgain() {
+    FullscreenChromeController chrome;
+    chrome.setFullscreen(true);
+    QVERIFY(!chrome.isTabStripShown());
+
+    // Anywhere below the top edge: nothing happens.
+    chrome.pointerMoved(120);
+    QVERIFY(!chrome.isTabStripShown());
+
+    chrome.pointerMoved(2);
+    QVERIFY(chrome.isTabStripShown());
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isTabStripShown(), kChromeWaitMs);
+  }
+
+  void theTabStripStaysShownWhileHovered() {
+    FullscreenChromeController chrome;
+    chrome.setFullscreen(true);
+    chrome.showTabStripTemporarily();
+    QVERIFY(chrome.isTabStripShown());
+
+    chrome.setTabStripHovered(true);
+    QTest::qWait(FullscreenChromeController::kHideTimeoutMs + kShortMessageMs);
+    QVERIFY(chrome.isTabStripShown());
+
+    chrome.setTabStripHovered(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isTabStripShown(), kChromeWaitMs);
+  }
+
+  void theTabStripNeverShowsOutsideFullscreen() {
+    FullscreenChromeController chrome;
+    chrome.showTabStripTemporarily();
+    chrome.pointerMoved(2);
+    QVERIFY(!chrome.isTabStripShown());
+  }
+
   void controlsShowOnFileChange() {
     FullscreenChromeController chrome;
     chrome.applySettings(defaultSettings());

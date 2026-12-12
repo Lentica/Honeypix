@@ -61,7 +61,9 @@ ApplicationWindow {
     }
 
     // The window's tab strip, above both the viewer and the folder view.
-    // Hidden in fullscreen, where the image owns every pixel.
+    // Hidden in fullscreen, where the image owns every pixel, until the
+    // pointer reaches the top edge or a tab is created or switched to
+    // (FullscreenChromeController decides).
     WindowTabBar {
         id: tabBar
 
@@ -69,7 +71,30 @@ ApplicationWindow {
         anchors.left: parent.left
         anchors.right: parent.right
         shell: root.windowShell
+        chrome: root.overlays.coordinator.fullscreenChrome
         visible: !root.windowShell.fullscreen
+                 || root.overlays.coordinator.fullscreenChrome.tabStripShown
+    }
+
+    // A tab created or activated in fullscreen would show no strip at all:
+    // bring it back for a moment, so the new tab is not invisible. Navigating
+    // inside a tab also rebuilds the strip, so reveal only when the tab count
+    // grows (a tab was added), not for every title change.
+    property int tabCount: root.windowShell.tabs.length
+
+    Connections {
+        target: root.windowShell
+
+        function onTabsChanged() {
+            const count = root.windowShell.tabs.length;
+            if (count > root.tabCount)
+                root.overlays.coordinator.fullscreenChrome.showTabStripTemporarily();
+            root.tabCount = count;
+        }
+
+        function onActiveTabChanged() {
+            root.overlays.coordinator.fullscreenChrome.showTabStripTemporarily();
+        }
     }
 
     // Document mode: the image viewer and the thumbnail panel, which takes

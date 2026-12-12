@@ -135,7 +135,7 @@ void OverlayCoordinator::setMetadata(const MetadataEntries &entries) {
 void OverlayCoordinator::pointerMoved(QPointF position, bool windowActive) {
     mPointerPosition = position;
     if (windowActive) {
-        mFullscreenChrome.pointerMoved();
+        mFullscreenChrome.pointerMoved(position.y());
         mPageNavigation.pointerMoved();
         mAnimationPlayback.pointerMoved();
     }

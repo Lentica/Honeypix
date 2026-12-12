@@ -15,6 +15,9 @@ import wynpix.style
 Item {
     id: root
     property MainWindowShell shell
+    // Keeps the strip from fading out while it is hovered in fullscreen; the
+    // strip is shown on demand there (FullscreenChromeController).
+    property FullscreenChromeController chrome
 
     readonly property int barHeight: 32
     readonly property int tabWidth: 190
@@ -30,6 +33,11 @@ Item {
         visible: root.hoveredPath.length > 0
         text: root.hoveredPath
         y: root.height + StyleConstants.toolTipOffset
+    }
+
+    HoverHandler {
+        enabled: root.shell.fullscreen
+        onHoveredChanged: if (root.chrome) root.chrome.setTabStripHovered(hovered)
     }
 
     // Keeps the active tab in view (Edge does the same): with more tabs than
