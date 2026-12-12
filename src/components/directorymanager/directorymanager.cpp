@@ -173,6 +173,14 @@ public:
                     newEntry.name = name;
                     newEntry.path = path;
                     newEntry.isDirectory = true;
+                    // Read the directory's modification time like files do:
+                    // without it every dir compares equal for time/size sorting
+                    // and they fall back to filesystem order (A-Z on NTFS).
+                    try {
+                        newEntry.modifyTime = entry.last_write_time();
+                    } catch (...) {
+                        // keep the default epoch modifyTime
+                    }
                     dirs.emplace_back(newEntry);
                 } else {
                     auto match = request.formatRegex.match(name);
@@ -1041,6 +1049,12 @@ bool DirectoryManager::insertDirEntry(const QString &dirPath) {
     FSEntry.name = dirName;
     FSEntry.path = dirPath;
     FSEntry.isDirectory = true;
+    // Give the dir its modification time so watcher-added folders sort by
+    // time/size instead of comparing equal to every other folder.
+    {
+        std::error_code ec;
+        FSEntry.modifyTime = fs::last_write_time(toStdString(dirPath), ec);
+    }
     insert_sorted(dirEntryVec, FSEntry, comparator());
     rebuildDirLookupMap();
     qDebug() << "dirIns" << dirPath;
@@ -1081,6 +1095,10 @@ void DirectoryManager::renameDirEntry(const QString &oldDirPath, const QString &
     FSEntry.name = newDirName;
     FSEntry.path = newDirPath;
     FSEntry.isDirectory = true;
+    {
+        std::error_code ec;
+        FSEntry.modifyTime = fs::last_write_time(toStdString(newDirPath), ec);
+    }
     insert_sorted(dirEntryVec, FSEntry, comparator());
     rebuildDirLookupMap();
     qDebug() << "dirRen" << oldDirPath << newDirPath;
