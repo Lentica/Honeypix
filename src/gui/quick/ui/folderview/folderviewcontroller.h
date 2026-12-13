@@ -1,5 +1,6 @@
-##include <functional>
-pragma once
+#pragma once
+
+#include <functional>
 
 #include <QAbstractItemModel>
 #include <QList>
