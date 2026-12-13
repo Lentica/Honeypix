@@ -140,6 +140,7 @@ class ThumbnailListModel : public QAbstractListModel {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by the Quick UI host")
     Q_PROPERTY(int count READ itemCount NOTIFY countChanged FINAL)
+    Q_PROPERTY(int dirCount READ dirCount NOTIFY dirCountChanged FINAL)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY selectionChanged FINAL)
     // The view is not at its start / end: scrollPage() would move it.
     Q_PROPERTY(bool canScrollBackward READ canScrollBackward NOTIFY scrollEdgesChanged FINAL)

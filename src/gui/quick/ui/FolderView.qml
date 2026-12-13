@@ -199,7 +199,10 @@ FocusScope {
                 Label {
                     Layout.leftMargin: root.placesButtonLeftMargin
                     Layout.rightMargin: root.selectionCountMargin
-                    text: qsTr("%1 items").arg(root.folderGrid.controller.model ? root.folderGrid.controller.model.count : 0)
+                    text: {
+                        const m = root.folderGrid.controller.model
+                        qsTr("%1 items").arg(m ? m.count + m.dirCount : 0)
+                    }
                     color: Theme.tokens.textSecondary
                 }
 
