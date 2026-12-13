@@ -123,8 +123,8 @@ public:
     // Applies the effective sort to the underlying model (set by the
     // application; the view only owns the visible sort).
     void setApplySortingHandler(std::function<void(SettingsEnums::SortingMode)> handler);
-void setApplySortingHandler(std::function<void(SettingsEnums::SortingMode)> handler);
-    void setResetSortingHandler(std::function<void()> handler);    [[nodiscard]] bool isDefaultSorting() const;
+    void setResetSortingHandler(std::function<void()> handler);
+    [[nodiscard]] bool isDefaultSorting() const;
     // The tree is about to re-read path (empty: everything); the view
     // waits for it again.
     void beginFolderTreeRefresh(const QString &path);

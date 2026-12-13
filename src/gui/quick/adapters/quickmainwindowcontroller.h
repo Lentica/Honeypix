@@ -101,8 +101,8 @@ public:
 
     void notifyGlobalSortingMode(SortingMode mode) override;
     void setApplySortingHandler(std::function<void(SortingMode)> handler) override;
-void setApplySortingHandler(std::function<void(SortingMode)> handler) override;
-    void setResetSortingHandler(std::function<void()> handler) override;    void refreshFolderTree(const QString &directoryPath) override;
+    void setResetSortingHandler(std::function<void()> handler) override;
+    void refreshFolderTree(const QString &directoryPath) override;
     std::function<void(SortingMode)> mApplySortingHandler;
     std::function<void()> mResetSortingHandler;
     void setSaveOverlayVisible(bool visible) override;
