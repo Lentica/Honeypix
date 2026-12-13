@@ -77,7 +77,6 @@ public:
     QString firstFile() const;
     QString lastFile() const;
     void setSortingMode(SortingMode mode);
-    void setSortingMode(SortingMode mode);
     void setFolderSortingMode(SortingMode mode);
     SortingMode sortingMode() const;
     void setFormatFilter(QStringList extensions);
