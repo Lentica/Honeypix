@@ -43,7 +43,6 @@ public:
     virtual void notifySortingChanged(SortingMode mode) = 0;
     virtual void notifyFolderSortingChanged(SortingMode mode) = 0;
     virtual void notifyGlobalSortingMode(SortingMode mode) = 0;
-virtual void notifyGlobalSortingMode(SortingMode mode) = 0;
     virtual void setApplySortingHandler(std::function<void(SortingMode)> handler) = 0;    // Re-reads the given directory in the folder tree.
     virtual void refreshFolderTree(const QString &directoryPath) = 0;
 
