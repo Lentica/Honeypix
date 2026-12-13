@@ -290,7 +290,8 @@ private:
 
 DirectoryManager::DirectoryManager() :
     watcher(nullptr),
-    mSortingMode(SORT_NAME)
+    mSortingMode(SORT_NAME),
+    mFolderSortingMode(SORT_TIME_DESC)
 {
     regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
     collator.setNumericMode(true);
@@ -336,6 +337,21 @@ bool DirectoryManager::size_entry_compare(const FSEntry& e1, const FSEntry& e2) 
 
 bool DirectoryManager::size_entry_compare_reverse(const FSEntry& e1, const FSEntry& e2) const {
     return e1.size > e2.size;
+}
+
+CompareFunction DirectoryManager::folderCompareFunction() const {
+    CompareFunction cmpFn = &DirectoryManager::path_entry_compare;
+    if(mFolderSortingMode == SortingMode::SORT_NAME_DESC)
+        cmpFn = &DirectoryManager::path_entry_compare_reverse;
+    if(mFolderSortingMode == SortingMode::SORT_TIME)
+        cmpFn = &DirectoryManager::date_entry_compare;
+    if(mFolderSortingMode == SortingMode::SORT_TIME_DESC)
+        cmpFn = &DirectoryManager::date_entry_compare_reverse;
+    if(mFolderSortingMode == SortingMode::SORT_SIZE)
+        cmpFn = &DirectoryManager::size_entry_compare;
+    if(mFolderSortingMode == SortingMode::SORT_SIZE_DESC)
+        cmpFn = &DirectoryManager::size_entry_compare_reverse;
+    return cmpFn;
 }
 
 CompareFunction DirectoryManager::compareFunction() const {
@@ -879,7 +895,10 @@ bool DirectoryManager::containsDir(QString dirPath) const {
 
 void DirectoryManager::sortEntryLists() {
     if(settings->sortFolders())
-        std::ranges::sort(dirEntryVec, comparator());
+        std::ranges::sort(dirEntryVec, [this](const FSEntry &a, const FSEntry &b) {
+            auto fn = folderCompareFunction();
+            return (this->*fn)(a, b);
+        });
     else
         std::ranges::sort(dirEntryVec, pathComparator());
     std::ranges::sort(fileEntryVec, comparator());
@@ -899,6 +918,15 @@ void DirectoryManager::applySortingModeForPath(const QString &path) {
         // The sort menu checkmark follows the effective mode.
         emit sortingChanged();
     }
+}
+
+void DirectoryManager::setFolderSortingMode(SortingMode mode) {
+    if (mode == mFolderSortingMode)
+        return;
+    mFolderSortingMode = mode;
+    if (settings->sortFolders())
+        sortEntryLists();
+    emit sortingChanged();
 }
 
 void DirectoryManager::setSortingMode(SortingMode mode) {
