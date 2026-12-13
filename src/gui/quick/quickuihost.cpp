@@ -7,6 +7,11 @@
 #include <QQuickGraphicsConfiguration>
 #include <QQuickStyle>
 #include <QQuickWindow>
+
+#include <QDateTime>
+#include <QFile>
+#include <QStandardPaths>
+#include <QTextStream>
 #include <QSGRendererInterface>
 #include <QVariant>
 #include <QtQml/QQmlExtensionPlugin>
@@ -497,6 +502,17 @@ bool QuickUiHost::start() {
   QObject::connect(&mViewerPort, &QuickViewerPort::documentShown,
                    mWindowController.get(),
                    &QuickMainWindowController::fitWindowToDocument);
+
+  {
+    const QString dir =
+        QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QFile f(dir + "/honeypix-launch.log");
+    if (f.open(QIODevice::Append | QIODevice::Text)) {
+      QTextStream ts(&f);
+      ts << QDateTime::currentDateTime().toString(
+               QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << " primary ui-ready\n";
+    }
+  }
   return true;
 }
 
