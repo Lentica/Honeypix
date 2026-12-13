@@ -511,6 +511,13 @@ void Core::readSettings() {
       if (model)
           model->setSortingMode(mode);
   });
+  ui.shell.setResetSortingHandler([this]() {
+      if (state.directoryPath.isEmpty() || !model)
+          return;
+      const SortingMode global = settings->sortingMode();
+      settings->setSortingModeForPath(state.directoryPath, global);
+      model->setSortingMode(global);
+  });
 }
 
 void Core::showGui() {

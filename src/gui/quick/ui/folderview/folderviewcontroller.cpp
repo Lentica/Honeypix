@@ -215,6 +215,10 @@ void FolderViewController::setApplySortingHandler(std::function<void(SettingsEnu
     mApplySorting = std::move(handler);
 }
 
+void FolderViewController::setResetSortingHandler(std::function<void()> handler) {
+    mResetSorting = std::move(handler);
+}
+
 void FolderViewController::setSortingMode(SettingsEnums::SortingMode mode) {
     if (mode == mSortingMode)
         return;
@@ -228,12 +232,9 @@ void FolderViewController::resetSortingToDefault() {
     // handler the application installed.
     if (mDirectoryPath.isEmpty())
         return;
-    settings->setSortingModeForPath(
-        mDirectoryPath,
-        static_cast<SortingMode>(static_cast<int>(mGlobalSortingMode)));
     setSortingMode(mGlobalSortingMode);
-    if (mApplySorting)
-        mApplySorting(mGlobalSortingMode);
+    if (mResetSorting)
+        mResetSorting();
 }
 
 void FolderViewController::setFolderSortingMode(SettingsEnums::SortingMode mode) {

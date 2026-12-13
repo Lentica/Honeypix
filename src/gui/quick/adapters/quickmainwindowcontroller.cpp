@@ -302,6 +302,11 @@ void QuickMainWindowController::setApplySortingHandler(std::function<void(Sortin
 }
 
 
+void QuickMainWindowController::setResetSortingHandler(std::function<void()> handler) {
+    mResetSortingHandler = handler;
+    folderView.setResetSortingHandler(handler);
+}
+
 void QuickMainWindowController::notifyGlobalSortingMode(SortingMode mode) {
     folderView.setGlobalSortingMode(static_cast<SettingsEnums::SortingMode>(mode));
 }

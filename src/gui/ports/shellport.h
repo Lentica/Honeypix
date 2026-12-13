@@ -44,7 +44,8 @@ public:
     virtual void notifyFolderSortingChanged(SortingMode mode) = 0;
     virtual void notifyGlobalSortingMode(SortingMode mode) = 0;
     virtual void setApplySortingHandler(std::function<void(SortingMode)> handler) = 0;
-    virtual void refreshFolderTree(const QString &directoryPath) = 0;
+virtual void setApplySortingHandler(std::function<void(SortingMode)> handler) = 0;
+    virtual void setResetSortingHandler(std::function<void()> handler) = 0;    virtual void refreshFolderTree(const QString &directoryPath) = 0;
 
     virtual void setSaveOverlayVisible(bool visible) = 0;
     [[nodiscard]] virtual bool isCropPanelActive() const = 0;
