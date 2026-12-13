@@ -4,6 +4,11 @@
 #define NOMINMAX
 
 #include <QCommandLineParser>
+#include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
+#include <QTextStream>
+#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -43,16 +48,42 @@ bool multiInstanceEnabled() {
 // exit code. nullopt means this process is the primary instance and channel
 // is already listening (early, so that a launch during the start of the
 // services and the user interface is not missed).
+// Appends one line to a launch log so a silent exit can be diagnosed from
+// outside (the app may exit 0 while forwarding to the primary instance).
+namespace {
+void logLaunch(const QString &role, const QString &outcome) {
+    const QString dir =
+        QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QFile f(dir + "/honeypix-launch.log");
+    if (!f.open(QIODevice::Append | QIODevice::Text))
+        return;
+    QTextStream ts(&f);
+    ts << QDateTime::currentDateTime().toString(
+             QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << ' ' << role << ' ' << outcome
+      << " exe=" << QCoreApplication::applicationFilePath()
+      << " ver=" << qApp->applicationVersion() << '\n';
+}
+}  // namespace
+
 std::optional<int> arbitrateInstances(SingleInstanceChannel &channel,
                                       const QStringList &positionalArguments) {
   switch (channel.claimRole()) {
   case RoleClaim::Failed:
+    logLaunch(QStringLiteral("failed"), QStringLiteral("claim"));
     return EXIT_FAILURE;
   case RoleClaim::Secondary: {
     QString pathToSend;
     if (!positionalArguments.isEmpty())
       pathToSend = QFileInfo(positionalArguments.constFirst()).absoluteFilePath();
-    switch (channel.forwardToPrimary(pathToSend)) {
+    const ForwardOutcome outcome = channel.forwardToPrimary(pathToSend);
+    logLaunch(QStringLiteral("secondary"),
+              outcome == ForwardOutcome::Delivered ||
+              outcome == ForwardOutcome::DeliveredUnacknowledged
+                  ? QStringLiteral("forwarded")
+                  : outcome == ForwardOutcome::BecamePrimary
+                        ? QStringLiteral("took-over")
+                        : QStringLiteral("forward-failed"));
+    switch (outcome) {
     case ForwardOutcome::Delivered:
     case ForwardOutcome::DeliveredUnacknowledged:
       return EXIT_SUCCESS;
@@ -66,6 +97,7 @@ std::optional<int> arbitrateInstances(SingleInstanceChannel &channel,
   case RoleClaim::Primary:
     break;
   }
+  logLaunch(QStringLiteral("primary"), QStringLiteral("listen"));
 
   if (!channel.listen())
     return EXIT_FAILURE;
