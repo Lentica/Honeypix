@@ -216,7 +216,8 @@ int main(int argc, char *argv[]) {
     // running instance, which raises its window.
     std::optional<SingleInstanceChannel> channel;
     if (!multiInstanceEnabled()) {
-      channel.emplace(SingleInstanceChannel::serverNameFor(QDir::tempPath()));
+      channel.emplace(SingleInstanceChannel::serverNameFor(
+        QDir::tempPath() + QCoreApplication::applicationName()));
       if (const std::optional<int> secondaryExitCode =
               arbitrateInstances(*channel, parser.positionalArguments())) {
         return *secondaryExitCode;
