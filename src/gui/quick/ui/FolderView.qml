@@ -431,6 +431,47 @@ FocusScope {
                : StyleConstants.topBarBorderColor
     }
 
+    // Per-folder sort hint: shown when the current directory's sort
+    // differs from the global default. Lets the user see that this
+    // folder has its own mode and reset it.
+    Rectangle {
+        id: perFolderSortHint
+        visible: !root.controller.isDefaultSorting
+        anchors.top: contentsBorder.bottom
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        anchors.topMargin: 8
+        width: hintRow.implicitWidth + 16
+        height: hintRow.implicitHeight + 10
+        radius: 9
+        color: Theme.tokens.surfaceCard
+        border.width: StyleConstants.separatorThickness
+        border.color: Theme.tokens.strokeSubtle
+        z: 2
+        RowLayout {
+            id: hintRow
+            anchors.centerIn: parent
+            spacing: 8
+            Label {
+                text: qsTr("Sorted %1 in this folder").arg(root.sortingNames[root.controller.sortingMode])
+                font: Theme.fonts.caption
+                color: Theme.tokens.textSecondary
+            }
+            T.AbstractButton {
+                id: resetSort
+                text: qsTr("Reset")
+                font: Theme.fonts.caption
+                padding.top: 2
+                padding.bottom: 2
+                onClicked: root.controller.resetSortingToDefault()
+                ToolTip {
+                    visible: resetSort.hovered
+                    text: qsTr("Use the global default sort for this folder")
+                }
+            }
+        }
+    }
+
     SplitView {
         anchors.left: parent.left
         anchors.right: parent.right

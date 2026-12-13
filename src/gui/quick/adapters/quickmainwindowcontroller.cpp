@@ -293,6 +293,15 @@ void QuickMainWindowController::notifyFolderSortingChanged(SortingMode mode) {
         showMessage(folderSortingMessage(mode));
 }
 
+void QuickMainWindowController::setApplySortingHandler(std::function<void(SortingMode)> handler) {
+    mApplySortingHandler = std::move(handler);
+    folderView.setApplySortingHandler(handler);
+}
+
+void QuickMainWindowController::notifyGlobalSortingMode(SortingMode mode) {
+    folderView.setGlobalSortingMode(static_cast<SettingsEnums::SortingMode>(mode));
+}
+
 void QuickMainWindowController::refreshFolderTree(const QString &directoryPath) {
     folderViewActions.refreshFolderTree(directoryPath);
 }

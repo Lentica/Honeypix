@@ -200,6 +200,8 @@ private slots:
     void onModelItemUpdated(QString fileName);
     void onModelSortingChanged(SortingMode mode);
     void onFolderSortingSelected(SortingMode mode);
+    void onFolderSortingSelected(SortingMode mode);
+    void notifyGlobalSortingMode();
     void onFormatFilterSelected(QStringList extensions);
     void onNameFilterSelected(QString nameFilter);
     void onLoadFailed(const QString &path);

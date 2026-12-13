@@ -1,4 +1,5 @@
 #include "folderviewcontroller.h"
+#include "settings.h"
 
 #include <QDebug>
 #include <QDir>
@@ -197,11 +198,40 @@ void FolderViewController::setDirectoryPath(const QString &path) {
     notifyIfFilesystemViewReady();
 }
 
+bool FolderViewController::isDefaultSorting() const {
+    return mSortingMode == mGlobalSortingMode;
+}
+
+void FolderViewController::setGlobalSortingMode(SettingsEnums::SortingMode mode) {
+    if (mode == mGlobalSortingMode)
+        return;
+    mGlobalSortingMode = mode;
+    // Re-emit so the view can compare the effective sort with the new
+    // default and update any per-folder hint.
+    emit sortingModeChanged();
+}
+
+void FolderViewController::setApplySortingHandler(std::function<void(SettingsEnums::SortingMode)> handler) {
+    mApplySorting = std::move(handler);
+}
+
 void FolderViewController::setSortingMode(SettingsEnums::SortingMode mode) {
     if (mode == mSortingMode)
         return;
     mSortingMode = mode;
     emit sortingModeChanged();
+}
+
+void FolderViewController::resetSortingToDefault() {
+    // Drop this folder's per-directory sort so the effective sort falls
+    // back to the global default, and apply it to the model through the
+    // handler the application installed.
+    if (mDirectoryPath.isEmpty())
+        return;
+    settings->setSortingModeForPath(mDirectoryPath, mGlobalSortingMode);
+    setSortingMode(mGlobalSortingMode);
+    if (mApplySorting)
+        mApplySorting(mGlobalSortingMode);
 }
 
 void FolderViewController::setFolderSortingMode(SettingsEnums::SortingMode mode) {

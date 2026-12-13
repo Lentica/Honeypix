@@ -506,6 +506,11 @@ void Core::readSettings() {
 
   if (shuffle)
     syncRandomizer();
+  notifyGlobalSortingMode();
+  ui.shell.setApplySortingHandler([this](SortingMode mode) {
+      if (model)
+          model->setSortingMode(mode);
+  });
 }
 
 void Core::showGui() {
@@ -2909,15 +2914,24 @@ void Core::onModelSortingChanged(SortingMode mode) {
   // here would make unsorted parent directories inherit whatever mode the
   // user last picked in a subdirectory.
   ui.shell.notifySortingChanged(mode);
+  notifyGlobalSortingMode();
   thumbPanelPresenter.reloadModel();
   thumbPanelPresenter.selectAndFocus(state.currentFilePath);
   folderViewPresenter.reloadModel();
   folderViewPresenter.selectAndFocus(state.currentFilePath);
 }
 
+void Core::notifyGlobalSortingMode() {
+  // Push the global default so the folder view can tell a per-folder
+  // override apart from the default (the effective per-folder mode
+  // arrives separately via notifySortingChanged).
+  ui.shell.notifyGlobalSortingMode(settings->sortingMode());
+}
+
 void Core::onFolderSortingSelected(SortingMode mode) {
   settings->setFolderIconSortingMode(mode);
   ui.shell.notifyFolderSortingChanged(mode);
+  notifyGlobalSortingMode();
   folderViewPresenter.reloadModel();
 }
 

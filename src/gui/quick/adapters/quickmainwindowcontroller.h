@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <functional>
 #include <QSize>
 #include <QString>
 
@@ -97,7 +98,11 @@ public:
     void setMetadata(const MetadataEntries &entries) override;
     void notifySortingChanged(SortingMode mode) override;
     void notifyFolderSortingChanged(SortingMode mode) override;
+
+    void notifyGlobalSortingMode(SortingMode mode) override;
+    void setApplySortingHandler(std::function<void(SortingMode)> handler) override;
     void refreshFolderTree(const QString &directoryPath) override;
+    std::function<void(SortingMode)> mApplySortingHandler;
     void setSaveOverlayVisible(bool visible) override;
     [[nodiscard]] bool isCropPanelActive() const override;
     void toggleCropPanel() override;

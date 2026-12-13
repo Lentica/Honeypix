@@ -1,4 +1,5 @@
-#pragma once
+##include <functional>
+pragma once
 
 #include <QAbstractItemModel>
 #include <QList>
@@ -57,8 +58,11 @@ class FolderViewController : public QObject {
     // the home folder otherwise.
     Q_PROPERTY(QUrl bookmarkDialogFolder READ bookmarkDialogFolder NOTIFY directoryPathChanged FINAL)
     Q_PROPERTY(int sortingMode READ sortingMode NOTIFY sortingModeChanged FINAL)
+    // True when the current directory's effective sort equals the global
+    // default, i.e. the user has not given this folder its own mode. The
+    // folder view shows a "per-folder sort" hint when false.
+    Q_PROPERTY(bool isDefaultSorting READ isDefaultSorting NOTIFY sortingModeChanged FINAL)
     Q_PROPERTY(int folderSortingMode READ folderSortingMode NOTIFY folderSortingModeChanged FINAL)
-    Q_PROPERTY(QString nameFilter READ nameFilter NOTIFY nameFilterChanged FINAL)
     Q_PROPERTY(bool placesPanelEnabled READ isPlacesPanelEnabled NOTIFY placesPanelChanged FINAL)
     Q_PROPERTY(bool placesPanelShown READ isPlacesPanelShown NOTIFY placesPanelChanged FINAL)
     Q_PROPERTY(int placesPanelWidth READ placesPanelWidth NOTIFY placesPanelChanged FINAL)
@@ -111,6 +115,14 @@ public:
     void setDirectoryPath(const QString &path);
     void setSortingMode(SettingsEnums::SortingMode mode);
     void setFolderSortingMode(SettingsEnums::SortingMode mode);
+    // Global default sort mode; the current folder's effective sort is
+    // 'default' while it equals this value.
+    void setGlobalSortingMode(SettingsEnums::SortingMode mode);
+    void resetSortingToDefault();
+    // Applies the effective sort to the underlying model (set by the
+    // application; the view only owns the visible sort).
+    void setApplySortingHandler(std::function<void(SettingsEnums::SortingMode)> handler);
+    [[nodiscard]] bool isDefaultSorting() const;
     // The tree is about to re-read path (empty: everything); the view
     // waits for it again.
     void beginFolderTreeRefresh(const QString &path);
@@ -204,7 +216,11 @@ private:
     bool mCreated = false;
     bool mFullscreen = false;
     QString mDirectoryPath;
+    std::function<void(SettingsEnums::SortingMode)> mApplySorting;
     SettingsEnums::SortingMode mSortingMode = SettingsEnums::SortingMode::Name;
+    // Global default sort; the effective sort differs from it when the
+    // current folder has its own per-directory mode.
+    SettingsEnums::SortingMode mGlobalSortingMode = SettingsEnums::SortingMode::Name;
     SettingsEnums::SortingMode mFolderSortingMode = SettingsEnums::SortingMode::Name;
     QString mNameFilter;
     QTimer mNameFilterTimer;
