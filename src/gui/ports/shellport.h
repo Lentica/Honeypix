@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QList>
-#include "settings_enums.h"
 #include <functional>
 #include <QPair>
 #include <QSize>
@@ -44,7 +43,7 @@ public:
     virtual void notifySortingChanged(SortingMode mode) = 0;
     virtual void notifyFolderSortingChanged(SortingMode mode) = 0;
     virtual void notifyGlobalSortingMode(SortingMode mode) = 0;
-    virtual void setApplySortingHandler(std::function<void(SettingsEnums::SortingMode)> handler) = 0;    // Re-reads the given directory in the folder tree.
+    virtual void setApplySortingHandler(std::function<void(SortingMode)> handler) = 0;
     virtual void refreshFolderTree(const QString &directoryPath) = 0;
 
     virtual void setSaveOverlayVisible(bool visible) = 0;

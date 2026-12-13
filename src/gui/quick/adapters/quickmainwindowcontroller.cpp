@@ -294,9 +294,13 @@ void QuickMainWindowController::notifyFolderSortingChanged(SortingMode mode) {
 }
 
 void QuickMainWindowController::setApplySortingHandler(std::function<void(SortingMode)> handler) {
-    mApplySortingHandler = std::move(handler);
-    folderView.setApplySortingHandler(handler);
+    mApplySortingHandler = handler;
+    folderView.setApplySortingHandler(
+        [handler = std::move(handler)](SettingsEnums::SortingMode mode) {
+            handler(static_cast<SortingMode>(static_cast<int>(mode)));
+        });
 }
+
 
 void QuickMainWindowController::notifyGlobalSortingMode(SortingMode mode) {
     folderView.setGlobalSortingMode(static_cast<SettingsEnums::SortingMode>(mode));
