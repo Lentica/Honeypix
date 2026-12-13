@@ -199,6 +199,12 @@ FocusScope {
                 Label {
                     Layout.leftMargin: root.placesButtonLeftMargin
                     Layout.rightMargin: root.selectionCountMargin
+                    text: qsTr("%1 items").arg(root.folderGrid.controller.model ? root.folderGrid.controller.model.count : 0)
+                    color: Theme.tokens.textSecondary
+                }
+
+                Label {
+                    Layout.rightMargin: root.selectionCountMargin
                     visible: root.gridController.selectedImageCount > 0
                     text: root.gridController.selectedImageCount === 1
                           ? qsTr("1 image selected")
