@@ -228,7 +228,9 @@ void FolderViewController::resetSortingToDefault() {
     // handler the application installed.
     if (mDirectoryPath.isEmpty())
         return;
-    settings->setSortingModeForPath(mDirectoryPath, mGlobalSortingMode);
+    settings->setSortingModeForPath(
+        mDirectoryPath,
+        static_cast<SortingMode>(static_cast<int>(mGlobalSortingMode)));
     setSortingMode(mGlobalSortingMode);
     if (mApplySorting)
         mApplySorting(mGlobalSortingMode);
