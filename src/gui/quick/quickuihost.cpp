@@ -443,8 +443,20 @@ qreal QuickUiHost::windowedBackgroundOpacity() const {
 
 //------------------------------------------------------------------------------
 bool QuickUiHost::start() {
-  if (!registerBridges())
+  const QString logDir =
+      QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+  auto logLine = [&](const char *msg) {
+    QFile f(logDir + "/honeypix-launch.log");
+    if (f.open(QIODevice::Append | QIODevice::Text)) {
+      QTextStream ts(&f);
+      ts << QDateTime::currentDateTime().toString(
+               QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << " " << msg << "\n";
+    }
+  };
+  if (!registerBridges()) {
+    logLine("register-bridges-failed");
     return false;
+  }
 
   applyGraphicsApi();
   applyTextRenderType();
@@ -461,10 +473,12 @@ bool QuickUiHost::start() {
        {dialogsProperty, QVariant::fromValue(&mDialogCoordinator)},
        {settingsDialogProperty, QVariant::fromValue(&mSettingsDialog)}});
   mEngine.loadFromModule(mainWindowModule, mainWindowType);
+  logLine("module-loaded");
   const QList<QObject *> roots = mEngine.rootObjects();
   QQuickWindow *window =
       roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(roots.constFirst());
   if (!window) {
+    logLine("window-null");
     qCritical() << "QuickUiHost: failed to create" << mainWindowType
                 << "from QML module" << mainWindowModule;
     return false;
@@ -503,6 +517,7 @@ bool QuickUiHost::start() {
                    mWindowController.get(),
                    &QuickMainWindowController::fitWindowToDocument);
 
+  logLine("ui-ready");
   {
     const QString dir =
         QStandardPaths::writableLocation(QStandardPaths::TempLocation);
