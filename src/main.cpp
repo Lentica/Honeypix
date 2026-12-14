@@ -5,6 +5,7 @@
 
 #include <QCommandLineParser>
 #include <QMessageBox>
+#include <QMessageLogContext>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -63,6 +64,19 @@ void logLaunch(const QString &role, const QString &outcome) {
              QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << ' ' << role << ' ' << outcome
       << " exe=" << QCoreApplication::applicationFilePath()
       << " ver=" << qApp->applicationVersion() << '\n';
+}
+}  // namespace
+
+namespace {
+void logQtMessage(QtMsgType type, const QMessageLogContext &ctx, const QString &msg) {
+    const QString dir =
+        QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QFile f(dir + "/honeypix-launch.log");
+    if (!f.open(QIODevice::Append | QIODevice::Text))
+        return;
+    QTextStream ts(&f);
+    ts << QDateTime::currentDateTime().toString(
+             QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << " [qt]" << msg << '\n';
 }
 }  // namespace
 
@@ -147,6 +161,8 @@ int main(int argc, char *argv[]) {
   qputenv("QT_PLUGIN_PATH", "");
 
   QGuiApplication a(argc, argv);
+  qInstallMessageHandler(logQtMessage);
+
   QCoreApplication::setLibraryPaths(QStringList()
                                     << QCoreApplication::applicationDirPath());
 
