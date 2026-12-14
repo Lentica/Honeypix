@@ -4,6 +4,7 @@
 #define NOMINMAX
 
 #include <QCommandLineParser>
+#include <QMessageBox>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -235,8 +236,17 @@ int main(int argc, char *argv[]) {
     AppTranslator translator;
     SingleInstanceChannel *channelPtr = channel ? &*channel : nullptr;
     QuickUiHost quickUi(*settings, *actionManager, *scriptManager);
-    const std::optional<UiPorts> ports =
-        quickUi.start() ? quickUi.ports() : std::nullopt;
+    const bool uiStarted = quickUi.start();
+    logLaunch(QStringLiteral("primary"),
+              uiStarted ? QStringLiteral("ui-ports-ready")
+                        : QStringLiteral("ui-start-failed"));
+    if (!uiStarted) {
+      QMessageBox::critical(nullptr, QStringLiteral("Honeypix"),
+          QStringLiteral("The window failed to initialize.\r\n\r\n"
+          "See %TEMP%/honeypix-launch.log for details."));
+      return EXIT_FAILURE;
+    }
+    const std::optional<UiPorts> ports = quickUi.ports();
     exitCode = ports ? runCore(a, *ports, channelPtr, parser.positionalArguments())
                      : EXIT_FAILURE;
   }
