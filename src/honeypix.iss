@@ -885,10 +885,21 @@ end;
 function BackupForeignThumbnailRegistrations(RootKey: HKEY): Boolean;
 begin
   ClearForeignThumbnailHandlerBackups;
-  Result := BackupForeignThumbnailHandlers(RootKey,
-    SystemFileAssociationsPath, SupportedThumbnailExtensions);
+  Result := True;
+  if not BackupForeignThumbnailHandlers(RootKey,
+    SystemFileAssociationsPath, SupportedThumbnailExtensions) then
+    Result := False;
   if not BackupForeignThumbnailHandlers(RootKey,
     SystemFileAssociationsPath, ObsoleteThumbnailExtensions) then
+    Result := False;
+  if not BackupForeignThumbnailHandlers(RootKey,
+    DirectFileAssociationsPath, SupportedThumbnailExtensions) then
+    Result := False;
+  if not BackupForeignThumbnailHandlers(RootKey,
+    DirectFileAssociationsPath, ObsoleteThumbnailExtensions) then
+    Result := False;
+  if not BackupForeignThumbnailHandlers(RootKey,
+    DirectFileAssociationsPath, LegacyThumbnailProgIds) then
     Result := False;
 end;
 
@@ -1051,12 +1062,13 @@ begin
   if CurUninstallStep <> usUninstall then
     exit;
 
-  { Older uninstall logs contain recursive deletion entries for these shared
-    ShellEx leaves. Preserve a provider that took ownership after installation. }
+  { Backups cover all association roots, not only SystemFileAssociations. }
   if not BackupForeignThumbnailRegistrations(HKA64) then
-    RaiseThumbnailCleanupFailure;
-
-  { Match the scope that owns this uninstaller. }
+    Log('Warning: could not back up all foreign thumbnail handlers;');
+  { A failure to preserve/restore a foreign handler must not abort the
+    uninstall and leave the application installed. Cleanup itself only
+    removes handlers explicitly owned by Honeypix, so an unreadable
+    foreign entry is reported but does not stop file removal. }
   CleanupSucceeded := CleanupThumbnailRegistrations(HKA64, True);
 
   if not IsAdminInstallMode and
@@ -1064,7 +1076,13 @@ begin
     WarnAboutMachineThumbnailProvider;
 
   if not CleanupSucceeded then
-    RaiseThumbnailCleanupFailure;
+  begin
+    Log('Warning: could not fully remove owned thumbnail handlers;');
+    SuppressibleMsgBox(
+      'Honeypix was uninstalled, but one or more thumbnail handlers ' +
+      'could not be removed. See the setup log for details.',
+      mbWarning, MB_OK, IDOK);
+  end;
 end;
 
 function RmStartSession(out SessionHandle: DWORD; SessionFlags: DWORD;
