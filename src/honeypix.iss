@@ -1081,7 +1081,7 @@ begin
     SuppressibleMsgBox(
       'Honeypix was uninstalled, but one or more thumbnail handlers ' +
       'could not be removed. See the setup log for details.',
-      mbWarning, MB_OK, IDOK);
+      mbInformation, MB_OK, IDOK);
   end;
 end;
 
