@@ -217,7 +217,8 @@ int main(int argc, char *argv[]) {
     std::optional<SingleInstanceChannel> channel;
     if (!multiInstanceEnabled()) {
       channel.emplace(SingleInstanceChannel::serverNameFor(
-        QDir::tempPath() + QCoreApplication::applicationName()));
+        QDir::tempPath() + QCoreApplication::applicationName() +
+        QCoreApplication::applicationVersion()));
       if (const std::optional<int> secondaryExitCode =
               arbitrateInstances(*channel, parser.positionalArguments())) {
         return *secondaryExitCode;
