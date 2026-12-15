@@ -467,8 +467,6 @@ FocusScope {
                 id: resetSort
                 text: qsTr("Reset")
                 font: Theme.fonts.caption
-                padding.top: 2
-                padding.bottom: 2
                 onClicked: root.controller.resetSortingToDefault()
                 ToolTip {
                     visible: resetSort.hovered
