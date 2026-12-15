@@ -1,7 +1,7 @@
 # Honeypix root (fork of Wynpix)
 cmake_minimum_required(VERSION 3.25)
 project(wynpix
-    VERSION 1.9.17.0
+    VERSION 1.9.18.0
     HOMEPAGE_URL "https://github.com/Lentica/Honeypix"
     LANGUAGES C CXX RC)
 
