@@ -1016,7 +1016,7 @@ begin
   if GetArrayLength(ForeignThumbnailHandlerPaths) = 0 then
     exit;
 
-  if not RestoreForeignThumbnailHandlerBackups(HKA64) then
+  if not RestoreForeignThumbnailHandlerBackups(HKA) then
   begin
     Log('Failed to restore one or more foreign thumbnail handlers.');
     if ShowError then
@@ -1039,7 +1039,7 @@ begin
   { HKA follows the selected install scope. Do not mutate HKCU from an admin
     install because over-the-shoulder elevation may use another account. }
   CleanupSucceeded :=
-    CleanupThumbnailRegistrations(HKA64, RemoveSupportedHandlers);
+    CleanupThumbnailRegistrations(HKA, RemoveSupportedHandlers);
 
   if not IsAdminInstallMode and
      HasOwnedThumbnailRegistration(HKLM64) then
@@ -1063,13 +1063,13 @@ begin
     exit;
 
   { Backups cover all association roots, not only SystemFileAssociations. }
-  if not BackupForeignThumbnailRegistrations(HKA64) then
+  if not BackupForeignThumbnailRegistrations(HKA) then
     Log('Warning: could not back up all foreign thumbnail handlers;');
   { A failure to preserve/restore a foreign handler must not abort the
     uninstall and leave the application installed. Cleanup itself only
     removes handlers explicitly owned by Honeypix, so an unreadable
     foreign entry is reported but does not stop file removal. }
-  CleanupSucceeded := CleanupThumbnailRegistrations(HKA64, True);
+  CleanupSucceeded := CleanupThumbnailRegistrations(HKA, True);
 
   if not IsAdminInstallMode and
      HasOwnedThumbnailRegistration(HKLM64) then
