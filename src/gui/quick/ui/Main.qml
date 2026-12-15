@@ -71,9 +71,9 @@ ApplicationWindow {
         anchors.left: parent.left
         anchors.right: parent.right
         shell: root.windowShell
-        chrome: root.overlays.coordinator.fullscreenChrome
+        chrome: root.overlays.fullscreenChrome
         visible: !root.windowShell.fullscreen
-                 || root.overlays.coordinator.fullscreenChrome.tabStripShown
+                 || root.overlays.fullscreenChrome.tabStripShown
     }
 
     // A tab created or activated in fullscreen would show no strip at all:
@@ -88,12 +88,12 @@ ApplicationWindow {
         function onTabsChanged() {
             const count = root.windowShell.tabs.length;
             if (count > root.tabCount)
-                root.overlays.coordinator.fullscreenChrome.showTabStripTemporarily();
+                root.overlays.fullscreenChrome.showTabStripTemporarily();
             root.tabCount = count;
         }
 
         function onActiveTabChanged() {
-            root.overlays.coordinator.fullscreenChrome.showTabStripTemporarily();
+            root.overlays.fullscreenChrome.showTabStripTemporarily();
         }
     }
 
