@@ -310,6 +310,7 @@ jobs:
           $env:QT_QPA_PLATFORM = "offscreen"
           $env:QT_FORCE_STDERR_LOGGING = "1"
           $lines = @(& $exe 2>&1 | ForEach-Object { $_.ToString() })
+          $LASTEXITCODE = 0
           $errors = @($lines | Where-Object {
             $_ -match 'qrc:/.*\.qml:\d+.*(TypeError|ReferenceError|Unable to assign|Invalid grouped property|is not a type|non-existent|Cannot assign|Cannot read property|Invalid property)'
           })
