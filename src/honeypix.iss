@@ -9,7 +9,7 @@
 #define MyAppURL "https://github.com/Lentica/Honeypix"
 #define MyAppExeName "honeypix.exe"
 #define MyAppIconName "honeypix.ico"
-#define MyAppCLSID "{{9E9681D4-2454-445F-8C28-79AAF86F9F15}}"
+#define MyAppCLSID "{{9E9681D4-2454-445F-8C28-79AAF86F9F15}"
 ; Release scripts provide MyAppVersion and ReleaseVersion from the root CMake project.
 ; For manual builds, also provide /DIsa=SSE2 to build the SSE2 package.
 #ifndef Isa
@@ -653,6 +653,12 @@ const
   DirectFileAssociationsPath = 'Software\Classes\';
   ThumbnailProviderClassPath = 'Software\Classes\CLSID\' +
     ThumbnailProviderClassId;
+  { Registrations written before 1.9.19 carried a doubled closing brace (the
+    MyAppCLSID define only escaped the opening one). Keep recognising them so
+    upgrades and uninstalls clean them up. }
+  LegacyThumbnailProviderClassId = '{9E9681D4-2454-445F-8C28-79AAF86F9F15}}';
+  LegacyThumbnailProviderClassPath = 'Software\Classes\CLSID\' +
+    LegacyThumbnailProviderClassId;
   SupportedThumbnailExtensions =
     '.webp;.svg;.tiff;.tif;.tga;.avif;.heic;.heif;.jxl;.psd;.dng;.cr2;' +
     '.cr3;.nef;.arw;.orf;.rw2;.pef;.raf;.raw;.kra;.ora;.cbz;.cbr;.cb7;.exr;.hdr;.qoi;' +
@@ -697,6 +703,12 @@ begin
 end;
 #endif
 
+function IsOwnedThumbnailProvider(const Provider: String): Boolean;
+begin
+  Result := (CompareText(Provider, ThumbnailProviderClassId) = 0) or
+    (CompareText(Provider, LegacyThumbnailProviderClassId) = 0);
+end;
+
 function RemoveOwnedThumbnailHandler(RootKey: HKEY;
   const AssociationPath: String): Boolean;
 var
@@ -716,7 +728,7 @@ begin
       exit;
     end;
 
-    if CompareText(RegisteredProvider, ThumbnailProviderClassId) <> 0 then
+    if not IsOwnedThumbnailProvider(RegisteredProvider) then
       exit;
 
     if not RegDeleteValue(RootKey, HandlerPath, '') then
@@ -771,7 +783,7 @@ begin
   if not RegQueryStringValue(RootKey, HandlerPath, '', RegisteredProvider) then
     exit;
 
-  Result := CompareText(RegisteredProvider, ThumbnailProviderClassId) = 0;
+  Result := IsOwnedThumbnailProvider(RegisteredProvider);
 end;
 
 function HasOwnedThumbnailHandlers(RootKey: HKEY;
@@ -807,6 +819,7 @@ end;
 function HasOwnedThumbnailRegistration(RootKey: HKEY): Boolean;
 begin
   Result := RegKeyExists(RootKey, ThumbnailProviderClassPath) or
+    RegKeyExists(RootKey, LegacyThumbnailProviderClassPath) or
     HasOwnedThumbnailHandlers(RootKey, SystemFileAssociationsPath,
       SupportedThumbnailExtensions) or
     HasOwnedThumbnailHandlers(RootKey, SystemFileAssociationsPath,
@@ -844,7 +857,7 @@ begin
     exit;
   end;
 
-  if CompareText(RegisteredProvider, ThumbnailProviderClassId) = 0 then
+  if IsOwnedThumbnailProvider(RegisteredProvider) then
     exit;
 
   BackupIndex := GetArrayLength(ForeignThumbnailHandlerPaths);
@@ -931,16 +944,17 @@ begin
     ClearForeignThumbnailHandlerBackups;
 end;
 
-function RemoveThumbnailProviderClass(RootKey: HKEY): Boolean;
+function RemoveThumbnailProviderClassAt(RootKey: HKEY;
+  const ClassPath: String): Boolean;
 var
   InprocServerPath: String;
   RegisteredServer: String;
 begin
   Result := True;
-  if not RegKeyExists(RootKey, ThumbnailProviderClassPath) then
+  if not RegKeyExists(RootKey, ClassPath) then
     exit;
 
-  InprocServerPath := ThumbnailProviderClassPath + '\InprocServer32';
+  InprocServerPath := ClassPath + '\InprocServer32';
   if not RegQueryStringValue(RootKey, InprocServerPath, '',
     RegisteredServer) then
   begin
@@ -957,12 +971,22 @@ begin
     exit;
   end;
 
-  if not RegDeleteKeyIncludingSubkeys(RootKey,
-    ThumbnailProviderClassPath) then
+  if not RegDeleteKeyIncludingSubkeys(RootKey, ClassPath) then
   begin
-    Log(Format('Failed to remove Honeypix thumbnail provider class: %s', [ThumbnailProviderClassPath]));
+    Log(Format('Failed to remove Honeypix thumbnail provider class: %s', [ClassPath]));
     Result := False;
   end;
+end;
+
+function RemoveThumbnailProviderClass(RootKey: HKEY): Boolean;
+begin
+  Result := True;
+  if not RemoveThumbnailProviderClassAt(RootKey,
+    ThumbnailProviderClassPath) then
+    Result := False;
+  if not RemoveThumbnailProviderClassAt(RootKey,
+    LegacyThumbnailProviderClassPath) then
+    Result := False;
 end;
 
 function CleanupThumbnailRegistrations(RootKey: HKEY;
