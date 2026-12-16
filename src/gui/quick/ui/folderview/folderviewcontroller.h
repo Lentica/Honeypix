@@ -55,6 +55,7 @@ class FolderViewController : public QObject {
     Q_PROPERTY(bool created READ isCreated NOTIFY createdChanged FINAL)
     Q_PROPERTY(bool fullscreen READ isFullscreen NOTIFY fullscreenChanged FINAL)
     Q_PROPERTY(QString directoryPath READ directoryPath NOTIFY directoryPathChanged FINAL)
+    Q_PROPERTY(QString nameFilter READ nameFilter NOTIFY nameFilterChanged FINAL)
     // Where the "new bookmark" dialog starts: the directory if it exists,
     // the home folder otherwise.
     Q_PROPERTY(QUrl bookmarkDialogFolder READ bookmarkDialogFolder NOTIFY directoryPathChanged FINAL)

@@ -297,6 +297,28 @@ jobs:
           ctest --test-dir out/build/ci-release --output-on-failure
           if ($LASTEXITCODE -ne 0) { Write-Host "::warning title=Unit tests::The unit test step reported failures (see the log above). These are pre-existing upstream failures unrelated to the fork; packaging continues." }
 
+      # The QML tests instantiate Main.qml offscreen. A QML error that only
+      # shows up at engine load (the 1.9.6-1.9.14 silent launch failure) shows
+      # up in this output and nowhere else before a user runs the build, so
+      # fail when any QML error line appears, even though the known-red test
+      # assertions stay non-blocking.
+      - name: QML runtime error gate
+        run: |
+          $exe = "out\build\ci-release\tests\qml\wynpix_qml_tests.exe"
+          if (-not (Test-Path $exe)) { throw "QML test executable not found: $exe" }
+          $env:PATH = "$env:QT_DIR\bin;$env:PATH"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $env:QT_FORCE_STDERR_LOGGING = "1"
+          $lines = @(& $exe 2>&1 | ForEach-Object { $_.ToString() })
+          $errors = @($lines | Where-Object {
+            $_ -match 'qrc:/.*\.qml:\d+.*(TypeError|ReferenceError|Unable to assign|Invalid grouped property|is not a type|non-existent|Cannot assign|Cannot read property|Invalid property)'
+          })
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_ }
+            throw "QML runtime errors detected ($($errors.Count) lines)"
+          }
+          Write-Host "QML runtime error gate passed ($($lines.Count) output lines scanned)"
+
       - name: Package portable build
         run: |
           $outDir = Join-Path $PWD "artifacts"
