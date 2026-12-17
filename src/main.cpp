@@ -18,6 +18,7 @@
 #include <QTimer>
 
 #include <cstdlib>
+#include <exception>
 #include <memory>
 #include <optional>
 
@@ -64,6 +65,58 @@ void logLaunch(const QString &role, const QString &outcome) {
              QStringLiteral("yyyy-MM-dd hh:mm:ss.zzz")) << ' ' << role << ' ' << outcome
       << " exe=" << QCoreApplication::applicationFilePath()
       << " ver=" << qApp->applicationVersion() << '\n';
+    }
+}  // namespace
+
+// A crash must leave a line in the launch log: otherwise a silent exit is
+// indistinguishable from a failed start. Only kernel32/user32 calls are used
+// here, because the CRT and Qt may be unusable inside a crash handler.
+namespace {
+wchar_t *crashTimestamp() {
+    static wchar_t buffer[40];
+    SYSTEMTIME now;
+    GetLocalTime(&now);
+    wsprintfW(buffer, L"\r\n%04d-%02d-%02d %02d:%02d:%02d.%03d ", now.wYear,
+              now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond,
+              now.wMilliseconds);
+    return buffer;
+}
+
+void appendCrashLine(const wchar_t *text) {
+    wchar_t path[MAX_PATH];
+    const DWORD length = GetTempPathW(MAX_PATH, path);
+    if (length == 0 || length + 24 >= MAX_PATH)
+        return;
+    lstrcatW(path, L"honeypix-launch.log");
+    HANDLE file = CreateFileW(path, FILE_APPEND_DATA,
+                              FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                              OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return;
+    DWORD written = 0;
+    WriteFile(file, text, static_cast<DWORD>(lstrlenW(text) * sizeof(wchar_t)),
+              &written, nullptr);
+    CloseHandle(file);
+}
+
+[[noreturn]] void logTerminate() {
+    wchar_t line[128];
+    wsprintfW(line, L"%s[crash] std::terminate called\r\n", crashTimestamp());
+    appendCrashLine(line);
+    TerminateProcess(GetCurrentProcess(), EXIT_FAILURE);
+}
+
+LONG WINAPI logUnhandledException(EXCEPTION_POINTERS *info) {
+    wchar_t line[192];
+    const EXCEPTION_RECORD *record = info ? info->ExceptionRecord : nullptr;
+    wsprintfW(line,
+              L"%s[crash] unhandled exception code=0x%08X address=%p\r\n",
+              crashTimestamp(),
+              record ? static_cast<unsigned>(record->ExceptionCode) : 0u,
+              record ? record->ExceptionAddress : nullptr);
+    appendCrashLine(line);
+    // Let Windows Error Reporting run as it would without a handler.
+    return EXCEPTION_CONTINUE_SEARCH;
 }
 }  // namespace
 
@@ -156,6 +209,10 @@ int main(int argc, char *argv[]) {
   // while it exists (AppRunningMutex in honeypix.iss) instead of leaving the
   // loaded DLLs behind.
   CreateMutexW(nullptr, FALSE, L"HoneypixRunning");
+
+  // A hard crash must not be silent: log it before Windows Error Reporting.
+  SetUnhandledExceptionFilter(logUnhandledException);
+  std::set_terminate(logTerminate);
 
   // force some env variables
   qputenv("QT_PLUGIN_PATH", "");
