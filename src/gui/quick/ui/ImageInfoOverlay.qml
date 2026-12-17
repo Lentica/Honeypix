@@ -40,7 +40,9 @@ Item {
     }
 
     Shortcut {
-        sequence: StandardKey.Copy
+        // StandardKey.Copy binds only the first of its key bindings (Qt warns
+        // about the dropped one), so both Windows bindings are listed.
+        sequences: ["Ctrl+C", "Ctrl+Insert"]
         enabled: root.visible && root.activeSelectionEdit !== null
         onActivated: {
             if (root.activeSelectionEdit)

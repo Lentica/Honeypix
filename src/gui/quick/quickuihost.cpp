@@ -402,14 +402,16 @@ void QuickUiHost::applyApplicationFont() {
 //------------------------------------------------------------------------------
 // Must run before the window is exposed for the first time. The cache is
 // read when the scene graph initializes and written when the window releases
-// its graphics resources.
+// its graphics resources. Loading is skipped when the file does not exist yet
+// (a fresh install), so Qt does not warn about a missing cache source.
 void QuickUiHost::configurePipelineCache(QQuickWindow &window) {
   const QString cacheFile =
       mSettings.tmpDir() +
       QString(pipelineCacheFilePattern)
           .arg(graphicsApiInfo(mGraphicsApi).name);
   QQuickGraphicsConfiguration configuration = window.graphicsConfiguration();
-  configuration.setPipelineCacheLoadFile(cacheFile);
+  if (QFile::exists(cacheFile))
+    configuration.setPipelineCacheLoadFile(cacheFile);
   configuration.setPipelineCacheSaveFile(cacheFile);
   window.setGraphicsConfiguration(configuration);
 }
