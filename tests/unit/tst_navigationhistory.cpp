@@ -80,11 +80,18 @@ private slots:
 
   void theForwardListIsCappedToo() {
     NavigationHistory history;
-    history.record(QStringLiteral("C:/start"));
-    // Stepping back through a long back list grows the forward list.
-    for (int i = 0; i < NavigationHistory::kMaxEntries + 5; ++i) {
+    // record() caps the back list, and only goBack() grows the forward list
+    // (record() clears it), so fill the back list first and then step through
+    // every entry.
+    for (int i = 0; i < NavigationHistory::kMaxEntries + 5; ++i)
       history.record(QStringLiteral("C:/dir%1").arg(i));
-      QVERIFY(history.goBack(QStringLiteral("C:/from%1").arg(i)).has_value());
+    QCOMPARE(history.backList().size(), NavigationHistory::kMaxEntries);
+    QString current = QStringLiteral("C:/current");
+    while (history.canGoBack()) {
+      const std::optional<QString> target = history.goBack(current);
+      QVERIFY(target.has_value());
+      current = *target;
+      QVERIFY(history.forwardList().size() <= NavigationHistory::kMaxEntries);
     }
     QCOMPARE(history.forwardList().size(), NavigationHistory::kMaxEntries);
   }

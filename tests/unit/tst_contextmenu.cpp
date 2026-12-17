@@ -13,11 +13,16 @@ using namespace Qt::StringLiterals;
 using Kind = ContextMenuModel::Kind;
 using Tone = ContextMenuModel::Tone;
 
-// Rows of items(): "Quick copy", "More" and "Rename" (one of the rows under
-// "More").
-constexpr int kCopyRow = 5;
-constexpr int kMoreRow = 12;
-constexpr int kRenameRow = 14;
+// Rows of items(): "Quick copy" (4), "More" (13) and "Rename" (15), one
+// of the rows under "More". The item rows after the three header items
+// are:
+// copyFile 4, moveFile 5, folderView 6, showInDirectory 7,
+// toggleImageInfo 8, toggleFullscreen 9, openSettings 10, setWallpaper 11,
+// separator 12, "More" 13, "Open with..." 14, renameFile 15, print 16,
+// separator 17, moveToTrash 18, removeFile 19.
+constexpr int kCopyRow = 4;
+constexpr int kMoreRow = 13;
+constexpr int kRenameRow = 15;
 
 // Runs nothing; records the invoked actions and answers shortcuts from a
 // map, like ActionManager::shortcutForAction() (scripts included).

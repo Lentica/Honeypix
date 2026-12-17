@@ -29,12 +29,18 @@ Item {
         // and their separator (ViewerContextMenu.fixedItemCount).
         readonly property int fixedItems: 3
         readonly property int transformRowItem: 1
-        // Rows of ContextMenuModel.items.
+        // Rows of ContextMenuModel.items, after "Set as wallpaper" moved above
+        // the separators and "More" gained its position: the header items are
+        // 0..3 (3 fillWidth, 1 transform), then the item rows: copyFile 4,
+        // moveFile 5, folderView 6, showInDirectory 7, toggleImageInfo 8,
+        // toggleFullscreen 9, openSettings 10, setWallpaper 11, separator 12,
+        // "More" 13, "Open with..." submenu 14, renameFile 15, print 16,
+        // separator 17, moveToTrash 18, removeFile 19.
+        readonly property int copyRow: 4
         readonly property int panoramaRow: 1
-        readonly property int copyRow: 5
-        readonly property int expanderRow: 12
-        readonly property int submenuRow: 13
-        readonly property int renameRow: 14
+        readonly property int expanderRow: 13
+        readonly property int submenuRow: 14
+        readonly property int renameRow: 15
         readonly property int rowCount: 20
         readonly property int timeout: 3000
 
