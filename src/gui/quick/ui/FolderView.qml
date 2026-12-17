@@ -321,7 +321,7 @@ FocusScope {
                     glyph: FluentIcons.Folder16
                     model: root.sortingNames
                     currentIndex: root.controller.folderSortingMode
-                    toolTip: qsTr("Folder icon sorting")
+                    toolTip: qsTr("Sort images used for folder thumbnails")
                     onActivated: index => root.controller.selectFolderSorting(index)
                 }
 

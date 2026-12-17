@@ -77,7 +77,6 @@ public:
     QString firstFile() const;
     QString lastFile() const;
     void setSortingMode(SortingMode mode);
-    void setFolderSortingMode(SortingMode mode);
     SortingMode sortingMode() const;
     void setFormatFilter(QStringList extensions);
     void setNameFilter(QString nameFilter);
@@ -206,8 +205,6 @@ private:
     void readSettings();
     void rebuildRegex();
     SortingMode mSortingMode;
-    // Ordering used for the folder list when 'sort folders' is on.
-    SortingMode mFolderSortingMode;
     QStringList mFormatFilter;
     QString mNameFilter;
     FileListSource mListSource;
@@ -217,7 +214,6 @@ private:
     bool date_entry_compare(const FSEntry &e1, const FSEntry &e2) const;
     bool date_entry_compare_reverse(const FSEntry &e1, const FSEntry &e2) const;
     CompareFunction compareFunction() const;
-    CompareFunction folderCompareFunction() const;
     // Restores this directory's last sort mode before its scan runs (see
     // Settings::sortingModeForPath); falls back to the global default.
     void applySortingModeForPath(const QString &path);

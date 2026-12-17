@@ -154,10 +154,6 @@ bool DirectoryModel::insertDir(const QString &dirPath) {
     return dirManager.insertDirEntry(dirPath);
 }
 
-void DirectoryModel::setFolderSortingMode(SortingMode mode) {
-    dirManager.setFolderSortingMode(mode);
-}
-
 void DirectoryModel::setSortingMode(SortingMode mode) {
     dirManager.setSortingMode(mode);
 }

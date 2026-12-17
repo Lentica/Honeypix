@@ -59,7 +59,6 @@ public:
     void updateImage(QString filePath, std::shared_ptr<Image> img);
 
     void setSortingMode(SortingMode mode);
-    void setFolderSortingMode(SortingMode mode);
     SortingMode sortingMode() const;
     void setFormatFilter(QStringList extensions);
     void setNameFilter(QString nameFilter);

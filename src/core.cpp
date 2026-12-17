@@ -518,8 +518,6 @@ void Core::readSettings() {
       settings->setSortingModeForPath(state.directoryPath, global);
       model->setSortingMode(global);
   });
-  if (model)
-      model->setFolderSortingMode(settings->folderIconSortingMode());
 }
 
 void Core::showGui() {
@@ -2939,8 +2937,6 @@ void Core::notifyGlobalSortingMode() {
 
 void Core::onFolderSortingSelected(SortingMode mode) {
   settings->setFolderIconSortingMode(mode);
-  if (model)
-      model->setFolderSortingMode(mode);
   ui.shell.notifyFolderSortingChanged(mode);
   notifyGlobalSortingMode();
   folderViewPresenter.reloadModel();
